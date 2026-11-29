@@ -20,6 +20,10 @@ the container in con-duct. Each run's outputs are its record directory,
   sha256 (see record_run.py)
 
 so each record is one commit, with DataLad's run record in its message.
+
+Each project's conversion-state manifest (see state.py) lives here too, at
+``state/<project key>.json``, committed to git rather than the annex
+whenever it changes, so it reaches GitHub with the rest of the history.
 """
 
 from __future__ import annotations
@@ -34,6 +38,7 @@ from pathlib import Path
 
 from commands import run
 from images import container_name, resolve_digest
+from state import IngestState, state_filename
 
 log = logging.getLogger("dispatch")
 
@@ -46,6 +51,9 @@ CALL_FORMAT = "duct --fail-time 0 apptainer exec --cleanenv {img} {cmd}"
 
 ENVS_DIRNAME = "envs"
 RECORDS_DIRNAME = "records"
+STATE_DIRNAME = "state"
+# Keeps the manifests in git, where GitHub holds them, whatever the dataset's own annex.largefiles says.
+STATE_GITATTRIBUTES = "* annex.largefiles=nothing\n"
 
 
 class TrackingError(RuntimeError):
@@ -145,6 +153,33 @@ class TrackingDataset:
         tracked = TrackedImage(name=name, path=path, url=url)
         self._images[image] = tracked
         return tracked
+
+    @property
+    def state_dir(self) -> Path:
+        return self.root / STATE_DIRNAME
+
+    def has_state(self, project_key: str, /) -> bool:
+        return IngestState.exists(self.state_dir, manifest_name=state_filename(project_key))
+
+    def load_state(self, project_key: str, /) -> IngestState:
+        return IngestState.load(self.state_dir, manifest_name=state_filename(project_key))
+
+    def save_state(self, *, state: IngestState, project_key: str, dry_run: bool) -> None:
+        """Write *project_key*'s manifest and commit it when it changed."""
+        name = state_filename(project_key)
+        if dry_run:
+            log.info("[%s] [dry-run] would commit %s/%s", project_key, STATE_DIRNAME, name)
+            return
+        if not state.save(self.state_dir, manifest_name=name):
+            return
+        paths = [f"{STATE_DIRNAME}/{name}"]
+        attributes = self.state_dir / ".gitattributes"
+        if not attributes.is_file():
+            attributes.write_text(STATE_GITATTRIBUTES)
+            paths.insert(0, f"{STATE_DIRNAME}/.gitattributes")
+        run(["git", "add", "--", *paths], cwd=self.root, dry_run=False)
+        message = f"[{project_key}] Update ingest state"
+        run(["git", "commit", "--quiet", "--message", message, "--", *paths], cwd=self.root, dry_run=False)
 
     def new_record_dir(self, *, project_key: str, step: str) -> Path:
         record_dir = self.root / RECORDS_DIRNAME / project_key / f"{utc_stamp()}-{step}"
