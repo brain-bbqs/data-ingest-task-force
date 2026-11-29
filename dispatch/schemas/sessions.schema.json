@@ -4,34 +4,99 @@
   "title": "dispatch session-discovery registry",
   "description": "One entry per project, keyed by its projects.json key: the 'lab' name alone, or '<lab>/<project>' when that entry also sets 'project'. Describes how to discover the project's session directories. See ../README.md for the full field reference.",
   "type": "object",
-  "required": ["labs"],
+  "required": [
+    "labs"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "labs": {
       "type": "object",
       "minProperties": 1,
-      "propertyNames": { "pattern": "^[^/]+(/[^/]+)?$" },
-      "additionalProperties": { "$ref": "#/$defs/sessionSpec" }
+      "propertyNames": {
+        "pattern": "^[^/]+(/[^/]+)?$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/sessionSpec"
+      }
     }
   },
   "$defs": {
     "sessionSpec": {
       "type": "object",
-      "required": ["include"],
+      "required": [
+        "include"
+      ],
       "additionalProperties": false,
       "properties": {
         "include": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "minLength": 1 },
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
           "description": "Globs (relative to the incoming project dir) whose directory matches are sessions. Matches from all patterns are unioned; only directories count."
         },
         "exclude": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1 },
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
           "default": [],
           "description": "Globs to drop from that union, matched against either the session's basename or its path relative to the incoming project dir."
+        },
+        "context": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": [],
+          "description": "Globs naming inputs a session's conversion reads outside its own folder, downloaded with it. Relative to the session folder (may climb out with '..'), or to the dandiset root when starting with '/'. A matched folder is downloaded whole."
+        },
+        "outputs": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": [
+              "pattern",
+              "glob"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Regular expression searched in the session id. Its named groups fill glob's {fields}."
+              },
+              "glob": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Glob over standardized dandiset paths matching the session's published outputs."
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "description": "How many matches mark the session as published."
+              }
+            }
+          },
+          "description": "Rules recognizing a session whose outputs the standardized dandiset already publishes. Used only to rebuild a project's manifest when none exists."
+        },
+        "seed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": [],
+          "description": "Globs over standardized dandiset paths that the conversion merges into rather than rewrites (such as BIDS participants.tsv). Downloaded into the output before each session converts."
         }
       }
     }

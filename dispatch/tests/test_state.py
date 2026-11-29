@@ -85,3 +85,47 @@ def test_shared_manifests_do_not_collide(tmp_path):
     assert reloaded_two.script_sha256 == "hash-two"
     assert reloaded_one.converted_sessions.keys() == {"ses-1"}
     assert reloaded_two.converted_sessions.keys() == {"Seeber_etal_2024_data_code"}
+
+
+def test_an_older_manifest_gives_each_session_its_hash_and_upload_mark(tmp_path):
+    (tmp_path / STATE_FILENAME).write_text(
+        json.dumps(
+            {"script_sha256": "h1", "converted_sessions": {"ses-1": {"source_path": "x"}}, "upload_pending": True}
+        )
+    )
+
+    state = IngestState.load(tmp_path)
+
+    assert state.converted_sessions["ses-1"]["script_sha256"] == "h1"
+    assert state.converted_sessions["ses-1"]["uploaded"] is False
+    assert state.unconverted == {}
+
+
+@pytest.mark.parametrize(
+    ("recorded", "current", "expected"),
+    [(None, "h1", True), ("h1", "h1", False), ("h0", "h1", True), ("h0", None, False)],
+)
+def test_needs_conversion_compares_each_sessions_own_hash(recorded, current, expected):
+    state = IngestState()
+    if recorded is not None:
+        state.mark_converted("ses-1", source_path="x", converted_at="t", script_sha256=recorded)
+
+    assert state.needs_conversion("ses-1", conversion_hash=current) is expected
+
+
+def test_forget_unuploaded_drops_only_sessions_never_uploaded():
+    state = IngestState(upload_pending=True)
+    state.mark_converted("ses-1", source_path="x", converted_at="t", uploaded=True)
+    state.mark_converted("ses-2", source_path="x", converted_at="t", uploaded=False)
+
+    assert state.forget_unuploaded() == ["ses-2"]
+    assert set(state.converted_sessions) == {"ses-1"}
+    assert state.upload_pending is False
+
+
+def test_save_reports_whether_anything_changed(tmp_path):
+    state = IngestState()
+    assert state.save(tmp_path) is True
+    assert state.save(tmp_path) is False
+    state.script_sha256 = "h"
+    assert state.save(tmp_path) is True

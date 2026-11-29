@@ -1,34 +1,33 @@
 #!/usr/bin/env python3
 """Cron entrypoint that drives one pass of the ingest pipeline for every
-registered project (see projects.json):
+registered project (see projects.json), one session at a time:
 
-  1. ``dandi download`` the incoming dandiset into ``<incoming-root>/<id>``,
-     deleting local files the archive no longer has (``--sync do``).
-  2. Diff its sessions (dispatch/sessions.json's spec for the project)
-     against the project's manifest to find sessions that haven't been
-     converted yet with the current script.
-  3. If there's new work (or the conversion script itself changed), run the
-     lab's conversion command, writing into ``<standardized-root>/<id>``.
-     If the project names a container_image, the command runs inside it
-     (via Apptainer) rather than directly on the runner host -- the image
-     holds only the lab's runtime environment (e.g. ffmpeg), not the code
-     or data, which are bind-mounted in at the same host paths.
-  4. ``dandi upload`` the standardized directory (first fetching just its
-     dandiset.yaml, since ``dandi upload`` needs one already on disk to
-     know which dandiset it's uploading to). Skipped entirely when step 3
-     had nothing to do and no earlier upload is pending -- upload's no-op
-     check still re-checksums the whole local dandiset every pass
-     (DANDI_CACHE=ignore), which is not free. The manifest marks the upload
+  1. List the incoming dandiset's assets through the archive API and find
+     its sessions there (dispatch/sessions.json's globs), each with the
+     inputs its conversion reads (its folder plus any ``context`` globs).
+  2. Load the project's manifest from the tracking dataset. With none, as on
+     a fresh runner, rebuild it from the standardized dandiset's listing:
+     sessions matching an ``outputs`` rule are already published.
+  3. Pick the sessions never converted (newest first), then those converted
+     by different code, skipping ones left pending or failed whose inputs
+     and code are unchanged. ``--limit`` caps how many.
+  4. Per session: download only its inputs, run the lab's conversion command
+     over that one-session tree (inside the project's container_image when
+     it names one), ``dandi upload`` the output, and delete both local
+     copies before the next session. The manifest marks a session's upload
      pending before it starts and clears the mark only once it succeeds, so
      a failed, interrupted, or --skip-upload'ed upload is retried next run.
 
+--skip-download keeps the older mode for a full local copy: sessions found
+on disk, converted in one invocation, and uploaded once.
+
 Every external tool this script drives -- dandi and each lab's own
 conversion script -- runs inside an Apptainer container, not directly on
-the runner host: steps 1 and 4 in --dandi-image (default: this repo's
-published dandi-cli image), and step 3 in the project's own
+the runner host: downloads and uploads in --dandi-image (default: this repo's
+published dandi-cli image), and conversions in the project's own
 container_image. Images are pulled from their registries as .sif files into
 the tracking dataset (--tracking, see tracking.py), pinned to the digest
-their tag points at, and steps 3 and 4 run through ``datalad
+their tag points at, and conversions and uploads run through ``datalad
 containers-run`` under con-duct there, so each conversion and upload
 becomes one commit holding its logs, resource usage, and output manifest.
 The runner host itself needs `python3` (to run this orchestrator),
@@ -64,6 +63,7 @@ import hashlib
 import json
 import logging
 import os
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -72,6 +72,16 @@ from pathlib import Path
 
 from commands import run
 from registry import DEFAULT_UPLOAD_VALIDATION, Project, load_registry
+from remote import (
+    DANDI_API_KEY_ENV_VAR,
+    RemoteAsset,
+    RemoteSession,
+    discover_remote_sessions,
+    download_url,
+    list_assets,
+    match_glob,
+    published_sessions,
+)
 from sessions import SessionSpec, discover_sessions, load_session_specs
 from state import IngestState, hash_file, manifest_filename
 from tracking import TrackedImage, TrackingDataset, TrackingError
@@ -85,7 +95,6 @@ DEFAULT_DANDI_IMAGE = "ghcr.io/brain-bbqs/dandi-cli:latest"
 # configured per project. Its key env var is named by dandi-cli's own
 # convention, spelled out in this module's docstring.
 DANDI_INSTANCE = "ember-dandi"
-DANDI_API_KEY_ENV_VAR = "EMBER_DANDI_API_KEY"
 
 RECORD_RUN_SCRIPT = Path("dispatch") / "record_run.py"
 # Where a convert_command's {results} placeholder points, inside the run's record.
@@ -144,62 +153,49 @@ def git_head(repo_root: Path, /) -> str | None:
 DANDI_CACHE_ENV = {"DANDI_CACHE": "ignore"}
 
 
-def local_files(root: Path, /) -> set[Path]:
-    """Every file under *root* outside hidden directories, which is what ``dandi download --sync`` can delete."""
-    files = set()
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [name for name in dirnames if not name.startswith(".")]
-        files.update(Path(dirpath) / name for name in filenames if not name.startswith("."))
-    return files
+def clear_dir(directory: Path, /, *, keep_hidden: bool) -> None:
+    """Delete everything under *directory*, except hidden entries at its top when *keep_hidden*."""
+    if not directory.is_dir():
+        return
+    for entry in directory.iterdir():
+        if keep_hidden and entry.name.startswith("."):
+            continue
+        if entry.is_dir() and not entry.is_symlink():
+            shutil.rmtree(entry)
+        else:
+            entry.unlink()
 
 
-def remove_empty_dirs(root: Path, /) -> list[Path]:
-    """Remove the directories under *root* that hold nothing, deepest first, and return them.
-
-    ``dandi download --sync`` deletes the files of assets gone from the archive but leaves their
-    directories, and an empty one can still match a project's session globs.
-    """
-    walked = []
-    for dirpath, dirnames, _ in os.walk(root):
-        dirnames[:] = [name for name in dirnames if not name.startswith(".")]
-        walked.append(Path(dirpath))
-    removed = []
-    for path in reversed(walked):
-        if path != root and not any(path.iterdir()):
-            path.rmdir()
-            removed.append(path)
-    return removed
+def has_output(standardized_dir: Path, /) -> bool:
+    """Whether *standardized_dir* holds anything ``dandi upload`` would send."""
+    found = standardized_dir.is_dir() and any(
+        not entry.name.startswith(".") and entry.name != "dandiset.yaml" for entry in standardized_dir.iterdir()
+    )
+    return found
 
 
-def dandi_download(
-    project: Project, incoming_dir: Path, *, tracking: TrackingDataset, dandi_image: str, dry_run: bool
+def free_bytes(path: Path, /) -> int:
+    free = shutil.disk_usage(path).free
+    return free
+
+
+def dandi_download_paths(
+    *, dandiset_id: str, root: Path, paths: list[str], tracking: TrackingDataset, dandi_image: str, dry_run: bool
 ) -> None:
-    """Refresh the local copy of the incoming dandiset, deleting what the archive no longer has.
-
-    Otherwise a file the lab deleted or renamed on the archive would linger here, still looking
-    like a session to convert or wait on. Each deleted file is logged.
-    """
-    url = f"dandi://{DANDI_INSTANCE}/{project.incoming_dandiset_id}"
+    """Download just *paths* (folders end with ``/``) of a dandiset into ``<root>/<dandiset_id>``, keeping their
+    place in its tree."""
     if not dry_run:
-        incoming_dir.parent.mkdir(parents=True, exist_ok=True)
+        root.mkdir(parents=True, exist_ok=True)
     image = tracking.image(image=dandi_image, dry_run=dry_run)
     env = apptainer_env(
-        binds={incoming_dir.parent: ""},
+        binds={root: ""},
         forward_env=(DANDI_API_KEY_ENV_VAR,),
         literal_env=DANDI_CACHE_ENV,
     )
+    urls = [download_url(instance=DANDI_INSTANCE, dandiset_id=dandiset_id, path=path) for path in paths]
     cmd = ["apptainer", "exec", "--cleanenv", str(image.path)]
-    cmd += ["dandi", "download", "-o", str(incoming_dir.parent), "-e", "refresh", "--sync", "do", url]
-    before = set() if dry_run else local_files(incoming_dir)
+    cmd += ["dandi", "download", "-o", str(root), "-e", "refresh", "--preserve-tree", *urls]
     run(cmd, env=env, dry_run=dry_run)
-    if dry_run:
-        return
-    deleted = sorted(before - local_files(incoming_dir))
-    for path in deleted:
-        log.info("[%s] deleted %s, which the archive no longer has", project.key, path.relative_to(incoming_dir))
-    emptied = remove_empty_dirs(incoming_dir)
-    if deleted or emptied:
-        log.info("[%s] deleted %d file(s) and %d emptied folder(s)", project.key, len(deleted), len(emptied))
 
 
 def record_validation(
@@ -293,7 +289,6 @@ def upload_pending_output(
     project: Project,
     state: IngestState,
     standardized_dir: Path,
-    manifest_name: str,
     tracking: TrackingDataset,
     dandi_image: str,
     dry_run: bool,
@@ -301,9 +296,8 @@ def upload_pending_output(
     """Upload, then clear the manifest's pending mark. A failed upload
     raises before the mark is cleared, so the next run retries it."""
     dandi_upload(project, standardized_dir, tracking=tracking, dandi_image=dandi_image, dry_run=dry_run)
-    state.upload_pending = False
-    if not dry_run:
-        state.save(standardized_dir, manifest_name=manifest_name)
+    state.mark_uploaded()
+    tracking.save_state(state=state, project_key=project.key, dry_run=dry_run)
 
 
 def convert(
@@ -318,6 +312,7 @@ def convert(
     task_force_commit: str | None,
     force_overwrite: bool,
     dry_run: bool,
+    downloaded: list[str] | None = None,
 ) -> dict[str, dict[str, str]]:
     """Run the conversion. Returns the sessions it left unconverted, as
     ``{"pending": {id: reason}, "failed": {id: reason}}``.
@@ -373,6 +368,8 @@ def convert(
         "force_overwrite": force_overwrite,
         "sessions": sessions,
     }
+    if downloaded is not None:
+        context["downloaded"] = downloaded
     message = f"[{project.key}] Convert {len(sessions)} session(s)"
     if project.container_image:
         image = tracking.image(image=project.container_image, dry_run=dry_run)
@@ -454,6 +451,80 @@ def conversion_hash(project: Project, /, *, repo_root: Path) -> str:
     return combined
 
 
+def load_state(
+    project: Project, /, *, tracking: TrackingDataset, standardized_dir: Path, manifest_name: str
+) -> IngestState | None:
+    """The project's manifest from the tracking dataset, else from where older runs kept it, else None."""
+    if tracking.has_state(project.key):
+        state = tracking.load_state(project.key)
+        return state
+    if IngestState.exists(standardized_dir, manifest_name=manifest_name):
+        log.info("[%s] adopting the manifest at %s", project.key, standardized_dir / manifest_name)
+        state = IngestState.load(standardized_dir, manifest_name=manifest_name)
+        return state
+    return None
+
+
+def rebuild_state(
+    project: Project,
+    /,
+    *,
+    sessions: list[RemoteSession],
+    session_spec: SessionSpec,
+    standardized_assets: list[RemoteAsset],
+    current_hash: str | None,
+) -> IngestState:
+    """A manifest for a project with none, marking each session whose outputs the standardized dandiset
+    already publishes as converted by the current code.
+
+    Which code converted them is not recorded anywhere a fresh runner can read, and assuming any other
+    code would reconvert everything already published.
+    """
+    state = IngestState(script_sha256=current_hash)
+    session_ids = [session.session_id for session in sessions]
+    published = set()
+    for rule in session_spec.outputs:
+        published |= published_sessions(session_ids, outputs=rule, assets=standardized_assets)
+    for session in sessions:
+        if session.session_id in published:
+            state.mark_converted(
+                session.session_id,
+                source_path=session.path,
+                converted_at=None,
+                script_sha256=current_hash,
+                uploaded=True,
+            )
+    if session_spec.outputs:
+        log.info(
+            "[%s] no manifest yet: %d of %d session(s) already published in %s",
+            project.key,
+            len(published),
+            len(sessions),
+            project.standardized_dandiset_id,
+        )
+    else:
+        log.warning(
+            "[%s] no manifest yet and no 'outputs' rule in sessions.json: every session counts as unconverted",
+            project.key,
+        )
+    return state
+
+
+def report_unconverted(project: Project, /, *, pending: dict[str, str], failed: dict[str, str]) -> None:
+    """Warn about sessions waiting on inputs, and raise for the ones that failed."""
+    if pending:
+        # Waiting on inputs, not broken: a warning, so the run still passes.
+        summary = f"{len(pending)} session(s) waiting on missing inputs, retried once they change"
+        log.warning("[%s] %s:", project.key, summary)
+        for session_id, reason in sorted(pending.items()):
+            log.warning("[%s]   %s: %s", project.key, session_id, reason)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::warning title={project.key}::{summary}: {', '.join(sorted(pending))}", flush=True)
+    if failed:
+        details = "; ".join(f"{session_id}: {reason}" for session_id, reason in sorted(failed.items()))
+        raise ConversionIncomplete(f"{len(failed)} session(s) failed to convert: {details}")
+
+
 def process_project(
     project: Project,
     *,
@@ -468,24 +539,54 @@ def process_project(
     dry_run: bool,
     shared_standardized: bool = False,
     task_force_commit: str | None = None,
+    max_sessions: int | None = None,
 ) -> None:
     incoming_dir = incoming_root / project.incoming_dandiset_id
     standardized_dir = standardized_root / project.standardized_dandiset_id
     log.info("=== %s: %s -> %s ===", project.key, project.incoming_dandiset_id, project.standardized_dandiset_id)
 
-    if not skip_download:
-        dandi_download(project, incoming_dir, tracking=tracking, dandi_image=dandi_image, dry_run=dry_run)
-    else:
-        log.info("[%s] --skip-download set, using existing local copy", project.key)
-
-    manifest_name = manifest_filename(project.key, shared=shared_standardized)
-    state = IngestState.load(standardized_dir, manifest_name=manifest_name)
-
     script_path = project.script_abspath(repo_root)
-    current_script_hash = conversion_hash(project, repo_root=repo_root) if script_path.is_file() else None
-    if current_script_hash is None:
+    current_hash = conversion_hash(project, repo_root=repo_root) if script_path.is_file() else None
+    if current_hash is None:
         log.warning("[%s] conversion script not found at %s, cannot hash it", project.key, script_path)
-    script_changed = current_script_hash is not None and current_script_hash != state.script_sha256
+    manifest_name = manifest_filename(project.key, shared=shared_standardized)
+    state = load_state(project, tracking=tracking, standardized_dir=standardized_dir, manifest_name=manifest_name)
+    kwargs = dict(
+        repo_root=repo_root,
+        incoming_dir=incoming_dir,
+        standardized_dir=standardized_dir,
+        tracking=tracking,
+        dandi_image=dandi_image,
+        skip_upload=skip_upload,
+        dry_run=dry_run,
+        current_hash=current_hash,
+        task_force_commit=task_force_commit,
+    )
+    if skip_download:
+        log.info("[%s] --skip-download set, converting the local copy in one pass", project.key)
+        process_local(project, state=state or IngestState(), session_spec=session_spec, **kwargs)
+    else:
+        process_lazily(project, state=state, session_spec=session_spec, max_sessions=max_sessions, **kwargs)
+
+
+def process_local(
+    project: Project,
+    /,
+    *,
+    state: IngestState,
+    repo_root: Path,
+    incoming_dir: Path,
+    standardized_dir: Path,
+    session_spec: SessionSpec,
+    tracking: TrackingDataset,
+    dandi_image: str,
+    skip_upload: bool,
+    dry_run: bool,
+    current_hash: str | None,
+    task_force_commit: str | None,
+) -> None:
+    """Convert every new session of an existing local copy of the incoming dandiset at once."""
+    script_changed = current_hash is not None and current_hash != state.script_sha256
 
     discovered_paths = [] if dry_run and not incoming_dir.is_dir() else discover_sessions(incoming_dir, session_spec)
     session_paths_by_id = {p.name: p for p in discovered_paths}
@@ -496,7 +597,6 @@ def process_project(
         project=project,
         state=state,
         standardized_dir=standardized_dir,
-        manifest_name=manifest_name,
         tracking=tracking,
         dandi_image=dandi_image,
         dry_run=dry_run,
@@ -521,7 +621,7 @@ def process_project(
             "[%s] conversion script or config changed (%s -> %s); reprocessing all %d discovered session(s)",
             project.key,
             state.script_sha256,
-            current_script_hash,
+            current_hash,
             len(discovered),
         )
     else:
@@ -535,7 +635,7 @@ def process_project(
         standardized_dir=standardized_dir,
         tracking=tracking,
         sessions=touched,
-        script_sha256=current_script_hash,
+        script_sha256=current_hash,
         task_force_commit=task_force_commit,
         force_overwrite=script_changed,
         dry_run=dry_run,
@@ -549,18 +649,16 @@ def process_project(
             session_id,
             source_path=str(session_paths_by_id[session_id]),
             converted_at=converted_at,
+            script_sha256=current_hash,
         )
-    if current_script_hash is not None:
-        state.script_sha256 = current_script_hash
+    if current_hash is not None:
+        state.script_sha256 = current_hash
     state.last_run_at = converted_at
     # Saved as pending before the upload starts, so a run that dies mid-upload
     # still leaves the retry recorded.
     if not skipped >= set(touched):
         state.upload_pending = True
-    if not dry_run:
-        state.save(standardized_dir, manifest_name=manifest_name)
-    else:
-        log.info("[%s] [dry-run] would write state for %d session(s)", project.key, len(touched))
+    tracking.save_state(state=state, project_key=project.key, dry_run=dry_run)
 
     if skip_upload:
         pass
@@ -572,17 +670,253 @@ def process_project(
     else:
         upload_pending_output(**upload_kwargs)
 
-    if unconverted["pending"]:
-        # Waiting on inputs, not broken: a warning, so the run still passes.
-        summary = f"{len(unconverted['pending'])} session(s) waiting on missing inputs, retried next run"
-        log.warning("[%s] %s:", project.key, summary)
-        for session_id, reason in sorted(unconverted["pending"].items()):
-            log.warning("[%s]   %s: %s", project.key, session_id, reason)
-        if os.environ.get("GITHUB_ACTIONS") == "true":
-            print(f"::warning title={project.key}::{summary}: {', '.join(sorted(unconverted['pending']))}", flush=True)
-    if unconverted["failed"]:
-        details = "; ".join(f"{session_id}: {reason}" for session_id, reason in sorted(unconverted["failed"].items()))
-        raise ConversionIncomplete(f"{len(unconverted['failed'])} session(s) failed to convert: {details}")
+    report_unconverted(project, pending=unconverted["pending"], failed=unconverted["failed"])
+
+
+def select_sessions(
+    sessions: list[RemoteSession], /, *, state: IngestState, current_hash: str | None
+) -> tuple[list[RemoteSession], dict[str, dict]]:
+    """The sessions to convert, never-converted ones first and newest first within each group, plus the
+    unconverted ones not worth retrying because neither their inputs nor the code changed since."""
+    todo = []
+    unchanged = {}
+    for session in sessions:
+        if not state.needs_conversion(session.session_id, conversion_hash=current_hash):
+            continue
+        record = state.unconverted.get(session.session_id)
+        if record is not None and record.get("fingerprint") == session.fingerprint(conversion_hash=current_hash):
+            unchanged[session.session_id] = record
+            continue
+        todo.append(session)
+    todo.sort(key=lambda session: (session.modified, session.path), reverse=True)
+    todo.sort(key=lambda session: session.session_id in state.converted_sessions)
+    return todo, unchanged
+
+
+def process_lazily(
+    project: Project,
+    /,
+    *,
+    state: IngestState | None,
+    repo_root: Path,
+    incoming_dir: Path,
+    standardized_dir: Path,
+    session_spec: SessionSpec,
+    tracking: TrackingDataset,
+    dandi_image: str,
+    skip_upload: bool,
+    dry_run: bool,
+    current_hash: str | None,
+    task_force_commit: str | None,
+    max_sessions: int | None,
+) -> None:
+    """Find sessions from the archive's asset listing, then download, convert, upload and delete one
+    session at a time, so the runner never holds more than one session's data."""
+    if project.incoming_dandiset_id == project.standardized_dandiset_id:
+        # Clearing one session's output would delete the next session's download.
+        raise ValueError(f"[{project.key}] per-session runs need distinct incoming and standardized dandisets")
+    sessions = discover_remote_sessions(
+        list_assets(project.incoming_dandiset_id),
+        include=session_spec.include,
+        exclude=session_spec.exclude,
+        context=session_spec.context,
+    )
+    standardized_assets: list[RemoteAsset] | None = None
+
+    def published_assets() -> list[RemoteAsset]:
+        nonlocal standardized_assets
+        if standardized_assets is None:
+            standardized_assets = list_assets(project.standardized_dandiset_id)
+        return standardized_assets
+
+    if state is None:
+        state = rebuild_state(
+            project,
+            sessions=sessions,
+            session_spec=session_spec,
+            standardized_assets=published_assets(),
+            current_hash=current_hash,
+        )
+        tracking.save_state(state=state, project_key=project.key, dry_run=dry_run)
+
+    upload_kwargs = dict(
+        project=project, state=state, standardized_dir=standardized_dir, tracking=tracking, dandi_image=dandi_image
+    )
+    if state.upload_pending and has_output(standardized_dir):
+        if not skip_upload:
+            log.info("[%s] retrying an upload that never succeeded", project.key)
+            upload_pending_output(**upload_kwargs, dry_run=dry_run)
+            if not dry_run:
+                clear_dir(standardized_dir, keep_hidden=True)
+    elif state.upload_pending:
+        forgotten = state.forget_unuploaded()
+        log.warning(
+            "[%s] the output of %d session(s) was never uploaded and is gone, converting again: %s",
+            project.key,
+            len(forgotten),
+            ", ".join(forgotten),
+        )
+        tracking.save_state(state=state, project_key=project.key, dry_run=dry_run)
+
+    todo, unchanged = select_sessions(sessions, state=state, current_hash=current_hash)
+    deferred = todo[max_sessions:] if max_sessions is not None else []
+    todo = todo[:max_sessions] if max_sessions is not None else todo
+    pending = {sid: record["reason"] for sid, record in unchanged.items() if record.get("kind") == "pending"}
+    failed = {sid: record["reason"] for sid, record in unchanged.items() if record.get("kind") != "pending"}
+    log.info(
+        "[%s] %d session(s) on the archive, %d to convert now, %d deferred by --limit, "
+        "%d left unconverted earlier with unchanged inputs",
+        project.key,
+        len(sessions),
+        len(todo),
+        len(deferred),
+        len(unchanged),
+    )
+
+    for index, session in enumerate(todo, start=1):
+        log.info(
+            "[%s] session %d/%d: %s (%d asset(s), %.1f GB, last changed %s)",
+            project.key,
+            index,
+            len(todo),
+            session.session_id,
+            len(session.assets),
+            session.size / 1e9,
+            session.modified,
+        )
+        outcome = convert_session(
+            project,
+            session=session,
+            state=state,
+            repo_root=repo_root,
+            incoming_dir=incoming_dir,
+            standardized_dir=standardized_dir,
+            session_spec=session_spec,
+            published_assets=published_assets,
+            tracking=tracking,
+            dandi_image=dandi_image,
+            skip_upload=skip_upload,
+            dry_run=dry_run,
+            current_hash=current_hash,
+            task_force_commit=task_force_commit,
+        )
+        if outcome is not None:
+            kind, reason = outcome
+            (pending if kind == "pending" else failed)[session.session_id] = reason
+
+    report_unconverted(project, pending=pending, failed=failed)
+
+
+def convert_session(
+    project: Project,
+    /,
+    *,
+    session: RemoteSession,
+    state: IngestState,
+    repo_root: Path,
+    incoming_dir: Path,
+    standardized_dir: Path,
+    session_spec: SessionSpec,
+    published_assets,
+    tracking: TrackingDataset,
+    dandi_image: str,
+    skip_upload: bool,
+    dry_run: bool,
+    current_hash: str | None,
+    task_force_commit: str | None,
+) -> tuple[str, str] | None:
+    """Download, convert and upload one session, then delete its local copies.
+
+    Returns None once converted, or ``(kind, reason)`` for a session left pending or failed. An unexplained
+    conversion failure raises, as a broken converter would fail every session alike.
+    """
+    session_id = session.session_id
+    if not dry_run:
+        clear_dir(incoming_dir, keep_hidden=False)
+        # A skipped upload leaves its output here for the next run to upload.
+        if not state.upload_pending:
+            clear_dir(standardized_dir, keep_hidden=True)
+        incoming_dir.parent.mkdir(parents=True, exist_ok=True)
+        free = free_bytes(incoming_dir.parent)
+        if free < session.size:
+            reason = f"needs {session.size / 1e9:.1f} GB of disk, {free / 1e9:.1f} GB free"
+            log.error("[%s] skipping %s: %s", project.key, session_id, reason)
+            return "failed", reason
+    try:
+        dandi_download_paths(
+            dandiset_id=project.incoming_dandiset_id,
+            root=incoming_dir.parent,
+            paths=session.download_paths,
+            tracking=tracking,
+            dandi_image=dandi_image,
+            dry_run=dry_run,
+        )
+        seed = sorted(
+            asset.path
+            for asset in (published_assets() if session_spec.seed else [])
+            if any(match_glob(pattern=pattern, path=asset.path) for pattern in session_spec.seed)
+        )
+        if seed:
+            dandi_download_paths(
+                dandiset_id=project.standardized_dandiset_id,
+                root=standardized_dir.parent,
+                paths=seed,
+                tracking=tracking,
+                dandi_image=dandi_image,
+                dry_run=dry_run,
+            )
+        unconverted = convert(
+            project,
+            repo_root=repo_root,
+            incoming_dir=incoming_dir,
+            standardized_dir=standardized_dir,
+            tracking=tracking,
+            sessions=[session_id],
+            script_sha256=current_hash,
+            task_force_commit=task_force_commit,
+            force_overwrite=session_id in state.converted_sessions,
+            dry_run=dry_run,
+            downloaded=session.download_paths,
+        )
+        for kind in ("pending", "failed"):
+            if session_id in unconverted[kind]:
+                reason = unconverted[kind][session_id]
+                state.unconverted[session_id] = {
+                    "kind": kind,
+                    "reason": reason,
+                    "fingerprint": session.fingerprint(conversion_hash=current_hash),
+                }
+                tracking.save_state(state=state, project_key=project.key, dry_run=dry_run)
+                return kind, reason
+
+        converted_at = now_iso()
+        state.mark_converted(
+            session_id,
+            source_path=session.path,
+            converted_at=converted_at,
+            script_sha256=current_hash,
+            uploaded=False,
+        )
+        if current_hash is not None:
+            state.script_sha256 = current_hash
+        state.last_run_at = converted_at
+        state.upload_pending = True
+        tracking.save_state(state=state, project_key=project.key, dry_run=dry_run)
+        if not skip_upload:
+            upload_pending_output(
+                project=project,
+                state=state,
+                standardized_dir=standardized_dir,
+                tracking=tracking,
+                dandi_image=dandi_image,
+                dry_run=dry_run,
+            )
+            if not dry_run:
+                clear_dir(standardized_dir, keep_hidden=True)
+    finally:
+        if not dry_run:
+            clear_dir(incoming_dir, keep_hidden=False)
+    return None
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -642,7 +976,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--skip-download",
         action="store_true",
-        help="Don't run 'dandi download'; use whatever is already in --incoming-root.",
+        help="Don't download anything. Convert the full local copy already in --incoming-root in one pass.",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Convert at most this many sessions per project this run, newest first. Default: all.",
     )
     parser.add_argument("--skip-upload", action="store_true", help="Don't run 'dandi upload' after conversion.")
     parser.add_argument(
@@ -718,6 +1058,7 @@ def main(argv: list[str] | None = None) -> int:
                 dry_run=args.dry_run,
                 shared_standardized=standardized_id_counts[project.standardized_dandiset_id] > 1,
                 task_force_commit=commit,
+                max_sessions=args.limit,
             )
         except Exception:
             log.exception("[%s] failed; continuing with remaining projects", project.key)

@@ -19,6 +19,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from remote import OutputRule
+
 
 class SessionSpecError(ValueError):
     pass
@@ -26,8 +28,19 @@ class SessionSpecError(ValueError):
 
 @dataclass
 class SessionSpec:
+    """Which folders are sessions, plus what a lazy run needs to treat each alone.
+
+    ``context`` globs name the inputs a session's conversion reads outside
+    its own folder. ``outputs`` rules recognize a session already published
+    in the standardized dandiset. ``seed`` globs name standardized files a
+    conversion merges into rather than rewrites, fetched before it runs.
+    """
+
     include: list[str]
     exclude: list[str] = field(default_factory=list)
+    context: list[str] = field(default_factory=list)
+    outputs: list[OutputRule] = field(default_factory=list)
+    seed: list[str] = field(default_factory=list)
 
 
 def load_session_specs(path: Path) -> dict[str, SessionSpec]:
@@ -41,7 +54,17 @@ def load_session_specs(path: Path) -> dict[str, SessionSpec]:
         include = raw.get("include")
         if not include or not isinstance(include, list):
             raise SessionSpecError(f"sessions.json entry for {project_key!r} needs a non-empty 'include' list")
-        specs[project_key] = SessionSpec(include=list(include), exclude=list(raw.get("exclude", [])))
+        outputs = [
+            OutputRule(pattern=rule["pattern"], glob=rule["glob"], count=rule.get("count", 1))
+            for rule in raw.get("outputs", [])
+        ]
+        specs[project_key] = SessionSpec(
+            include=list(include),
+            exclude=list(raw.get("exclude", [])),
+            context=list(raw.get("context", [])),
+            outputs=outputs,
+            seed=list(raw.get("seed", [])),
+        )
     return specs
 
 
