@@ -49,7 +49,7 @@ The lab sent a subject table, a session map and a SLAP-2M session sheet (Request
 - **Ages:** the preprint gives no age for either collection and does not call the animals adult. It says only that all mice were kept on a reverse 12/12 dark/light cycle.
 - **MouseDyad-10M, waiting:** birth dates. The lab is asking the experimenter. Until then `male_age` and `female_age` in `participants.tsv` are `n/a`.
 - **SLAP-2M, known:** 8 CD-1 (Charles River 022), 4 C57BL/6J (Jackson 000664) and 4 BALB/c (Taconic BALB/cAnNTac).
-- **SLAP-2M, waiting:** animal IDs, sex, age and coat color per animal. The lab is checking whether they can be recovered. Until then `animal_ids` in `sub-multi_sessions.tsv` is `n/a`, and which coat color is which strain is unstated.
+- **SLAP-2M, waiting:** animal IDs, sex, age and coat color per animal. The lab is checking whether they can be recovered. Until then SLAP-2M subjects are cohorts named by coat-color counts (`sub-cohortW1A0B1`), which cannot tell two animals of one color apart, and `animal_ids` in each `sessions.tsv` is `n/a`, and which coat color is which strain is unstated.
 - **Genotype:** `wild type` in both `participants.tsv` files, as the lab reports it "as far as I know". They are confirming with the experimenters.
 - **Backfill:** edit the tables in `code/`. Dispatch hashes them, so the next run reprocesses the dataset.
 
@@ -73,7 +73,7 @@ SLAP-2M sessions `10212022175626` (top, topL) and `10212022181154` (back) each h
 
 ### Q12. DANDI upload not yet tried
 
-The BIDS validator has been run (Request 8, results in [`code/README.md`](code/README.md)). The study root, `rawbids/` and the derivative each validate without errors from their own roots. The derivative relies on the `.bidsignore` at its root.
+The BIDS validator has been run (Request 8, results in [`code/README.md`](code/README.md)). The study root, `sourcedata/rawbids/` and the derivative each validate without errors from their own roots. The derivative relies on the `.bidsignore` at its root.
 
 - Whether `dandi upload` accepts a study dataset with these derivatives is unknown. Both projects are registered with the default `upload_validation`, so a refused upload fails the run visibly. Switching to `ignore` is the requester's call.
 
@@ -81,8 +81,8 @@ The BIDS validator has been run (Request 8, results in [`code/README.md`](code/R
 
 | # | Question | Answer | Where |
 | --- | --- | --- | --- |
-| Q1 | Where the raw BIDS dataset sits | Top-level `rawbids/` | Request 2 |
-| Q2 | Subject model | One subject per unique pair of animal IDs in MouseDyad-10M. SLAP-2M has no IDs and stays `sub-multi`. | Request 2 |
+| Q1 | Where the raw BIDS dataset sits | `sourcedata/rawbids/`. The lab's documents sit in `derivatives/pipeline-luc3d/docs/`. | Request 15 |
+| Q2 | Subject model | One subject per unique pair of animal IDs in MouseDyad-10M. One subject per combination of coat-color counts in SLAP-2M, `sub-cohortW<n>A<n>B<n>`. | Requests 2 and 15 |
 | Q3 | Pose format | Native `.slp` and others for now. NWB later. | Request 2 |
 | Q4 | One derivative dataset or several | One, `derivatives/pipeline-luc3d/` | Request 4 |
 | Q5 | Models | Kept, in `derivatives/pipeline-luc3d/models/` | Requests 2 and 4 |

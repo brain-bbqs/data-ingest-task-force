@@ -4,10 +4,9 @@ Multi-camera 3D pose of one to four mice in an arena with graded levels of envir
 
 Layout
 
-- sourcedata/ holds the lab's own documents, verbatim.
-- rawbids/ holds the videos as a BEP047 raw BIDS dataset.
-- derivatives/pipeline-luc3d/ holds the 2D pose, 3D pose, reprojections, camera calibration
-  and the SLEAP models.
+- sourcedata/rawbids/ holds the videos as a BEP047 raw BIDS dataset.
+- derivatives/pipeline-luc3d/ holds the 2D pose, 3D pose, reprojections, camera calibration,
+  the SLEAP models and, under docs/, the lab's own documents.
 
 Institution: Princeton Neuroscience Institute, Princeton University (Falkner lab)
 Housing: All mice were kept on a reverse 12/12 dark/light cycle.

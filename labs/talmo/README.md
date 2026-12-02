@@ -18,7 +18,7 @@ labs/talmo/
   code/                 Conversion code (see code/README.md)
     convert_luc3d_to_bids.py
     config.yaml           per-dataset metadata
-    *.csv                 subject and session tables sent by the lab
+    *.tsv                 subject and session tables sent by the lab
   containers/           The pinned, reproducible runtime (talmo.Dockerfile)
   envs/                 Loose environment declaration
   tests/                Integration tests + committed fixtures

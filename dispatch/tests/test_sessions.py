@@ -139,12 +139,12 @@ def test_load_session_specs_reads_context_outputs_and_seed(tmp_path):
         (
             "talmo/mouse-dyad-10m",
             "20250827_141755",
-            ["rawbids/sub-1x2/ses-20250827141755/sub-1x2_ses-20250827141755_scans.tsv"],
+            ["sourcedata/rawbids/sub-1x2/ses-20250827141755/sub-1x2_ses-20250827141755_scans.tsv"],
         ),
         (
             "talmo/slap-2m",
             "10072022120554",
-            ["rawbids/sub-multi/ses-20221007120554/sub-multi_ses-20221007120554_scans.tsv"],
+            ["sourcedata/rawbids/sub-cohortW0A0B1/ses-20221007120554/sub-cohortW0A0B1_ses-20221007120554_scans.tsv"],
         ),
     ],
 )

@@ -242,3 +242,27 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 
 - The preprint says of the MouseDyad-10M 3D, "The reference was not made with LUC3D", and names no triangulation tool for either collection. `sleap-anipose` would have been a guess.
 - The folder stays `derivatives/pipeline-luc3d/`, named after the project. `GeneratedBy` now lists SLEAP and LUC3D. The Anipose entry is gone. The LUC3D description says what was done to the 3D without claiming the LUC3D tool did it.
+
+---
+
+## Request 15 — `rawbids` under `sourcedata`, documents under `derivatives`
+
+> rawbids should be under sourcedata
+>
+> all these random files under sourcedata should be under derivatives
+
+### What happened
+
+- The raw BIDS dataset moved from a top-level `rawbids/` to `sourcedata/rawbids/`, where the original request and Kemere have it.
+- The lab's README, manifest, quality tables, master sheets, skeleton and subject tables moved from `sourcedata/` to `derivatives/pipeline-luc3d/docs/`. A subfolder keeps the lab's `README.md` apart from the derivative's own `README`.
+- `sourcedata/` now holds only `rawbids/`. The derivative's `.bidsignore` gained `/docs`.
+- The study root, `sourcedata/rawbids/` and the derivative each still validate without errors.
+
+> the slap2m_sessions_animals.csv should be
+>
+> let go with sub-cohort-<id> for each unique combination of individuals as indicated by the provided approximate subjects table
+
+> also convert all csv to tsv
+
+- SLAP-2M no longer uses `sub-multi`. Each session's subject comes from its white, agouti and black counts in the lab's session table, for example `sub-cohortW1A0B1`. The 74 sessions fall into 9 cohorts. A BIDS label cannot contain a hyphen, so the label is `cohort...` and not `cohort-...`. The first line of that message arrived cut off.
+- The three lab tables under `code/` are now TSV. The CSV tables of the deposit (`manifest`, `qc_sessions`, `qc_views`) are written as TSV in `docs/`. The standardized output holds no CSV.

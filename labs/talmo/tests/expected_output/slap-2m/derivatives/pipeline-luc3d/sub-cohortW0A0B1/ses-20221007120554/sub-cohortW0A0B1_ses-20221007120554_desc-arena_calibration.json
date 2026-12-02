@@ -1,0 +1,13 @@
+{
+  "Description": "The transform from the calibration frame to the arena.",
+  "Sources": [
+    "bids:rawbids:sub-cohortW0A0B1/ses-20221007120554/beh/sub-cohortW0A0B1_ses-20221007120554_recording-back_video.mp4",
+    "bids:rawbids:sub-cohortW0A0B1/ses-20221007120554/beh/sub-cohortW0A0B1_ses-20221007120554_recording-side_video.mp4"
+  ],
+  "Files": {
+    "sub-cohortW0A0B1_ses-20221007120554_desc-arena_calibration.toml": {
+      "SourceFile": "sessions/2022-10-07/10072022120554/alignment.toml",
+      "Format": "TOML"
+    }
+  }
+}

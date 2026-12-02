@@ -60,10 +60,10 @@
   ],
   "SourceDatasets": [
     {
-      "URL": "../../rawbids/"
+      "URL": "../../sourcedata/rawbids/"
     }
   ],
   "DatasetLinks": {
-    "rawbids": "../../rawbids"
+    "rawbids": "../../sourcedata/rawbids"
   }
 }

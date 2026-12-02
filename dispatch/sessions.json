@@ -135,12 +135,12 @@
       "outputs": [
         {
           "pattern": "^(?P<date>\\d{8})_(?P<time>\\d{6})$",
-          "glob": "rawbids/sub-*/ses-{date}{time}/sub-*_ses-{date}{time}_scans.tsv"
+          "glob": "sourcedata/rawbids/sub-*/ses-{date}{time}/sub-*_ses-{date}{time}_scans.tsv"
         }
       ],
       "seed": [
-        "rawbids/participants.tsv",
-        "rawbids/sub-*/sub-*_sessions.tsv"
+        "sourcedata/rawbids/participants.tsv",
+        "sourcedata/rawbids/sub-*/sub-*_sessions.tsv"
       ]
     },
     "talmo/slap-2m": {
@@ -158,12 +158,12 @@
       "outputs": [
         {
           "pattern": "^(?P<month>\\d{2})(?P<day>\\d{2})(?P<year>\\d{4})(?P<time>\\d{6})$",
-          "glob": "rawbids/sub-multi/ses-{year}{month}{day}{time}/sub-multi_ses-{year}{month}{day}{time}_scans.tsv"
+          "glob": "sourcedata/rawbids/sub-*/ses-{year}{month}{day}{time}/sub-*_ses-{year}{month}{day}{time}_scans.tsv"
         }
       ],
       "seed": [
-        "rawbids/participants.tsv",
-        "rawbids/sub-*/sub-*_sessions.tsv"
+        "sourcedata/rawbids/participants.tsv",
+        "sourcedata/rawbids/sub-*/sub-*_sessions.tsv"
       ]
     }
   }
