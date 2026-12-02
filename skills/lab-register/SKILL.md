@@ -64,4 +64,6 @@ python3 dispatch/dispatch.py --dry-run --only <project key>
 
 The dispatch tests validate both registry files against their JSON Schemas. The dry run proves the new entry loads, templates its command, and touches nothing. Then run `pre-commit` on everything changed, and hand the branch back with the readiness state stated plainly.
 
-Before handing back, run the lab-lessons skill. If this conversion taught anything the skills should know, this is when it gets encoded.
+## Closing step
+
+At the end, if `../suggest-skill-fixes/SKILL.md` exists relative to this skill's directory, follow it. It applies whenever this run showed the skill's guidance to be wrong, stale or incomplete, or a strategy worked out better than the one recommended here. "Changing the skills" in `AGENTS.md` decides what lands and who signs off.

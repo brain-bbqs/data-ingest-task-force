@@ -64,7 +64,7 @@ See "Starting a new conversion" below to have an AI agent do all of this from a 
 
 ## Starting a new conversion
 
-Agent skills for the whole workflow live in `skills/`. They cover intake, planning the conversion against the data standard you pick, scaffolding the lab codebase, and registration in dispatch and CI. The set is meant to improve with use: the closing lab-lessons skill folds what each conversion taught back into the skills themselves. External NWB know-how comes from the `nwb-convert` skill of [catalystneuro/claude-skills](https://github.com/catalystneuro/claude-skills), pinned to a commit in `apm.yml`.
+Agent skills for the whole workflow live in `skills/`. They cover intake, planning the conversion against the data standard you pick, scaffolding the lab codebase, and registration in dispatch and CI. The set is meant to improve with use: each skill closes by reporting where it fell short, and the fixes are folded back into the skills themselves (see "Changing the skills" in `AGENTS.md`). External NWB know-how comes from the `nwb-convert` skill of [catalystneuro/claude-skills](https://github.com/catalystneuro/claude-skills), pinned to a commit in `apm.yml`.
 
 After cloning, install the skills where agents look for them:
 
@@ -73,7 +73,7 @@ pip install apm-cli
 apm install --frozen
 ```
 
-This restores `.agents/skills/` and `.claude/skills/` from `apm.lock.yaml` with the five skills, `nwb-convert`, and the `suggest-skill-fixes` procedure that `lab-lessons` reads. Both directories are generated and ignored by git, so no agent discovers the skills until this has run (see `AGENTS.md`).
+This restores `.agents/skills/` and `.claude/skills/` from `apm.lock.yaml` with the four skills, `nwb-convert`, and the `suggest-skill-fixes` closing procedure from [con/skills](https://github.com/con/skills). Both directories are generated and ignored by git, so no agent discovers the skills until this has run (see `AGENTS.md`).
 
 To use the skills from another checkout, add this repository as a Claude Code plugin marketplace:
 
@@ -88,8 +88,8 @@ To start one, give your agent the default prompt below, filled in:
 Please set up a new conversion for the <lab> lab, working through the
 new-conversion skills in skills/ in order: lab-intake, then
 lab-conversion-plan, then stop for my review of the plan before running
-lab-scaffold and lab-register. Finish with lab-lessons, encoding anything
-this conversion taught back into the skills.
+lab-scaffold and lab-register. Finish by encoding anything this conversion
+taught back into the skills.
 
 - Lab / PI: <PI name, institution>
 - Grant award number: <e.g. R34DA059514>

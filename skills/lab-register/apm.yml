@@ -7,4 +7,3 @@ type: skill
 dependencies:
   apm:
     - path: ../lab-scaffold
-    - path: ../lab-lessons

@@ -13,7 +13,9 @@ dependencies:
     - path: ./skills/lab-conversion-plan
     - path: ./skills/lab-scaffold
     - path: ./skills/lab-register
-    - path: ./skills/lab-lessons
     - git: catalystneuro/claude-skills
       path: nwb-convert
       ref: ea2405e39efbdf324a5fcd77aed05bb1787b260d
+    - git: con/skills
+      path: skills/suggest-skill-fixes
+      ref: 75d1bef198c6e8042df3d77cf37bfe9e4ac14e1d

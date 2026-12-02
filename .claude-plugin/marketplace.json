@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "lab-conversion",
-      "description": "The new-conversion skills: lab-intake, lab-conversion-plan, lab-scaffold, lab-register and lab-lessons.",
+      "description": "The new-conversion skills: lab-intake, lab-conversion-plan, lab-scaffold and lab-register.",
       "source": "./skills",
       "strict": false,
       "skills": ["./"]

@@ -5,7 +5,7 @@ description: Normalize a new BRAIN-BBQS lab or project description into a struct
 
 # Lab intake
 
-Turn a free-form description of a new lab's data into a structured intake record, record the request verbatim, and surface what is still missing. This is the first of the new-conversion skills. The chain is lab-intake, then lab-conversion-plan, then lab-scaffold, then lab-register, with lab-lessons feeding what the conversion taught back into the skills at the end.
+Turn a free-form description of a new lab's data into a structured intake record, record the request verbatim, and surface what is still missing. This is the first of the new-conversion skills. The chain is lab-intake, then lab-conversion-plan, then lab-scaffold, then lab-register.
 
 Nothing in this skill converts data or writes conversion code. Its products are the started `prompts/` record, the filled intake record, and an honest list of open questions.
 
@@ -53,3 +53,7 @@ Compare the filled record against the "Minimum to proceed" checklist at the bott
 ## Step 4: Deliver
 
 Present the filled intake record and a numbered list of open questions, blocking ones first. If nothing blocks, continue with the lab-conversion-plan skill. If something blocks, stop and ask. When answers arrive, quote them into `prompts/initial.md` like any other request.
+
+## Closing step
+
+At the end, if `../suggest-skill-fixes/SKILL.md` exists relative to this skill's directory, follow it. It applies whenever this run showed the skill's guidance to be wrong, stale or incomplete, or a strategy worked out better than the one recommended here. "Changing the skills" in `AGENTS.md` decides what lands and who signs off.

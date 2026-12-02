@@ -1,6 +1,6 @@
 # Agent instructions
 
-Instructions for AI coding agents working in this repository, whatever the tool (Claude Code, Codex, or others). `CLAUDE.md` is a symlink to this file, so Claude Code loads the same instructions natively.
+Instructions for AI coding agents working in this repository, whatever the tool (Claude Code, Codex, or others).
 
 ## Commits and PRs
 
@@ -33,12 +33,12 @@ Instructions for AI coding agents working in this repository, whatever the tool 
 ## Skills
 
 - This repository's own skills are tracked under `skills/`, one directory per skill, in the open [Agent Skills](https://agentskills.io) format: a `SKILL.md` with `name` and `description` frontmatter, an `apm.yml` manifest beside it, plus a `references/` directory where needed.
-- Agents read installed copies from `.agents/skills/` (Codex and others) and `.claude/skills/` (Claude Code). Both are generated and ignored by git. A fresh clone has neither until you run `apm install --frozen` (get the tool with `pip install apm-cli`). That restores the five skills and the external skills from `apm.lock.yaml` into both places. If the install fails, report it rather than claiming the skills were loaded.
+- Agents read installed copies from `.agents/skills/` (Codex and others) and `.claude/skills/` (Claude Code). Both are generated and ignored by git. A fresh clone has neither until you run `apm install --frozen` (get the tool with `pip install apm-cli`). That restores the four skills and the external skills from `apm.lock.yaml` into both places. If the install fails, report it rather than claiming the skills were loaded.
 - Without the install, any tool can still read the `SKILL.md` under `skills/` whose description matches the task and follow it, loading its reference files when it says to.
 - All of `.claude/` is ignored. A file that must be shared from there, such as project settings, needs the ignore rule narrowed first.
 - When a task matches a skill's description, read its `SKILL.md` and follow it, even if automatic skill discovery did not surface it.
 - Edit skills only under `skills/`, never the installed copies. The lockfile records a hash of every installed file, so after any edit under `skills/` run `apm install` and commit the refreshed `apm.lock.yaml` with it. CI fails when the two disagree.
-- `.claude-plugin/marketplace.json` also publishes the five skills as the `lab-conversion` plugin of the `data-ingest-task-force` marketplace, straight from `skills/`. Other checkouts get them with `/plugin marketplace add brain-bbqs/data-ingest-task-force` and then `/plugin install lab-conversion@data-ingest-task-force`. The plugin carries no version of its own, so it follows the commits of this repository.
+- `.claude-plugin/marketplace.json` also publishes the four skills as the `lab-conversion` plugin of the `data-ingest-task-force` marketplace, straight from `skills/`. Other checkouts get them with `/plugin marketplace add brain-bbqs/data-ingest-task-force` and then `/plugin install lab-conversion@data-ingest-task-force`. The plugin carries no version of its own, so it follows the commits of this repository.
 
 ### Skill versions
 
@@ -50,19 +50,62 @@ Instructions for AI coding agents working in this repository, whatever the tool 
 
 ### The new-conversion skills
 
-Setting up a new lab or project runs through these skills, in order:
+Setting up a new lab or project runs through these skills, in order. Each one closes by following `suggest-skill-fixes`, so what the conversion taught gets generalized back into them (see "Changing the skills").
 
 1. `lab-intake` normalizes the provided description (papers, source-data tree, metadata, target standard, dandiset ids, prior scripts) into a structured intake record, and starts the verbatim prompt record under `labs/<lab>/prompts/`.
 2. `lab-conversion-plan` pins down the requester's data-standard decision (NWB, or BIDS BEP047) and drafts the source-to-output mapping plus an example of how the expected output appears, for sign-off before any code is written. The requester owns the strategy. The plan exists so the scripts get written correctly.
 3. `lab-scaffold` builds the self-contained `labs/<lab>/` codebase following the established layout.
 4. `lab-register` wires the lab into the dispatch registries, CI, and the READMEs.
-5. `lab-lessons` closes the loop: what the conversion taught gets generalized back into these skills, with strategy-level changes marked for the requester's sign-off. The skill set is expected to improve with every conversion.
 
 The top-level `README.md` section "Starting a new conversion" holds the default prompt developers use to kick this off.
+
+### Changing the skills
+
+The skill set is expected to improve with every conversion. Each skill ends by following `suggest-skill-fixes`, which reports where the skill fell short and, when you agree, prepares the fix here. These are the rules it follows in this repository, and they apply to any other edit of a skill too. Fix guidance the moment reality disagrees with it, in the same branch, rather than deferring to a cleanup that never comes.
+
+What counts as a lesson:
+
+- A claim in a skill or reference that practice proved wrong or stale. A BEP047 detail that changed upstream, a DANDI validation rule, a CI step that moved. Fix the text in place. Do not append a correction note under the old claim.
+- A first precedent that changes a default. The first lab needing a new standard, layout, container base, or test pattern. Add the row or precedent pointer where that decision is made.
+- A step everyone performs that no skill names. Add it to the checklist it belongs to.
+- A trap that cost real time. One line at the point of decision, phrased as the general rule with the lab as precedent, the way the no-`ses-`-subfolder rule is written.
+- A better strategy or solution than the skills currently recommend. See the sign-off rule below before changing recommendation text.
+
+What does not belong in the skills. Route these elsewhere instead of accumulating them:
+
+| It is | It goes to |
+| --- | --- |
+| Lab-specific, generalizes to nothing | That lab's `README.md` (rough edges, notes) |
+| Registration or operational state | The notes in `dispatch/README.md` |
+| Narrative of what happened and why | The lab's `prompts/` log, verbatim |
+| Already documented in a canonical repo file | A pointer to that file, not a copy |
+| General NWB conversion know-how, nothing BBQS-specific | Upstream `catalystneuro/claude-skills` (PR there), then move the `nwb-convert` pin here |
+
+Moving the `nwb-convert` pin to a newer upstream commit that proved useful is itself a closing-out step. Edit its `ref` in the root `apm.yml`, run `apm install`, and commit the manifest and `apm.lock.yaml` on their own so the review shows it.
+
+How to edit:
+
+- Edit the source under `skills/<name>/`. The copies in `.agents/skills/` and `.claude/skills/` are installed output and are not tracked.
+- Bump `version` in the `apm.yml` beside every `SKILL.md` whose procedure changed, in the same commit, following "Skill versions" above. Then run `apm install` and commit the refreshed `apm.lock.yaml` with it.
+- Make the smallest durable edit that would have prevented the miss. Prefer tightening an existing sentence over adding a new one.
+- Generalize or drop. A lesson that cannot be phrased as a rule the next lab can act on is a lab quirk. Route it per the table above.
+- The skills describe the current best way, not their own history. Git history is the changelog. Delete guidance that no longer earns its place rather than layering qualifications onto it.
+- Keep each `SKILL.md` lean. If a reference file has grown past usefulness, prune it in the same edit.
+
+Who decides:
+
+The division of authority from `lab-conversion-plan` applies here too.
+
+- Mechanical and factual corrections (a wrong path, a stale spec detail, a missing checklist step): make them directly. The conversion's PR review covers them.
+- Strategy-level guidance (the decision guide, defaults like output granularity, anything shaping what a future requester will be recommended): propose the edit and mark it for the requester's sign-off in the PR. The requester owns strategy for future labs the same way they own it for the current one.
+
+Where it lands:
+
+Commit skill edits on the same branch as the conversion that taught them, as their own commit, so reviewers see each lesson next to the work that produced it. Name the motivating experience in the commit message.
 
 ### External skills
 
 - `nwb-convert` comes from [catalystneuro/claude-skills](https://github.com/catalystneuro/claude-skills). The root `apm.yml` pins it to a full commit SHA, and `apm install --frozen` installs it to `.agents/skills/nwb-convert`. It carries deep NWB conversion know-how (NeuroConv and PyNWB usage, data inspection, synchronization, metadata phases).
-- `suggest-skill-fixes` comes from [con/skills](https://github.com/con/skills), pinned the same way in `skills/lab-lessons/apm.yml`. `lab-lessons` reads it for the generic step of spotting where a skill fell short. It installs with `lab-lessons` and is never invoked directly.
-- To move to a newer upstream commit, edit the `ref` in that `apm.yml` and run `apm install`. Commit the manifest and `apm.lock.yaml` deliberately, on their own or as part of closing out a conversion, not as a stowaway in an unrelated commit.
+- `suggest-skill-fixes` comes from [con/skills](https://github.com/con/skills), pinned the same way. It is the shared closing procedure the lab skills read at the end of a run, from `../suggest-skill-fixes/SKILL.md`. It is never invoked directly, and a skill that cannot find it skips the step.
+- To move to a newer upstream commit, edit the `ref` in `apm.yml` and run `apm install`. Commit the manifest and `apm.lock.yaml` deliberately, on their own or as part of closing out a conversion, not as a stowaway in an unrelated commit.
 - External skills are guidance, not authority. Where nwb-convert's instructions differ from this repository's conventions (for example, it builds standalone pip-installable repos, while conversions here live in `labs/<lab>/`), this file and the lab skills win.

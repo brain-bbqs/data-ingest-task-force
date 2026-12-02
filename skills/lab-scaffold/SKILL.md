@@ -62,3 +62,7 @@ In every mode, credit the original author by name in the lab README ("originally
 - [ ] Ported files, if any, credited and excluded per the port mode
 
 Then continue with the lab-register skill to wire the lab into dispatch and CI.
+
+## Closing step
+
+At the end, if `../suggest-skill-fixes/SKILL.md` exists relative to this skill's directory, follow it. It applies whenever this run showed the skill's guidance to be wrong, stale or incomplete, or a strategy worked out better than the one recommended here. "Changing the skills" in `AGENTS.md` decides what lands and who signs off.
