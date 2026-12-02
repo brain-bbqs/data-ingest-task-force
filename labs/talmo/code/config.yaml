@@ -86,8 +86,8 @@ datasets:
     genotype: "wild type"
     # Lab reply. Ages are "UNKNOWN - ask Bartul" for every animal for now (Q14).
     lab_tables:
-      subjects: "mousedyad10m_subjects.csv"
-      sessions: "mousedyad10m_sessions_subjects.csv"
+      subjects: "mousedyad10m_subjects.tsv"
+      sessions: "mousedyad10m_sessions_subjects.tsv"
     # Lab reply: "We excluded the session from the paper and from the release". Also excluded from
     # dispatch discovery in dispatch/sessions.json.
     excluded_sessions:
@@ -156,7 +156,7 @@ datasets:
     genotype: "wild type"
     # Lab reply. The animal_ids column is empty until the lab can recover the IDs (Q14).
     lab_tables:
-      sessions: "slap2m_sessions_animals.csv"
+      sessions: "slap2m_sessions_animals.tsv"
     # Preprint, author contributions: "S.N.O. collected the SLAP-2M dataset under the supervision of
     # A.L.F." Both are at the Princeton Neuroscience Institute.
     institution: "Princeton Neuroscience Institute, Princeton University (Falkner lab)"

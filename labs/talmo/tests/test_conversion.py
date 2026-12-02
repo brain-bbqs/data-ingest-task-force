@@ -26,6 +26,7 @@ EXAMPLE_RAW = TESTS / "example_raw"
 EXPECTED_OUTPUT = TESTS / "expected_output"
 SHIM = TESTS / "ffprobe_shim.py"
 CONFIG = TESTS.parent / "code" / "config.yaml"
+TABLES = sorted((TESTS / "tables").glob("*.tsv"))
 DATASETS = ["mouse-dyad-10m", "slap-2m"]
 
 
@@ -41,7 +42,7 @@ def convert(*, dataset: str, output: Path, incoming: Path = EXAMPLE_RAW, **optio
         config_path=CONFIG,
         dataset_key=dataset,
         ffprobe_bin=str(SHIM),
-        **options,
+        **{"table_paths": TABLES, **options},
     )
     return exit_code
 
@@ -137,6 +138,7 @@ def test_session_the_lab_excluded_is_not_converted(tmp_path, capsys):
         (conv.dyad_subject_label, ["181321", "181313"], "181313x181321"),
         (conv.dyad_subject_label, ["181313", "181321"], "181313x181321"),
         (conv.iso_from_label, "20250827141804", "2025-08-27T14:18:04"),
+        (conv.slap_cohort_label, {"white_mice": 2, "agouti_mice": 1, "black_mice": 0}, "cohortW2A1B0"),
     ],
 )
 def test_identity_rules(function, folder, expected):
@@ -144,5 +146,5 @@ def test_identity_rules(function, folder, expected):
 
 
 def test_table_the_config_names_must_be_listed(tmp_path):
-    with pytest.raises(SystemExit, match="mousedyad10m_subjects.csv"):
-        convert(dataset="mouse-dyad-10m", output=tmp_path / "out", table_paths=[tmp_path / "other.csv"])
+    with pytest.raises(SystemExit, match="mousedyad10m_subjects.tsv"):
+        convert(dataset="mouse-dyad-10m", output=tmp_path / "out", table_paths=[tmp_path / "other.tsv"])

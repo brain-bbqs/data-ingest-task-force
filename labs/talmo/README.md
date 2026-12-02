@@ -18,11 +18,12 @@ labs/talmo/
   code/                 Conversion code (see code/README.md)
     convert_luc3d_to_bids.py
     config.yaml           per-dataset metadata
-    *.csv                 subject and session tables sent by the lab
+    *.tsv                 subject and session tables sent by the lab
   containers/           The pinned, reproducible runtime (talmo.Dockerfile)
   envs/                 Loose environment declaration
   tests/                Integration tests + committed fixtures
     example_raw/          generated mock of dandiset 000641
+    tables/               cut-down copies of the lab tables in code/, for the mock sessions only
     expected_output/      golden study trees the converter must reproduce
   prompts/              The request record and the conversion plan
   OPEN_QUESTIONS.md     What the conversion still depends on

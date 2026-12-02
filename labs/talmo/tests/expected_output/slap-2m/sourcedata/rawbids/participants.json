@@ -1,0 +1,29 @@
+{
+  "participant_id": {
+    "Description": "One row per subject directory."
+  },
+  "species": {
+    "Description": "Binomial species name."
+  },
+  "strain": {
+    "Description": "Mouse strain or strains, from the lab's dataset card."
+  },
+  "genotype": {
+    "Description": "Genotype as the lab reports it, pending their confirmation with the experimenters."
+  },
+  "sex": {
+    "Description": "n/a, since a subject here is more than one animal."
+  },
+  "animals": {
+    "Description": "Number of mice in the arena, from the lab's master sheet."
+  },
+  "white_mice": {
+    "Description": "Number of white mice, from the lab's master sheet."
+  },
+  "agouti_mice": {
+    "Description": "Number of agouti mice, from the lab's master sheet."
+  },
+  "black_mice": {
+    "Description": "Number of black mice, from the lab's master sheet."
+  }
+}

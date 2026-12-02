@@ -242,3 +242,69 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 
 - The preprint says of the MouseDyad-10M 3D, "The reference was not made with LUC3D", and names no triangulation tool for either collection. `sleap-anipose` would have been a guess.
 - The folder stays `derivatives/pipeline-luc3d/`, named after the project. `GeneratedBy` now lists SLEAP and LUC3D. The Anipose entry is gone. The LUC3D description says what was done to the 3D without claiming the LUC3D tool did it.
+
+---
+
+## Request 15 — `rawbids` under `sourcedata`, documents under `derivatives`
+
+> rawbids should be under sourcedata
+>
+> all these random files under sourcedata should be under derivatives
+
+### What happened
+
+- The raw BIDS dataset moved from a top-level `rawbids/` to `sourcedata/rawbids/`, where the original request and Kemere have it.
+- The lab's README, manifest, quality tables, master sheets, skeleton and subject tables moved from `sourcedata/` to `derivatives/pipeline-luc3d/docs/`. A subfolder keeps the lab's `README.md` apart from the derivative's own `README`.
+- `sourcedata/` now holds only `rawbids/`. The derivative's `.bidsignore` gained `/docs`.
+- The study root, `sourcedata/rawbids/` and the derivative each still validate without errors.
+
+> the slap2m_sessions_animals.csv should be
+>
+> let go with sub-cohort-<id> for each unique combination of individuals as indicated by the provided approximate subjects table
+
+> also convert all csv to tsv
+
+- SLAP-2M no longer uses `sub-multi`. Each session's subject comes from its white, agouti and black counts in the lab's session table, for example `sub-cohortW1A0B1`. The 74 sessions fall into 9 cohorts. A BIDS label cannot contain a hyphen, so the label is `cohort...` and not `cohort-...`. The first line of that message arrived cut off.
+- The three lab tables under `code/` are now TSV. The CSV tables of the deposit (`manifest`, `qc_sessions`, `qc_views`) are written as TSV in `docs/`. The standardized output holds no CSV.
+
+> all recordings occur on unique days right, no overlap?
+
+> ok; what I think we will do is in the main participants.tsv is do that treatment of cohorts, then provide a second mice.tsv and mice.json file in sourcedata (above rawbids/) explaining each day it was different mice and mice were not coregistered by ID across days, so it is possible that the same color mouse is the same mouse across days
+
+- Recordings do not fall on unique days. MouseDyad-10M has 55 sessions on 7 days and SLAP-2M has 74 on 5. None overlap in time.
+- `participants.tsv` keeps the cohort treatment. `sourcedata/mice.tsv` and `mice.json` now list the individual mice. For SLAP-2M each row is a per-day placeholder, and `mice.json` explains that mice were not matched across days. For MouseDyad-10M it is the lab's nine animals.
+
+> what did you determine previously about strains?
+
+> well, so that would mean that the white coat subjects are either CD-1 or BALB/c, and the other coat colors are the third?
+
+> so you're saying they forgot to mention a strain?
+
+> ```
+> The SLAP-2M dataset was created with eight CD-1 mice (Charles River
+> Strain Code 022), four C57BL/6J mice (Jackson Laboratory Strain Number 000664), and four BALB/c mice
+> (Taconic Biosciences BALB/cAnNTac)
+> ```
+
+> leave strain as n/a for now but include these details in the description of its json
+
+- The three strains give two coat colors, since CD-1 and BALB/c are albino and C57BL/6J is black. The lab's session table has three: white, agouti and black. No source says which is which.
+- `strain` stays `n/a` in the SLAP-2M `mice.tsv`. Its description in `mice.json` now gives the strains with their suppliers, the mismatch with the three coat labels, and the likely reading, marked as an inference.
+
+> ok the mouse_skeleton.toml is great for the derivatives/pipeline/docs
+>
+> but the sessions_subjects/subjects ones move to general outer level BIDS-Study docs since it applied to both source and derivatives; ditto for qc
+
+> and manifest too I'd say
+
+- The lab's subject and session tables, the quality tables and the manifest moved to `docs/` at the study root. By the same reasoning the lab's `README.md` and the SLAP-2M master sheets went there too, since they describe the videos and the pose alike.
+- `mouse_skeleton.toml` stays in `derivatives/pipeline-luc3d/docs/`.
+
+> although if its the only file under derivatives/pipeline/docs then maybe just pop out as a single file next the dataset description
+
+- `mouse_skeleton.toml` now sits at the root of `derivatives/pipeline-luc3d/`, beside its `dataset_description.json`. The derivative has no `docs/` folder.
+
+> you can trim down the number of sessions in expected output to only a handful (and enforce that in agents rules going forward; there is rarely a reason to use more than is necessary to understand repeated structure)
+
+- The mock had three sessions already, but the expected output carried the lab's full tables: 55 and 74 session rows, and a mice table built from all of them. The tests now use cut-down copies under `tests/tables/` with only the rows the mock sessions need.
+- `AGENTS.md` and the scaffold layout contract now say to keep fixtures and expected output to a handful of sessions and rows.

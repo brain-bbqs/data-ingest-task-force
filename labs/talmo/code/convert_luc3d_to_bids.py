@@ -7,8 +7,7 @@ its collection under ``--input`` and writing the study under ``--output``::
     <output>/                       DatasetType "study"
       dataset_description.json
       README
-      sourcedata/                   the lab's own documents, verbatim
-      rawbids/                      DatasetType "raw", BEP047 videos with JSON sidecars
+      sourcedata/rawbids/           DatasetType "raw", BEP047 videos with JSON sidecars
       derivatives/pipeline-luc3d/   2D pose, 3D pose, reprojections, calibration and models, native files
 
 Videos and pose files are copied byte-for-byte under BIDS names. Nothing is re-encoded.
@@ -49,9 +48,13 @@ import yaml
 
 __version__ = "0.1.0"
 
-RAW_DATASET = "rawbids"
+RAW_DATASET = "sourcedata/rawbids"
 DERIVATIVE_DATASET = "derivatives/pipeline-luc3d"
-DOCUMENTS_DIRECTORY = "sourcedata"
+# The lab's documents describe videos and pose alike, so they sit in the study's own docs/. The one
+# document that concerns the pose alone sits at the derivative's root, beside its dataset description.
+STUDY_DOCUMENTS_DIRECTORY = "docs"
+DERIVATIVE_DOCUMENTS_DIRECTORY = "derivatives/pipeline-luc3d"
+DERIVATIVE_DOCUMENTS = {"mouse_skeleton.toml"}
 RAW_LINK_NAME = "rawbids"
 
 # Largest array whose values are written into a sidecar. Node and track names fit, pose data does not.
@@ -768,7 +771,7 @@ def convert_dyad_session(*, session_dir: Path, ctx: Context) -> SessionOutcome:
 # SLAP-2M
 # ---------------------------------------------------------------------------
 
-SLAP_SUBJECT = "multi"
+SLAP_COAT_COLUMNS = ["white_mice", "agouti_mice", "black_mice"]
 SLAP_SHEET_COLUMNS = [
     "animals",
     "white_mice",
@@ -781,7 +784,7 @@ SLAP_SHEET_COLUMNS = [
     "duration",
 ]
 SLAP_SESSION_COLUMNS = ["session_id", "acq_time", "source_session", *SLAP_SHEET_COLUMNS, "animal_ids", "notes"]
-SLAP_PARTICIPANT_COLUMNS = ["participant_id", "species", "strain", "genotype", "sex"]
+SLAP_PARTICIPANT_COLUMNS = ["participant_id", "species", "strain", "genotype", "sex", "animals", *SLAP_COAT_COLUMNS]
 SLAP_ANIMAL_IDS_COLUMN = "animal_ids (fill in)"
 
 # (glob inside a camera folder, derivative dataset, desc label, description)
@@ -817,10 +820,36 @@ SLAP_SESSION_PRODUCTS = [
 ]
 
 
+def slap_cohort_label(counts: dict[str, int], /) -> str:
+    """One subject per combination of animals, as far as the lab's tables tell them apart.
+
+    The tables give only how many white, agouti and black mice a session has, so the label is those
+    three counts: one black mouse alone is ``cohortW0A0B1``. Sessions with equal counts share a subject
+    even if different animals of a color took part, which the deposit cannot show.
+    """
+    label = f"cohortW{counts['white_mice']}A{counts['agouti_mice']}B{counts['black_mice']}"
+    return label
+
+
+def read_slap_counts(*, session_id: str, ctx: Context) -> dict[str, int]:
+    """Animal counts per coat color, from the lab's session table or else the deposit's master sheet."""
+    row = ctx.lab_tables.get("sessions", {}).get(session_id) or ctx.session_sheet.get(session_id)
+    if row is None:
+        raise PendingSession(
+            "Session is in neither the lab's session table nor the master sheet, so its animals are unknown"
+        )
+    try:
+        counts = {column: int(row[column]) for column in SLAP_COAT_COLUMNS}
+    except (KeyError, ValueError) as error:
+        raise SourceDataError(f"Animal counts are missing or not whole numbers: {error}") from error
+    return counts
+
+
 def convert_slap_session(*, session_dir: Path, ctx: Context) -> SessionOutcome:
-    outcome = SessionOutcome(session_id=session_dir.name, status="converted", subject=SLAP_SUBJECT)
     session = slap_session_label(session_dir.name)
-    subject = SLAP_SUBJECT
+    counts = read_slap_counts(session_id=session_dir.name, ctx=ctx)
+    subject = slap_cohort_label(counts)
+    outcome = SessionOutcome(session_id=session_dir.name, status="converted", subject=subject)
     if scans_path(ctx=ctx, subject=subject, session=session).exists() and not ctx.overwrite:
         outcome.status = "skipped"
         return outcome
@@ -918,6 +947,8 @@ def convert_slap_session(*, session_dir: Path, ctx: Context) -> SessionOutcome:
         "strain": ctx.dataset["strain"],
         "genotype": ctx.dataset.get("genotype", ""),
         "sex": "n/a",
+        "animals": sum(counts.values()),
+        **counts,
     }
     report_leftovers(session_dir=session_dir, handled=handled, outcome=outcome, ctx=ctx)
     write_scans(ctx=ctx, subject=subject, session=session, videos=all_videos, acq_time=acq_time)
@@ -1000,6 +1031,107 @@ def readme_text(*, title: str, ctx: Context, body: list[str]) -> str:
     return text
 
 
+MICE_DIRECTORY = "sourcedata"
+
+DYAD_MICE_COLUMNS = {
+    "mouse_id": "Animal ID, as in the lab's subject table and the first part of each track name.",
+    "species": "Binomial species name.",
+    "strain": "Mouse strain, from the lab's subject table.",
+    "genotype": "Genotype as the lab reports it, pending their confirmation with the experimenters.",
+    "sex": "Sex, from the lab's subject table. It agrees with the track order of every session.",
+    "coat_color": "Coat color, from the lab's subject table.",
+    "age": "Age. n/a until the lab supplies birth dates.",
+    "session_count": "Number of sessions the animal is in, from the lab's subject table.",
+    "first_session": "Date of the animal's first session, YYYYMMDD.",
+    "last_session": "Date of the animal's last session, YYYYMMDD.",
+}
+
+SLAP_MICE_COLUMNS = {
+    "mouse_id": (
+        "A placeholder, not an animal ID. The lab gave the mice no IDs. Each row stands for one mouse of "
+        "one coat color present on one day, named <date><color><number>. Mice were not matched by ID "
+        "across days, so each day's mice are listed separately, and a mouse of the same color on another "
+        "day may be the same animal. The number of rows for a day and color is the largest number of mice "
+        "of that color seen together in one session that day, so it is the fewest mice the sessions "
+        "require, not a count of the animals used."
+    ),
+    "species": "Binomial species name.",
+    "date": "The day the mouse was recorded, YYYY-MM-DD.",
+    "coat_color": "Coat color as the lab's session table names it: white, agouti or black.",
+    "strain": (
+        "n/a, because no source says which coat color is which strain. The preprint states that the "
+        "collection used eight CD-1 mice (Charles River Strain Code 022), four C57BL/6J mice (Jackson "
+        "Laboratory Strain Number 000664) and four BALB/c mice (Taconic Biosciences BALB/cAnNTac). CD-1 and "
+        "BALB/c are albino and C57BL/6J is black, so those strains give two coat colors, while the lab's "
+        "session table sorts the mice into three: white, agouti and black. None of the three strains is "
+        "agouti. As an inference from coat color and not a statement by the lab, black mice are most "
+        "likely C57BL/6J, and the white and agouti labels most likely separate the two albino strains in "
+        "an order that is not known."
+    ),
+    "genotype": "Genotype as the lab reports it, pending their confirmation with the experimenters.",
+    "sex": "n/a. Both males and females were used, and the sex of each mouse is not recorded.",
+    "session_count": "Number of sessions that day with at least this many mice of this color.",
+}
+
+
+def dyad_mice_rows(*, ctx: Context) -> list[dict[str, Any]]:
+    rows = []
+    for animal, row in sorted(ctx.lab_tables.get("subjects", {}).items()):
+        rows.append(
+            {
+                "mouse_id": animal,
+                "species": ctx.settings["species"],
+                "strain": clean_lab_value(row.get("strain")),
+                "genotype": clean_lab_value(row.get("genotype")),
+                "sex": row.get("sex", ""),
+                "coat_color": clean_lab_value(row.get("coat_color")),
+                "age": clean_lab_value(row.get("age")),
+                "session_count": row.get("n_sessions", ""),
+                "first_session": row.get("first_session", ""),
+                "last_session": row.get("last_session", ""),
+            }
+        )
+    return rows
+
+
+def slap_mice_rows(*, ctx: Context) -> list[dict[str, Any]]:
+    """One placeholder row per mouse the sessions of a day require, per coat color."""
+    per_day: dict[tuple[str, str], list[int]] = {}
+    for session_id, row in ctx.lab_tables.get("sessions", {}).items():
+        date = iso_from_label(slap_session_label(session_id))[:10]
+        for column in SLAP_COAT_COLUMNS:
+            per_day.setdefault((date, column.removesuffix("_mice")), []).append(int(row[column]))
+    rows = []
+    for (date, color), counts in sorted(per_day.items()):
+        for number in range(1, max(counts) + 1):
+            rows.append(
+                {
+                    "mouse_id": f"{date.replace('-', '')}{color}{number}",
+                    "species": ctx.settings["species"],
+                    "date": date,
+                    "coat_color": color,
+                    "strain": "",
+                    "genotype": ctx.dataset.get("genotype", ""),
+                    "sex": "",
+                    "session_count": sum(count >= number for count in counts),
+                }
+            )
+    return rows
+
+
+def write_mice(*, ctx: Context) -> None:
+    """The individual animals, beside the raw dataset whose subjects are pairs or cohorts of them."""
+    if ctx.dataset["layout"] == "mouse-dyad":
+        columns, rows = DYAD_MICE_COLUMNS, dyad_mice_rows(ctx=ctx)
+    else:
+        columns, rows = SLAP_MICE_COLUMNS, slap_mice_rows(ctx=ctx)
+    if not rows:
+        return
+    directory = ctx.output_dir / MICE_DIRECTORY
+    write_tsv(path=directory / "mice.tsv", columns=list(columns), rows=rows)
+    write_json(path=directory / "mice.json", data={name: {"Description": text} for name, text in columns.items()})
+
+
 def write_dataset_files(*, ctx: Context) -> None:
     settings, dataset, output = ctx.settings, ctx.dataset, ctx.output_dir
     name = dataset["name"]
@@ -1028,10 +1160,12 @@ def write_dataset_files(*, ctx: Context) -> None:
             body=[
                 "Layout",
                 "",
-                "- sourcedata/ holds the lab's own documents, verbatim.",
-                "- rawbids/ holds the videos as a BEP047 raw BIDS dataset.",
-                "- derivatives/pipeline-luc3d/ holds the 2D pose, 3D pose, reprojections, camera calibration",
-                "  and the SLEAP models.",
+                "- sourcedata/rawbids/ holds the videos as a BEP047 raw BIDS dataset. Its subjects are pairs",
+                "  or cohorts of mice. sourcedata/mice.tsv lists the individual mice.",
+                "- derivatives/pipeline-luc3d/ holds the 2D pose, 3D pose, reprojections, camera calibration,",
+                "  the SLEAP models and the pose skeleton.",
+                "- docs/ holds the lab's own README, manifest, quality tables and subject tables, which describe",
+                "  the videos and the pose alike.",
                 "",
                 f"Institution: {dataset['institution']}",
                 f"Housing: {settings['housing']}",
@@ -1079,7 +1213,7 @@ def write_dataset_files(*, ctx: Context) -> None:
     )
     # BIDS has no rule for these files. As OpenNeuroDerivatives datasets do, the derivative lists them in
     # a .bidsignore at its own root, the only level where the validator would otherwise reject them.
-    (root / ".bidsignore").write_text("/models\n*_pose.*\n*_calibration.*\n")
+    (root / ".bidsignore").write_text("/models\n/mouse_skeleton.toml\n*_pose.*\n*_calibration.*\n")
     (root / "README").write_text(
         readme_text(
             title=f"{name} pose",
@@ -1087,9 +1221,11 @@ def write_dataset_files(*, ctx: Context) -> None:
             body=[
                 "Per-camera 2D pose in native SLEAP .slp and analysis .h5 files, and the 3D pose, reprojections",
                 "and camera calibration in the lab's native HDF5 and TOML files. models/ holds the SLEAP models.",
+                "mouse_skeleton.toml is the skeleton the pose files share.",
                 "",
                 "Files keep their native formats and bytes. The pose and calibration suffixes and the models/",
-                "folder are not part of the BIDS specification, so the .bidsignore here lists them.",
+                "folder and the skeleton file are not part of the BIDS specification, so the .bidsignore here",
+                "lists them.",
                 "Each JSON sidecar describes the files that share its name.",
             ],
         )
@@ -1106,6 +1242,18 @@ def copy_tree(*, source: Path, destination: Path, ctx: Context) -> int:
     return count
 
 
+def place_document(*, source: Path, directory: Path) -> None:
+    """Copy one of the lab's documents. A CSV table is written as TSV, the BIDS tabular format."""
+    directory.mkdir(parents=True, exist_ok=True)
+    if source.suffix != ".csv":
+        shutil.copyfile(source, directory / source.name)
+        return
+    with source.open(newline="") as stream:
+        rows = list(csv.reader(stream))
+    with (directory / f"{source.stem}.tsv").open("w", newline="") as stream:
+        csv.writer(stream, delimiter="\t", lineterminator="\n").writerows(rows)
+
+
 def copy_collection_files(*, ctx: Context) -> list[str]:
     """Documents and models. Returns the collection-level files no rule covers."""
     handled = {"sessions", "models"}
@@ -1113,18 +1261,12 @@ def copy_collection_files(*, ctx: Context) -> list[str]:
         source = ctx.collection_dir / name
         handled.add(name)
         if source.is_file():
-            place_file(
-                source=source,
-                destination=ctx.output_dir / DOCUMENTS_DIRECTORY / name,
-                link="copy",
-                overwrite=ctx.overwrite,
-            )
+            directory = DERIVATIVE_DOCUMENTS_DIRECTORY if name in DERIVATIVE_DOCUMENTS else STUDY_DOCUMENTS_DIRECTORY
+            place_document(source=source, directory=ctx.output_dir / directory)
         else:
             print(f"  document not found: {name}")
     for path in ctx.lab_table_paths:
-        place_file(
-            source=path, destination=ctx.output_dir / DOCUMENTS_DIRECTORY / path.name, link="copy", overwrite=True
-        )
+        place_document(source=path, directory=ctx.output_dir / STUDY_DOCUMENTS_DIRECTORY)
     models = ctx.collection_dir / "models"
     if models.is_dir():
         count = copy_tree(source=models, destination=ctx.output_dir / DERIVATIVE_DATASET / "models", ctx=ctx)
@@ -1200,7 +1342,7 @@ def read_lab_tables(
             raise SystemExit(f"The config names the lab table {file_name}, which --tables does not list")
         path = given.get(file_name, config_dir / file_name)
         with path.open(newline="") as stream:
-            reader = csv.DictReader(stream)
+            reader = csv.DictReader(stream, delimiter="\t")
             key = reader.fieldnames[0]
             tables[name] = {row[key]: row for row in reader}
         paths.append(path)
@@ -1286,6 +1428,7 @@ def convert_dataset(
     standardized_dir.mkdir(parents=True, exist_ok=True)
     print(f"{dataset['name']}: {len(session_dirs)} sessions under {collection_dir}")
     write_dataset_files(ctx=ctx)
+    write_mice(ctx=ctx)
     ignored_top = copy_collection_files(ctx=ctx)
 
     workers = resolve_worker_count(requested=jobs, task_count=len(session_dirs))
