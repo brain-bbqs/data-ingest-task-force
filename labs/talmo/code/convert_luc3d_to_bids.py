@@ -1074,8 +1074,6 @@ def write_dataset_files(*, ctx: Context) -> None:
             "DatasetLinks": {RAW_LINK_NAME: f"../../{RAW_DATASET}"},
         },
     )
-    # The BIDS schema has no pose or calibration suffix, so the validator is told to pass over them.
-    (root / ".bidsignore").write_text("/models\n*_pose.*\n*_calibration.*\n")
     (root / "README").write_text(
         readme_text(
             title=f"{name} pose",
@@ -1084,8 +1082,10 @@ def write_dataset_files(*, ctx: Context) -> None:
                 "Per-camera 2D pose in native SLEAP .slp and analysis .h5 files, and the 3D pose, reprojections",
                 "and camera calibration in the lab's native HDF5 and TOML files. models/ holds the SLEAP models.",
                 "",
-                "Files keep their native formats and bytes. The pose and calibration suffixes are not part",
-                "of the BIDS specification. Each JSON sidecar describes the files that share its name.",
+                "Files keep their native formats and bytes. This is a non-compliant derivative, which BIDS",
+                "allows under derivatives/. Its pose and calibration suffixes and its models/ folder are not",
+                "part of the BIDS specification, so it is not meant to pass the BIDS validator on its own.",
+                "Each JSON sidecar describes the files that share its name.",
             ],
         )
     )

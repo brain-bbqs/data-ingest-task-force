@@ -169,3 +169,23 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 - The preprint gives no age and never calls the animals adult. On housing it says only "All mice were kept on a reverse 12/12 dark/light cycle."
 - Now taken from it, and cited in `code/config.yaml`: the 16 authors in order, the funding list, the Princeton and Salk IACUC approvals, the recording lab of each collection (Murthy for MouseDyad-10M, Falkner for SLAP-2M, both at the Princeton Neuroscience Institute), the camera model (FLIR Blackfly S) in every video sidecar, and Anipose as the calibration tool.
 - It confirms what the dataset cards and the lab's reply said about strains, suppliers, sexes and track order. It does not name the triangulation tool (Q11).
+
+---
+
+## Request 11 — No `.bidsignore`
+
+> explain why we need
+>
+>
+> ```
+> /models
+> *_pose.*
+> *_calibration.*
+> ```
+
+> you dont need a pose suffix if its in derivatives. no bidsignore should be necessary
+
+### What happened
+
+- Removed the `.bidsignore`. The derivative is a non-compliant derivative, which BIDS allows under `derivatives/`, and the study root validates without it.
+- Recorded what the validator does when pointed at the derivative's own root with no `.bidsignore`: 27 `NOT_INCLUDED` errors, one per pose, calibration and model path. The derivative is therefore documented as not being a validation target.
