@@ -1055,8 +1055,14 @@ SLAP_MICE_COLUMNS = {
     "date": "The day the mouse was recorded, YYYY-MM-DD.",
     "coat_color": "Coat color as the lab's session table names it: white, agouti or black.",
     "strain": (
-        "n/a. The collection used CD-1, C57BL/6J and BALB/c mice, and the lab has not said which coat "
-        "color is which strain."
+        "n/a, because no source says which coat color is which strain. The preprint states that the "
+        "collection used eight CD-1 mice (Charles River Strain Code 022), four C57BL/6J mice (Jackson "
+        "Laboratory Strain Number 000664) and four BALB/c mice (Taconic Biosciences BALB/cAnNTac). CD-1 and "
+        "BALB/c are albino and C57BL/6J is black, so those strains give two coat colors, while the lab's "
+        "session table sorts the mice into three: white, agouti and black. None of the three strains is "
+        "agouti. As an inference from coat color and not a statement by the lab, black mice are most "
+        "likely C57BL/6J, and the white and agouti labels most likely separate the two albino strains in "
+        "an order that is not known."
     ),
     "genotype": "Genotype as the lab reports it, pending their confirmation with the experimenters.",
     "sex": "n/a. Both males and females were used, and the sex of each mouse is not recorded.",

@@ -273,3 +273,20 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 
 - Recordings do not fall on unique days. MouseDyad-10M has 55 sessions on 7 days and SLAP-2M has 74 on 5. None overlap in time.
 - `participants.tsv` keeps the cohort treatment. `sourcedata/mice.tsv` and `mice.json` now list the individual mice. For SLAP-2M each row is a per-day placeholder, and `mice.json` explains that mice were not matched across days. For MouseDyad-10M it is the lab's nine animals.
+
+> what did you determine previously about strains?
+
+> well, so that would mean that the white coat subjects are either CD-1 or BALB/c, and the other coat colors are the third?
+
+> so you're saying they forgot to mention a strain?
+
+> ```
+> The SLAP-2M dataset was created with eight CD-1 mice (Charles River
+> Strain Code 022), four C57BL/6J mice (Jackson Laboratory Strain Number 000664), and four BALB/c mice
+> (Taconic Biosciences BALB/cAnNTac)
+> ```
+
+> leave strain as n/a for now but include these details in the description of its json
+
+- The three strains give two coat colors, since CD-1 and BALB/c are albino and C57BL/6J is black. The lab's session table has three: white, agouti and black. No source says which is which.
+- `strain` stays `n/a` in the SLAP-2M `mice.tsv`. Its description in `mice.json` now gives the strains with their suppliers, the mismatch with the three coat labels, and the likely reading, marked as an inference.
