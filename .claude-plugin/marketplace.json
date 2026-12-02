@@ -1,0 +1,17 @@
+{
+  "name": "data-ingest-task-force",
+  "owner": {
+    "name": "BRAIN-BBQS Data Ingest Task Force",
+    "url": "https://github.com/brain-bbqs/data-ingest-task-force"
+  },
+  "description": "Agent skills for setting up BRAIN-BBQS lab data conversions.",
+  "plugins": [
+    {
+      "name": "lab-conversion",
+      "description": "The new-conversion skills: lab-intake, lab-conversion-plan, lab-scaffold and lab-register.",
+      "source": "./skills",
+      "strict": false,
+      "skills": ["./"]
+    }
+  ]
+}

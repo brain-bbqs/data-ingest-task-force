@@ -1,0 +1,12 @@
+name: lab-conversion-plan
+version: "0.1.0"
+description: "Draft the source-to-output conversion plan for the requester's sign-off before any code"
+author: Cody C. Baker
+license: MIT
+type: skill
+dependencies:
+  apm:
+    - path: ../lab-intake
+    - git: con/skills
+      path: skills/suggest-skill-fixes
+      ref: 7ce1e6faf9a6feb2f0121c0c629e3ddb729bb14a

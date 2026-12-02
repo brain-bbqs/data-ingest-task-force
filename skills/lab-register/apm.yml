@@ -1,0 +1,12 @@
+name: lab-register
+version: "0.1.0"
+description: "Wire a scaffolded lab into the dispatch registries, CI, and the READMEs"
+author: Cody C. Baker
+license: MIT
+type: skill
+dependencies:
+  apm:
+    - path: ../lab-scaffold
+    - git: con/skills
+      path: skills/suggest-skill-fixes
+      ref: 7ce1e6faf9a6feb2f0121c0c629e3ddb729bb14a

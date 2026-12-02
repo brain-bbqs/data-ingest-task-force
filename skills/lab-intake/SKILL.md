@@ -5,7 +5,7 @@ description: Normalize a new BRAIN-BBQS lab or project description into a struct
 
 # Lab intake
 
-Turn a free-form description of a new lab's data into a structured intake record, record the request verbatim, and surface what is still missing. This is the first of the new-conversion skills. The chain is lab-intake, then lab-conversion-plan, then lab-scaffold, then lab-register, with lab-lessons feeding what the conversion taught back into the skills at the end.
+Turn a free-form description of a new lab's data into a structured intake record, record the request verbatim, and surface what is still missing. This is the first of the new-conversion skills. The chain is lab-intake, then lab-conversion-plan, then lab-scaffold, then lab-register.
 
 Nothing in this skill converts data or writes conversion code. Its products are the started `prompts/` record, the filled intake record, and an honest list of open questions.
 
@@ -17,6 +17,7 @@ Every lab directory preserves the prompts that drove its conversion under `labs/
 2. Create `labs/<lab>/prompts/initial.md` containing
    - a `# Session: <short description of this setup>` title,
    - a one-paragraph summary of what the session is doing,
+   - a `Skills:` line giving the version of each new-conversion skill in use, read from the `apm.yml` beside its `SKILL.md` (for example `lab-intake 0.1.0`), and for an NWB conversion the `nwb-convert` commit recorded in `apm.lock.yaml`,
    - one `## Request N — <short label>` section per request so far, quoting the request verbatim in `>` blockquotes,
    - a note like `(Attached: <file names> from <origin>.)` after a quote when files were attached.
 3. Append each later follow-up as a new `## Request N` section as the session continues. Decisions and corrections from the requester belong here too, quoted, so the record explains the final shape of the lab.
@@ -52,3 +53,7 @@ Compare the filled record against the "Minimum to proceed" checklist at the bott
 ## Step 4: Deliver
 
 Present the filled intake record and a numbered list of open questions, blocking ones first. If nothing blocks, continue with the lab-conversion-plan skill. If something blocks, stop and ask. When answers arrive, quote them into `prompts/initial.md` like any other request.
+
+## Closing step
+
+At the end, if `../suggest-skill-fixes/SKILL.md` exists relative to this skill's directory, follow it. It applies whenever this run showed the skill's guidance to be wrong, stale or incomplete, or a strategy worked out better than the one recommended here. "Changing the skills" in `AGENTS.md` decides what lands and who signs off.

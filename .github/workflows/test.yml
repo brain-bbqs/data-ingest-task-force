@@ -21,6 +21,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  Skills:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install APM
+        run: pip install apm-cli==0.39.3 pyyaml
+
+      - name: Validate the skill manifests and the plugin marketplace
+        run: python .github/scripts/validate_skills.py
+
+      # Fails when apm.lock.yaml no longer matches apm.yml or the files under
+      # skills/, which means `apm install` was not re-run after an edit.
+      - name: Restore the skills from the lockfile
+        run: apm install --frozen
+
+      - name: Audit the installed skills
+        run: apm audit --ci
+
   Integration:
     runs-on: ubuntu-latest
     steps:
