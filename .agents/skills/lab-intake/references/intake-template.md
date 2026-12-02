@@ -75,6 +75,7 @@ DOIs or links, one per line. If none were supplied, search for the collection na
 | Field | Value |
 | --- | --- |
 | Expected session count and total data volume | |
+| Session completeness (complete now, or expected to gain modalities/files later) | |
 | Anything memory- or compute-heavy (whole-video decodes, 50 kHz analog, ...) | |
 | Runtime dependencies beyond Python packages (FFmpeg, MATLAB readers, ...) | |
 

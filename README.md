@@ -11,6 +11,8 @@ See `dispatch/README.md` for more details.
 
 ```
 labs/
+  chang/                Chang lab: partial dyadic video + behavioral events -> BEP047 BIDS
+                         (see labs/chang/README.md)
   kemere/               Kemere lab: raw behavioral recordings -> BEP047 BIDS
                          (see labs/kemere/README.md)
   inman/                Inman lab: restructured .mat walk sessions -> NWB

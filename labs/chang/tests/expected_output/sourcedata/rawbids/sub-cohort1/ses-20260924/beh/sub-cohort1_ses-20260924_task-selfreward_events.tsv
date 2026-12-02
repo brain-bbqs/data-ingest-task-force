@@ -1,0 +1,14 @@
+onset	duration	trial_type	trial_number	value	participant_id	lever_id	pull_or_release	strain_gauge	potentiometer	furthest_potentiometer	pump	first_pull_id	first_pull_animal	rewarded	task_type	automated_lever_enabled_index	pulltime_thres	lever1_animal	lever2_animal	levers_initial_force	levers_increased_force	source_time	time_reference	source_file
+0	0	behavior_event	1	0	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	0	trial	20260924_Mele_Mew_bhv_data_20260924_110427.json
+0.5	0	manual_reward	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	1	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	0.5	session	20260924_Mele_Mew_supp_data_20260924_110427.json
+1.9	0	lever_sample	1	n/a	Mele	1	1	1142	1423	1537	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	1.9	trial	20260924_Mele_Mew_lever_reading_20260924_110427.json
+2	0	behavior_event	1	1	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	2	trial	20260924_Mele_Mew_bhv_data_20260924_110427.json
+2	0	behavior_event	1	5	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	2	trial	20260924_Mele_Mew_bhv_data_20260924_110427.json
+2	0	trial_record	1	n/a	Mele	n/a	n/a	n/a	n/a	n/a	n/a	1	Mele	2	1	0	1	Mele	Mew	0	0	2	session	20260924_Mele_Mew_TrialRecord_20260924_110427.json
+3	0	behavior_event	1	9	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	3	trial	20260924_Mele_Mew_bhv_data_20260924_110427.json
+3	0	behavior_event	2	0	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	0	trial	20260924_Mele_Mew_bhv_data_20260924_110427.json
+4.4	0	lever_sample	2	n/a	Mew	2	1	4095	2723	2624	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	1.4	trial	20260924_Mele_Mew_lever_reading_20260924_110427.json
+4.5	0	behavior_event	2	2	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	1.5	trial	20260924_Mele_Mew_bhv_data_20260924_110427.json
+4.5	0	behavior_event	2	6	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	1.5	trial	20260924_Mele_Mew_bhv_data_20260924_110427.json
+4.5	0	trial_record	2	n/a	Mew	n/a	n/a	n/a	n/a	n/a	n/a	2	Mew	2	1	0	1	Mele	Mew	0	0	4.5	session	20260924_Mele_Mew_TrialRecord_20260924_110427.json
+5.5	0	behavior_event	2	9	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	2.5	trial	20260924_Mele_Mew_bhv_data_20260924_110427.json

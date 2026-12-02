@@ -16,6 +16,7 @@ Add one entry. The field reference lives in `dispatch/README.md`, and the existi
 - `script_path` points at the file holding the content-determining conversion logic (Inman points at `_inman_to_nwb.py`, not the batch driver). Its hash is what triggers reprocessing.
 - `convert_command` is an argv list using `{repo_root}`, `{incoming_dir}`, `{standardized_dir}`. Use module invocation (`python3 -m labs.<lab>.code.batch_convert`) when the driver relies on a relative import.
 - `overwrite_flag` is the flag the driver understands (house convention `--overwrite`).
+- Set `track_source_changes: true` when an already known session directory may gain or replace files after its first conversion. Dispatch then fingerprints relative paths, sizes and mtimes below that directory and schedules it again when they change. Keep the converter additive and idempotent; this option detects the work but does not decide how outputs merge (Chang precedent).
 - `container_image` is the lab's GHCR image with the `:latest` tag. The image only exists on GHCR after the branch merges to main and CI publishes it, so a real cron run cannot use the entry before that first merge.
 - Project-wide scalar metadata (Kemere's species) goes in the `metadata` map. Each entry is auto-appended to the command as `--<key> <value>`, so the command template does not name it.
 - Set `project` only for a multi-collection lab. It must match the `labs/<lab>/<project>/` directory.
@@ -26,6 +27,12 @@ Add one entry. The field reference lives in `dispatch/README.md`, and the existi
 Add an entry under `"labs"` with the same project key. `include` globs are relative to the incoming project directory, only directories count as sessions, and a session's id is its directory basename. Derive the glob from the intake's source tree (Kemere: `sourcedata/raw/*-Session*`). Basenames must be unique across everything the globs match, since dispatch keys sessions by basename and a later match silently replaces an earlier one. When the natural session directory repeats (Zhang nests date folders under animal-pair folders), glob one level deeper to a directory whose name is unique, such as the recording directory, and let the batch driver reach sibling folders from there. When the incoming layout cannot be inspected before registration, glob every depth the driver accepts and record the assumption as an open question (Sanes BIG_ARENA). Use `exclude` for stray non-session directories. If the incoming dandiset currently holds data the converter cannot read, scope the glob so discovery finds only real input, as Shepherd does with `sourcedata/raw/sessions/*`.
 
 Dispatch downloads and converts one session at a time, so the entry must also say what a session's conversion needs beyond its own folder. Read the converter for every file it opens outside the session directory and list each under `context`, relative to the session folder (Zhang's `../Videos`, Talmo's collection-root files). If the converter merges rows into a dataset-level file rather than rewriting it (Talmo's `participants.tsv`), list it under `seed`. Write an `outputs` rule whenever the standardized names follow from the session id, so a fresh runner recognizes published work instead of redoing it. Then add a case for it to `test_committed_output_rules_recognize_what_each_converter_publishes` in `dispatch/tests/test_sessions.py`, using a real published path where one exists.
+
+For partial uploads, prefer adding new modalities below the same registered
+session directory. If modalities arrive in separate directories with the same
+basename, choose a unique parent session for discovery and let the converter
+reach the modality directories; two include matches with one basename collapse
+to one dispatch identity.
 
 ## 3. `.github/workflows/container_images.yml`
 

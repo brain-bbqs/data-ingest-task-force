@@ -38,6 +38,9 @@ jobs:
         id: filter
         with:
           filters: |
+            chang-u01da063534-ingest:
+              - 'labs/chang/**'
+              - '.github/workflows/container_images.yml'
             kemere-r34da059514-ingest:
               - 'labs/kemere/**'
               - '.github/workflows/container_images.yml'
@@ -74,6 +77,10 @@ jobs:
         run: |
           set -eu
           registry='[
+            {"image": "chang-u01da063534-ingest",
+             "dockerfile": "labs/chang/containers/chang.Dockerfile",
+             "context": "labs/chang",
+             "tests": "labs/chang/tests"},
             {"image": "kemere-r34da059514-ingest",
              "dockerfile": "labs/kemere/containers/kemere.Dockerfile",
              "context": "labs/kemere",

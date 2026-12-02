@@ -2,6 +2,25 @@
   "$schema": "./schemas/projects.schema.json",
   "projects": [
     {
+      "lab": "chang",
+      "incoming_dandiset_id": "000517",
+      "standardized_dandiset_id": "000556",
+      "script_path": "labs/chang/code/convert_raw_to_bids.py",
+      "overwrite_flag": "--overwrite",
+      "track_source_changes": true,
+      "container_image": "ghcr.io/brain-bbqs/chang-u01da063534-ingest:latest",
+      "convert_command": [
+        "python3",
+        "{repo_root}/labs/chang/code/convert_raw_to_bids.py",
+        "--input",
+        "{incoming_dir}/sourcedata/raw",
+        "--output",
+        "{standardized_dir}",
+        "--config",
+        "{repo_root}/labs/chang/code/config.yaml"
+      ]
+    },
+    {
       "lab": "kemere",
       "incoming_dandiset_id": "000477",
       "standardized_dandiset_id": "000525",

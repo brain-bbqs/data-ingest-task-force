@@ -34,6 +34,7 @@ A lab spreadsheet that carries per-session facts (a session log, per-animal flag
 
 - Accept `--input <incoming dandiset dir>`, `--output <standardized dir>`, and `--config <path>` (NWB labs), or equivalent explicit flags. Dispatch fills them via `{incoming_dir}`, `{standardized_dir}`, `{repo_root}` placeholders. Favor one-word flag names, mapped onto longer keyword arguments at the API level (repo `AGENTS.md`).
 - Skip work whose output already exists, unless `--overwrite` is passed. Dispatch appends the project's `overwrite_flag` automatically when the hashed `script_path` changes, which is how a code edit forces a full reprocess.
+- For sessions expected to gain modalities, do not treat an existing session directory as complete. Skip unchanged assets individually, add newly available assets, and rebuild cheap derived tables from all current inputs. The registered project also needs source-change tracking; lab-register owns that half of the contract.
 - Exit 0 on an empty incoming dandiset, reporting that nothing was found. New projects are registered before real data arrives (Suthana precedent), and the first cron pass must succeed, not fail.
 - Report, do not swallow: print what was discovered, converted, skipped, and ignored. tqdm progress bars over sessions are the house pattern.
 - Parallelize over sessions with one worker per CPU by default and a `--jobs` cap, unless per-session memory makes that unsafe (Shepherd converts serially because it decodes whole videos into memory). Say which in `code/README.md`.
@@ -50,6 +51,8 @@ For NWB labs, the single metadata source the converter consumes. `labs/inman/cod
 - Every unconfirmed value marked `PROVISIONAL` inline, with what would confirm it. A file-top comment says provisional values keep the conversion runnable and must be replaced with real lab metadata.
 
 BIDS labs with one or two project-wide values pass them as CLI flags instead (Kemere's `--species`), supplied at registration time through the `metadata` map in `dispatch/projects.json`. A BIDS lab with more metadata than that, or several datasets, uses a `config.yaml` too, with one block per dataset selected by a `--dataset` flag (Talmo).
+
+BIDS labs can pass simple project-wide values as CLI flags (Kemere's `--species`) through the registration `metadata` map. When a BIDS conversion has structured mappings, codebooks, or several provisional values, use `code/config.yaml` instead and name it explicitly in `convert_command`; dispatch then includes it in the conversion hash (Chang precedent).
 
 ## `code/README.md`
 
@@ -88,6 +91,7 @@ Golden-file pattern (Kemere is the fullest example):
 - `expected_output/`: the golden standardized tree the converter must reproduce, byte-exact for text and media, semantic comparison for JSON. NWB files are HDF5 and not byte-stable across library versions, so for NWB the golden fixture is a JSON structural summary of the files as read back (metadata, table columns, shapes, a data hash), as `labs/zhang/ferret-hyperscanning/tests/nwb_summary.py` does.
 - A binary source format with no small public sample (a SpikeGadgets `.rec`, for one) is synthesized by `generate_fixtures.py` from its documented layout, small enough to commit. Say in the lab README that it is generated, not lab data.
 - One integration test running the converter over `example_raw/` and diffing against `expected_output/`. Unit tests only where the driver has real logic of its own (discovery, output paths, skip/overwrite bookkeeping).
+- When sessions may be incomplete, include media-only and metadata/events-only fixtures, then add a missing modality and rerun in the integration test. Assert that identity stays fixed and the existing session is enriched (Chang precedent).
 - `generate_fixtures.py` to regenerate both trees on intentional behavior changes.
 - Deterministic stand-ins for system tools the sandbox may lack (Kemere ships a PyAV-backed `ffprobe` shim).
 - For a verbatim port whose rough edges block a real end-to-end run, fall back to Shepherd's pattern: an environment smoke test (imports resolve, required binaries on PATH, CLI parses) plus unit tests of the new driver with the ported entry point stubbed. State in the lab README why there is no integration test yet.

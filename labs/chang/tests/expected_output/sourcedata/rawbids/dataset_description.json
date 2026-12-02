@@ -1,0 +1,24 @@
+{
+  "Name": "Toward comprehensive models of naturalistic cooperation and competition in primates",
+  "BIDSVersion": "1.10.0",
+  "DatasetType": "raw",
+  "Authors": [
+    "Steve Chang",
+    "Taylor Wise",
+    "Jeffrey Walker"
+  ],
+  "Funding": [
+    "U01DA063534"
+  ],
+  "GeneratedBy": [
+    {
+      "Name": "convert_raw_to_bids.py",
+      "Version": "0.1.0",
+      "Description": "Converts partial dyadic video and behavioral-event sessions to BIDS BEP047."
+    }
+  ],
+  "ReferencesAndLinks": [
+    "https://github.com/bids-standard/bids-specification/pull/2231",
+    "https://github.com/bids-standard/bids-examples/pull/523"
+  ]
+}

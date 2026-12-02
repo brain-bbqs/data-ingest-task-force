@@ -1,0 +1,19 @@
+{
+  "RecordingDuration": 0.2,
+  "VideoCodec": "mjpeg",
+  "VideoFrameRate": 10.0,
+  "VideoFrameCount": 2,
+  "ImageWidth": 64,
+  "ImageHeight": 48,
+  "ImagePixelFormat": "yuvj444p",
+  "ImageBitDepth": 8,
+  "AcquisitionTime": "2026-06-23T17:12:37-04:00",
+  "DeviceSerialNumber": "M122969",
+  "RecordedParticipants": [
+    "Mele",
+    "Mew"
+  ],
+  "TaskName": "unknown",
+  "DeviceManufacturer": "PROVISIONAL Q6: unknown",
+  "SourceFile": "Mew_Mele_2026-06-23_05.12.37_PM-Camera_1_M122969.avi"
+}

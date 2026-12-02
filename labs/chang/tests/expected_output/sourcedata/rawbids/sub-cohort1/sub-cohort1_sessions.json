@@ -1,0 +1,11 @@
+{
+  "participant_ids": {
+    "Description": "Comma-separated individuals in the cohort."
+  },
+  "tasks": {
+    "Description": "Comma-separated task labels currently available for the session."
+  },
+  "modalities": {
+    "Description": "Modalities currently available; later uploads may add values."
+  }
+}

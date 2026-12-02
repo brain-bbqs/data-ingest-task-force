@@ -61,6 +61,7 @@ class Project:
     convert_command: list[str]
     project: str | None = None
     overwrite_flag: str | None = None
+    track_source_changes: bool = False
     container_image: str | None = None
     upload_validation: str = DEFAULT_UPLOAD_VALIDATION
     metadata: dict[str, str] = field(default_factory=dict)
@@ -125,6 +126,7 @@ def load_registry(path: Path) -> list[Project]:
             convert_command=list(raw["convert_command"]),
             project=raw.get("project"),
             overwrite_flag=raw.get("overwrite_flag"),
+            track_source_changes=raw.get("track_source_changes", False),
             container_image=raw.get("container_image"),
             upload_validation=raw.get("upload_validation", DEFAULT_UPLOAD_VALIDATION),
             metadata=dict(raw.get("metadata", {})),

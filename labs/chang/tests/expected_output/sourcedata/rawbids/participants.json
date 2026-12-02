@@ -1,0 +1,11 @@
+{
+  "participant_id": {
+    "Description": "Cohort identifier used as the BIDS subject entity."
+  },
+  "participant_ids": {
+    "Description": "Comma-separated individual IDs matching sourcedata/raw/participants.tsv."
+  },
+  "species": {
+    "Description": "Latin binomial. PROVISIONAL Q2: Callithrix jacchus pending species confirmation."
+  }
+}

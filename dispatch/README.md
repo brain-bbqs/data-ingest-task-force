@@ -67,6 +67,7 @@ Session discovery doesn't reduce to a single glob in general — a project may n
 | `script_path` | Path (repo-root-relative) to the conversion script, hashed to detect when it changes. |
 | `convert_command` | Argv list to run the conversion. Tokens may use `{repo_root}`, `{incoming_dir}`, `{standardized_dir}`, `{results}` (see below), plus any key from `metadata` (e.g. `{species}`) — rarely needed, since `metadata` entries are auto-appended as flags (see below); only reach for a placeholder when a value needs to land somewhere other than a trailing flag. |
 | `overwrite_flag` | Optional single flag appended to `convert_command` when `script_path`'s hash has changed, so the script reprocesses sessions it would otherwise skip. |
+| `track_source_changes` | Optional boolean, default `false`. When enabled, files below known session directories are fingerprinted by relative path, size, and modification time, and a changed session is scheduled again. Use for partial sessions expected to gain modalities later. |
 | `container_image` | Optional image (e.g. `ghcr.io/brain-bbqs/kemere-r34da059514-ingest:latest`) to run `convert_command` inside (through Apptainer), rather than directly on the runner host. Holds only the lab's runtime environment — code and data are bind-mounted in at run time, not baked into the image. Must be public and provide `python3`, which runs `record_run.py` around the conversion. Omit to run directly on the host. |
 | `upload_validation` | Optional, one of `require` (the default), `ignore` or `skip`, passed straight to `dandi upload --validation` when it is not `require`. `require` refuses to upload output that fails DANDI validation. dandi gates each file on its own, though, so the files that pass still upload. A video an NWB file references as external is uploaded even when that NWB is refused. The run then fails, and the next run retries the upload (step 4.3). `ignore` still validates and logs the errors, then uploads anyway. Under `ignore` or `skip`, dispatch first runs `dandi validate` as its own recorded step, so the full report is kept in the tracking dataset as `records/<project>/<stamp>-validate/`. `skip` does not validate at all. Set it only for a project knowingly publishing output that does not validate yet, and record why below. |
 | `metadata` | Optional object of project-wide string values (e.g. `{"species": "Ovis aries"}`). Each entry is automatically appended to `convert_command` as its own `--<key> <value>` flag (underscores in the key become dashes) — a lab's own command template doesn't need to name it. Keys may not reuse the reserved `repo_root`/`incoming_dir`/`standardized_dir`/`results` placeholder names. |
@@ -136,6 +137,19 @@ Downloads aren't recorded as steps of their own. Each conversion's `context.json
 2. Add a matching entry (same project key) to `sessions.json` describing how to discover its sessions.
 3. Make sure `convert_command` uses `{repo_root}` / `{incoming_dir}` / `{standardized_dir}` to reach the right paths.
 4. If reprocessing on a script change should pass a flag (like Kemere's `--overwrite`), set `overwrite_flag`; otherwise the script's own default behavior on already-existing output applies.
+
+Note: Chang's registration (incoming `000517`, standardized `000556`) runs
+`labs/chang/code/convert_raw_to_bids.py` over the whole incoming
+`sourcedata/raw` tree. Its two session globs cover date/dyad directories both
+at the raw root and one task directory below it. Sessions may contain video,
+events, or both. `track_source_changes` is enabled so an already converted
+session is scheduled again when later uploads add or replace files beneath its
+source directory; unchanged projects retain the default session-id-only
+tracking. The command adds missing media without recopying unchanged AVIs and
+regenerates events from all JSON currently present. It is ready for a real cron
+run after `ghcr.io/brain-bbqs/chang-u01da063534-ingest:latest` is first
+published on merge. Output metadata still marked provisional is tracked in
+[`labs/chang/OPEN_QUESTIONS.md`](../labs/chang/OPEN_QUESTIONS.md).
 
 Note: Kemere's `incoming_dandiset_id` in `projects.json` is still a placeholder (`000477`) — fill it in with the real assigned id before relying on a cron run against it. (`standardized_dandiset_id` is the real assigned id, `000525`.)
 

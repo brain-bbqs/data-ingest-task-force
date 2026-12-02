@@ -1,0 +1,120 @@
+{
+  "TaskName": "selfreward",
+  "onset": {
+    "Description": "Event onset in seconds from session start. Trial-relative source clocks are normalized with cumulative terminal behavior-event times.",
+    "Units": "s"
+  },
+  "duration": {
+    "Description": "Event duration. Source records are instantaneous.",
+    "Units": "s"
+  },
+  "trial_type": {
+    "Description": "Neutral source-record category; no unknown behavioral meaning is inferred.",
+    "Levels": {
+      "trial_record": "Trial summary from TrialRecord JSON.",
+      "session_info": "Trial summary synthesized when only session_info JSON is available.",
+      "behavior_event": "Raw coded behavioral event.",
+      "lever_sample": "Sparse lever and sensor readout.",
+      "manual_reward": "Manual reward record."
+    }
+  },
+  "value": {
+    "Description": "Raw behavior_events numeric code. Meanings are PROVISIONAL and will be added when the lab supplies a codebook."
+  },
+  "source_time": {
+    "Description": "Unmodified timestamp from the source JSON.",
+    "Units": "s"
+  },
+  "time_reference": {
+    "Description": "Whether source_time was session-relative or trial-relative before normalization."
+  },
+  "participant_id": {
+    "Description": "Individual participant identifier when explicitly recoverable."
+  },
+  "trial_number": {
+    "Description": "One-indexed source trial number."
+  },
+  "lever_id": {
+    "Description": "Raw lever identifier."
+  },
+  "pull_or_release": {
+    "Description": "Raw pull_or_release numeric value; meaning is PROVISIONAL pending the lab codebook."
+  },
+  "strain_gauge": {
+    "Description": "Raw strain-gauge readout; units were not supplied."
+  },
+  "potentiometer": {
+    "Description": "Raw potentiometer readout; units were not supplied."
+  },
+  "furthest_potentiometer": {
+    "Description": "Raw furthest-potentiometer readout; units were not supplied."
+  },
+  "pump": {
+    "Description": "Raw reward-pump identifier."
+  },
+  "first_pull_id": {
+    "Description": "Raw first-pull lever identifier from TrialRecord."
+  },
+  "first_pull_animal": {
+    "Description": "Individual identified as making the first pull."
+  },
+  "rewarded": {
+    "Description": "Raw rewarded numeric value; meaning is PROVISIONAL pending the codebook."
+  },
+  "task_type": {
+    "Description": "Raw task_type numeric value; meaning is PROVISIONAL pending the codebook."
+  },
+  "automated_lever_enabled_index": {
+    "Description": "Raw automated-lever-enabled index from TrialRecord."
+  },
+  "pulltime_thres": {
+    "Description": "Pull-time threshold from the source JSON.",
+    "Units": "s"
+  },
+  "lever1_animal": {
+    "Description": "Individual assigned to lever 1 for the trial."
+  },
+  "lever2_animal": {
+    "Description": "Individual assigned to lever 2 for the trial."
+  },
+  "levers_initial_force": {
+    "Description": "Raw initial lever-force setting; units were not supplied."
+  },
+  "levers_increased_force": {
+    "Description": "Raw increased lever-force setting; units were not supplied."
+  },
+  "source_file": {
+    "Description": "Incoming JSON filename from which the row was derived."
+  },
+  "ChangSessionMetadata": {
+    "Description": "Lab-specific acquisition metadata retained from source JSON; not a BIDS-defined object.",
+    "ParticipantIDs": [
+      "Mele",
+      "Mew"
+    ],
+    "LeverAnimalMap": {
+      "1": "Mele",
+      "2": "Mew"
+    },
+    "SupplementalSystems": [
+      {
+        "SourceFile": "20260924_Mele_Mew_supp_data_20260924_110427.json",
+        "TeensyPort": "COM8",
+        "PumpPort": "COM4",
+        "PumpSystem": 2
+      }
+    ],
+    "SourceFiles": [
+      "20260924_Mele_Mew_TrialRecord_20260924_110427.json",
+      "20260924_Mele_Mew_bhv_data_20260924_110427.json",
+      "20260924_Mele_Mew_lever_reading_20260924_110427.json",
+      "20260924_Mele_Mew_session_info_20260924_110427.json",
+      "20260924_Mele_Mew_supp_data_20260924_110427.json"
+    ],
+    "ProvisionalInterpretations": [
+      "Trial-relative clocks are accumulated using the preceding trial terminal event.",
+      "Manual reward timestamps are treated as session-relative.",
+      "Numeric event, task, reward, and pull/release values are preserved without semantic labels."
+    ]
+  }
+}

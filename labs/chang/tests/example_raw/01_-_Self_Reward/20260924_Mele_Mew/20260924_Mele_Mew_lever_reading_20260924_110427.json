@@ -1,0 +1,20 @@
+[
+  {
+    "trial_number": 1,
+    "readout_timepoint": 1.9,
+    "strain_gauge": 1142,
+    "potentiometer": 1423,
+    "furthest_potentiometer": 1537,
+    "lever_id": 1,
+    "pull_or_release": 1
+  },
+  {
+    "trial_number": 2,
+    "readout_timepoint": 1.4,
+    "strain_gauge": 4095,
+    "potentiometer": 2723,
+    "furthest_potentiometer": 2624,
+    "lever_id": 2,
+    "pull_or_release": 1
+  }
+]

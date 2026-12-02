@@ -37,6 +37,12 @@ The Kemere table is the reference shape:
 | `overhead_video.settings` | merged into the video sidecar under `TrackingSettings` |
 | `notes.txt`, `*.srt` | out of scope, reported and ignored |
 
+When uploads are intentionally incomplete, map every currently possible
+modality subset, not only the eventual complete session. Pin identities to
+facts that survive enrichment (cohort/subject and session), state what an
+events-only or media-only output contains, and define how a later rerun adds
+missing modalities without renaming or duplicating existing outputs.
+
 Derive the identity rules while doing this: how the subject label and the session label are computed from the tree, and what sanitization applies (DANDI labels are alphanumeric). Present these as documented decisions that are easy to change, and plan for each to live in a single function once they reach code (Kemere's `derive_session_label` is the precedent).
 
 ## Step 3: Draft the expected output example
@@ -51,6 +57,11 @@ Show concretely what the conversion will produce. This draft later becomes the g
 If the intake already includes an expected-output example, reproduce it in the plan and reconcile the mapping against it. Any difference is a question for the requester, not something to paper over.
 
 When reusing an existing converter, check the planned data shapes and required fields against the installed extension schemas. Prior output and successful writes do not establish schema validity. Include extension-specific validation in the implementation checks and record any validator limitations separately from missing metadata. Check the schema of the version the environment actually resolves, since constraints change between releases (Sanes BIG_ARENA precedent: `ndx-sound` 0.2.3 allowed at most two channels per series and 0.3.0 any number, so the fix was a version bound, not a different audio layout).
+
+If coded events arrive without a codebook, propose a lossless placeholder
+rather than semantic guesses: retain the raw code, use a neutral record type,
+document the unresolved meaning in the sidecar, and reserve a mapping in
+configuration so later labels enrich rather than reinterpret the raw column.
 
 ## Step 4: Draft the metadata plan
 
