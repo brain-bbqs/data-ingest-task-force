@@ -1,0 +1,9 @@
+name: lab-scaffold
+version: "0.1.0"
+description: "Build the self-contained labs/<lab>/ conversion codebase from an approved plan"
+author: Cody C. Baker
+license: NOASSERTION
+type: skill
+dependencies:
+  apm:
+    - path: ../lab-conversion-plan

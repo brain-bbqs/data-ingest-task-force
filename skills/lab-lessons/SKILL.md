@@ -27,12 +27,14 @@ Route these elsewhere instead of accumulating them:
 | Registration or operational state | The notes in `dispatch/README.md` |
 | Narrative of what happened and why | The lab's `prompts/` log, verbatim |
 | Already documented in a canonical repo file | A pointer to that file, not a copy |
-| General NWB conversion know-how, nothing BBQS-specific | Upstream `catalystneuro/claude-skills` (PR there), then bump the submodule pin here |
+| General NWB conversion know-how, nothing BBQS-specific | Upstream `catalystneuro/claude-skills` (PR there), then move the `nwb-convert` pin here |
 
-Bumping the `.agents/vendor/claude-skills` submodule pin to a newer upstream that proved useful is itself a closing-out step. Commit the bump on its own so the review shows it.
+Moving the `nwb-convert` pin to a newer upstream commit that proved useful is itself a closing-out step. Edit the `ref` in the root `apm.yml`, run `apm install`, and commit the manifest and `apm.lock.yaml` on their own so the review shows it.
 
 ## How to edit
 
+- Edit the source under `skills/<name>/`. The copies in `.agents/skills/` are installed output and are not tracked.
+- Bump `version` in the `apm.yml` beside every `SKILL.md` whose procedure changed, in the same commit, following "Skill versions" in `AGENTS.md`. Then run `apm install` and commit the refreshed `apm.lock.yaml` with it.
 - Make the smallest durable edit that would have prevented the miss. Prefer tightening an existing sentence over adding a new one.
 - Generalize or drop. A lesson that cannot be phrased as a rule the next lab can act on is a lab quirk. Route it per the table above.
 - The skills describe the current best way, not their own history. Git history is the changelog. Delete guidance that no longer earns its place rather than layering qualifications onto it.

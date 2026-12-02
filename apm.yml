@@ -1,0 +1,17 @@
+# Installs this repository's skills, and the external nwb-convert skill, into
+# .agents/skills/ (see "Skills" in AGENTS.md). Restore with `apm install --frozen`.
+name: data-ingest-task-force
+version: 0.0.0
+description: Agent skills for BRAIN-BBQS lab data conversions
+targets:
+  - agent-skills
+dependencies:
+  apm:
+    - path: ./skills/lab-intake
+    - path: ./skills/lab-conversion-plan
+    - path: ./skills/lab-scaffold
+    - path: ./skills/lab-register
+    - path: ./skills/lab-lessons
+    - git: catalystneuro/claude-skills
+      path: nwb-convert
+      ref: ea2405e39efbdf324a5fcd77aed05bb1787b260d

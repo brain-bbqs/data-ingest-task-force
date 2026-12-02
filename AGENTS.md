@@ -32,8 +32,20 @@ Instructions for AI coding agents working in this repository, whatever the tool 
 
 ## Skills
 
-- Reusable agent skills live under `.agents/skills/`, one directory per skill, in the open [Agent Skills](https://agentskills.io) format: a `SKILL.md` with `name` and `description` frontmatter, plus a `references/` directory where needed. Codex discovers repository skills at that path natively. `.claude/skills` is a symlink to the same directory so Claude Code picks them up too. Any other tool can simply read the `SKILL.md` whose description matches the task and follow it, loading its reference files when it says to.
+- This repository's own skills are tracked under `skills/`, one directory per skill, in the open [Agent Skills](https://agentskills.io) format: a `SKILL.md` with `name` and `description` frontmatter, an `apm.yml` manifest beside it, plus a `references/` directory where needed.
+- Agents read installed copies from `.agents/skills/`, which is generated and ignored by git. A fresh clone has none until you run `apm install --frozen` (get the tool with `pip install apm-cli`). That restores the five skills and the external `nwb-convert` skill from `apm.lock.yaml`. Codex discovers repository skills at that path natively. If the install fails, report it rather than claiming the skills were loaded.
+- `.claude/skills` is a symlink to `skills/`, so Claude Code picks up the five skills from a fresh clone with no install step, cloud sessions included. It still needs the install for `nwb-convert`. Any other tool can simply read the `SKILL.md` whose description matches the task and follow it, loading its reference files when it says to.
 - When a task matches a skill's description, read its `SKILL.md` and follow it, even if automatic skill discovery did not surface it.
+- Edit skills only under `skills/`, never the installed copies. The lockfile records a hash of every installed file, so after any edit under `skills/` run `apm install` and commit the refreshed `apm.lock.yaml` with it. CI fails when the two disagree.
+- `.claude-plugin/marketplace.json` also publishes the five skills as the `lab-conversion` plugin of the `data-ingest-task-force` marketplace, straight from `skills/`. Other checkouts get them with `/plugin marketplace add brain-bbqs/data-ingest-task-force` and then `/plugin install lab-conversion@data-ingest-task-force`. The plugin carries no version of its own, so it follows the commits of this repository.
+
+### Skill versions
+
+- Every skill is its own [APM](https://microsoft.github.io/apm/) package. `skills/<name>/apm.yml` declares its `name` (the directory name) and `version: "MAJOR.MINOR.PATCH"`. This is the only place a skill's version lives, and APM records it in `apm.lock.yaml`.
+- Whoever changes a skill's procedure or bundled reference files bumps its `apm.yml` version in the same commit. Use MINOR for a changed or added step or section, PATCH for a clarification that changes nothing a run does, and MAJOR when a conversion in progress must change how it uses the skill. Typo and pure wording fixes do not bump.
+- Counting starts at the first merge. A new skill stays at `0.1.0` while its introducing pull request is open.
+- Each `apm.yml` also carries a one-line `description` of at most 100 characters written for people (not a copy of the `SKILL.md` description), `author` (the people who contributed significantly, crediting agent-written commits to the person whose pull request they came in), `license`, `type: skill`, and `dependencies` only for sibling skills its procedure requires, as `apm: [{path: ../<skill>}]`. Keep `version`, `author` and `license` out of the `SKILL.md` frontmatter. Changing this metadata alone does not bump the version. Adding or removing a dependency is a PATCH bump.
+- A new skill also needs an entry in the root `apm.yml`.
 
 ### The new-conversion skills
 
@@ -49,7 +61,6 @@ The top-level `README.md` section "Starting a new conversion" holds the default 
 
 ### External skills
 
-- `.agents/vendor/claude-skills` is a git submodule of [catalystneuro/claude-skills](https://github.com/catalystneuro/claude-skills), tracking `main` (shallow). Only its `nwb-convert` skill is exposed to discovery, via the `.agents/skills/nwb-convert` symlink. It carries deep NWB conversion know-how (NeuroConv and PyNWB usage, data inspection, synchronization, metadata phases).
-- A fresh clone starts with the submodule empty. Initialize it with `git submodule update --init`, or fetch the latest upstream `main` with `git submodule update --init --remote`. Refresh before relying on nwb-convert, since the committed pin is only where it was last bumped.
-- Refreshing with `--remote` changes the recorded pin in the working tree. Commit that bump deliberately, on its own or as part of closing out a conversion, not as a stowaway in an unrelated commit.
+- `nwb-convert` comes from [catalystneuro/claude-skills](https://github.com/catalystneuro/claude-skills). The root `apm.yml` pins it to a full commit SHA, and `apm install --frozen` installs it to `.agents/skills/nwb-convert`. It carries deep NWB conversion know-how (NeuroConv and PyNWB usage, data inspection, synchronization, metadata phases).
+- To move to a newer upstream commit, edit the `ref` in `apm.yml` and run `apm install`. Commit the manifest and `apm.lock.yaml` deliberately, on their own or as part of closing out a conversion, not as a stowaway in an unrelated commit.
 - External skills are guidance, not authority. Where nwb-convert's instructions differ from this repository's conventions (for example, it builds standalone pip-installable repos, while conversions here live in `labs/<lab>/`), this file and the lab skills win.

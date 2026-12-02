@@ -17,6 +17,7 @@ Every lab directory preserves the prompts that drove its conversion under `labs/
 2. Create `labs/<lab>/prompts/initial.md` containing
    - a `# Session: <short description of this setup>` title,
    - a one-paragraph summary of what the session is doing,
+   - a `Skills:` line giving the version of each new-conversion skill in use, read from the `apm.yml` beside its `SKILL.md` (for example `lab-intake 0.1.0`), and for an NWB conversion the `nwb-convert` commit recorded in `apm.lock.yaml`,
    - one `## Request N — <short label>` section per request so far, quoting the request verbatim in `>` blockquotes,
    - a note like `(Attached: <file names> from <origin>.)` after a quote when files were attached.
 3. Append each later follow-up as a new `## Request N` section as the session continues. Decisions and corrections from the requester belong here too, quoted, so the record explains the final shape of the lab.
