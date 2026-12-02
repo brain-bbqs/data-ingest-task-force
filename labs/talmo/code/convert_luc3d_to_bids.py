@@ -628,6 +628,7 @@ def convert_dyad_session(*, session_dir: Path, ctx: Context) -> SessionOutcome:
         timestamp = video.stem.split("-")[-1]
         timestamps.add(timestamp)
         extra = {
+            **ctx.settings.get("camera", {}),
             "DeviceSerialNumber": camera,
             "Synchronization": {"Description": ctx.dataset["synchronization"], "SourceTimestamp": timestamp},
             "CameraCalibration": camera_calibration_block(calibration_path=calibration, camera=camera, ctx=ctx),
@@ -836,6 +837,7 @@ def convert_slap_session(*, session_dir: Path, ctx: Context) -> SessionOutcome:
         match = re.match(rf"{re.escape(camera)}-(\d{{14}})-", video.name)
         timestamp = slap_session_label(match.group(1)) if match else None
         extra = {
+            **ctx.settings.get("camera", {}),
             "DevicePosition": camera,
             "Synchronization": {"Description": ctx.dataset["synchronization"], "SourceTimestamp": timestamp},
             "CameraCalibration": camera_calibration_block(calibration_path=calibration, camera=camera, ctx=ctx),
@@ -963,7 +965,12 @@ COLUMN_DESCRIPTIONS = {
     "white_mice": "Number of white mice, from the lab's master sheet.",
     "agouti_mice": "Number of agouti mice, from the lab's master sheet.",
     "black_mice": "Number of black mice, from the lab's master sheet.",
-    "obstacle_rating": "The lab's rating of the enrichment objects in the arena, verbatim from the master sheet.",
+    "obstacle_rating": (
+        "The lab's rating of the enrichment in the arena, 0 to 5, verbatim from the master sheet. The preprint "
+        "lists six levels: none, interactive planar, single animal with one vertical object, multiple animals "
+        "with one vertical object, multiple animals with several vertical objects, and multiple animals with "
+        "several vertical and opaque objects. That the numbers follow this order is not stated."
+    ),
     "bedding": "Bedding color, from the lab's master sheet.",
     "difficulty": "The lab's difficulty rating, from the number of animals and the enrichment objects.",
     "frames": "Frames per camera, from the lab's master sheet.",
@@ -1003,6 +1010,7 @@ def write_dataset_files(*, ctx: Context) -> None:
         "License": settings["license"],
         "Authors": settings["authors"],
         "Funding": settings["funding"],
+        "EthicsApprovals": settings["ethics_approvals"],
         "ReferencesAndLinks": settings["references"],
     }
 
@@ -1023,6 +1031,7 @@ def write_dataset_files(*, ctx: Context) -> None:
                 "  and the SLEAP models.",
                 "",
                 f"Institution: {dataset['institution']}",
+                f"Housing: {settings['housing']}",
             ],
         )
     )

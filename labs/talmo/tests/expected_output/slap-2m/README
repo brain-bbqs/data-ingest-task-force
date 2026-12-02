@@ -9,7 +9,8 @@ Layout
 - derivatives/pipeline-luc3d/ holds the 2D pose, 3D pose, reprojections, camera calibration
   and the SLEAP models.
 
-Institution: PROVISIONAL: Princeton University
+Institution: Princeton Neuroscience Institute, Princeton University (Falkner lab)
+Housing: All mice were kept on a reverse 12/12 dark/light cycle.
 
 Known issues
 

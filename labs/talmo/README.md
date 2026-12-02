@@ -33,7 +33,7 @@ labs/talmo/
 
 Values marked `PROVISIONAL` in [`code/config.yaml`](code/config.yaml) keep the conversion runnable. Replace them before treating the output as final. [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md) lists each one, what it blocks, and what to ask.
 
-The largest gaps are the animals' ages, the animal IDs of SLAP-2M, the author list, and confirmation of the license and recording institutions. The lab is collecting the first two and will send them, to be backfilled through the tables in `code/` (see [`code/README.md`](code/README.md)). The preprint could not be read from the build sandbox, so everything sourced beyond the deposit comes from the lab's public dataset cards and its reply quoted in `prompts/initial.md`.
+The largest gaps are the animals' ages and the animal IDs of SLAP-2M. The lab is collecting both and will send them, to be backfilled through the tables in `code/` (see [`code/README.md`](code/README.md)). The preprint supplied the authors, funding, ethics approvals, recording labs, camera model and housing. It gives no ages.
 
 ## The environment
 

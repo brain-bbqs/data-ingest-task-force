@@ -154,3 +154,18 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 
 - Agreed. Anything may sit under `derivatives/`, and the study root validated cleanly before the `.bidsignore` existed. The `.bidsignore` is what lets the derivative pass when it is validated from its own root, so it stays.
 - The validation notes now describe that two-step procedure and no longer treat `--recursive` as a concern.
+
+---
+
+## Request 10 — The preprint
+
+> thought I added the PDF previously... here you go
+
+(Attached: `2026.11.17.767188v1.full.pdf`, the bioRxiv preprint, version 1. Not committed.)
+
+### What happened
+
+- Read the methods, Table 1, the acknowledgments and the author contributions.
+- The preprint gives no age and never calls the animals adult. On housing it says only "All mice were kept on a reverse 12/12 dark/light cycle."
+- Now taken from it, and cited in `code/config.yaml`: the 16 authors in order, the funding list, the Princeton and Salk IACUC approvals, the recording lab of each collection (Murthy for MouseDyad-10M, Falkner for SLAP-2M, both at the Princeton Neuroscience Institute), the camera model (FLIR Blackfly S) in every video sidecar, and Anipose as the calibration tool.
+- It confirms what the dataset cards and the lab's reply said about strains, suppliers, sexes and track order. It does not name the triangulation tool (Q11).
