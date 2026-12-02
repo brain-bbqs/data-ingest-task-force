@@ -26,6 +26,7 @@ EXAMPLE_RAW = TESTS / "example_raw"
 EXPECTED_OUTPUT = TESTS / "expected_output"
 SHIM = TESTS / "ffprobe_shim.py"
 CONFIG = TESTS.parent / "code" / "config.yaml"
+TABLES = sorted((TESTS / "tables").glob("*.tsv"))
 DATASETS = ["mouse-dyad-10m", "slap-2m"]
 
 
@@ -41,7 +42,7 @@ def convert(*, dataset: str, output: Path, incoming: Path = EXAMPLE_RAW, **optio
         config_path=CONFIG,
         dataset_key=dataset,
         ffprobe_bin=str(SHIM),
-        **options,
+        **{"table_paths": TABLES, **options},
     )
     return exit_code
 

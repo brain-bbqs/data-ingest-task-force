@@ -23,6 +23,7 @@ labs/talmo/
   envs/                 Loose environment declaration
   tests/                Integration tests + committed fixtures
     example_raw/          generated mock of dandiset 000641
+    tables/               cut-down copies of the lab tables in code/, for the mock sessions only
     expected_output/      golden study trees the converter must reproduce
   prompts/              The request record and the conversion plan
   OPEN_QUESTIONS.md     What the conversion still depends on

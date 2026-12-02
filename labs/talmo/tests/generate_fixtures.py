@@ -40,6 +40,8 @@ EXAMPLE_RAW = TESTS / "example_raw"
 EXPECTED_OUTPUT = TESTS / "expected_output"
 SHIM = TESTS / "ffprobe_shim.py"
 CONFIG = TESTS.parent / "code" / "config.yaml"
+# Cut-down copies of the lab tables in code/, holding only the rows the mock sessions need.
+TABLES = sorted((TESTS / "tables").glob("*.tsv"))
 DATASETS = ("mouse-dyad-10m", "slap-2m")
 
 NODES = [
@@ -288,6 +290,7 @@ def build_expected_output() -> None:
             config_path=CONFIG,
             dataset_key=dataset,
             ffprobe_bin=str(SHIM),
+            table_paths=TABLES,
         )
 
 

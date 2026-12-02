@@ -83,7 +83,8 @@ The interpreter version (3.13) is pinned by the Dockerfile base image and the CI
 
 Golden-file pattern (Kemere is the fullest example):
 
-- `example_raw/`: a small committed mock of the exact source tree, real enough to exercise the real parsing paths (tiny real media files, real text formats).
+- `example_raw/`: a small committed mock of the exact source tree, real enough to exercise the real parsing paths (tiny real media files, real text formats). A handful of sessions is the limit: one per distinct case, never one per real session.
+- Lab tables the converter reads from `code/` get cut-down copies under `tests/`, holding only the rows the mock sessions need, so the expected output does not carry every real session (Talmo's `tests/tables/`).
 - `expected_output/`: the golden standardized tree the converter must reproduce, byte-exact for text and media, semantic comparison for JSON. NWB files are HDF5 and not byte-stable across library versions, so for NWB the golden fixture is a JSON structural summary of the files as read back (metadata, table columns, shapes, a data hash), as `labs/zhang/ferret-hyperscanning/tests/nwb_summary.py` does.
 - A binary source format with no small public sample (a SpikeGadgets `.rec`, for one) is synthesized by `generate_fixtures.py` from its documented layout, small enough to commit. Say in the lab README that it is generated, not lab data.
 - One integration test running the converter over `example_raw/` and diffing against `expected_output/`. Unit tests only where the driver has real logic of its own (discovery, output paths, skip/overwrite bookkeeping).

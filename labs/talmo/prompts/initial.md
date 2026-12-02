@@ -303,3 +303,8 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 > although if its the only file under derivatives/pipeline/docs then maybe just pop out as a single file next the dataset description
 
 - `mouse_skeleton.toml` now sits at the root of `derivatives/pipeline-luc3d/`, beside its `dataset_description.json`. The derivative has no `docs/` folder.
+
+> you can trim down the number of sessions in expected output to only a handful (and enforce that in agents rules going forward; there is rarely a reason to use more than is necessary to understand repeated structure)
+
+- The mock had three sessions already, but the expected output carried the lab's full tables: 55 and 74 session rows, and a mice table built from all of them. The tests now use cut-down copies under `tests/tables/` with only the rows the mock sessions need.
+- `AGENTS.md` and the scaffold layout contract now say to keep fixtures and expected output to a handful of sessions and rows.
