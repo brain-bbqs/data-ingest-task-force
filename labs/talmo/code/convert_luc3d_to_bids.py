@@ -1027,6 +1027,101 @@ def readme_text(*, title: str, ctx: Context, body: list[str]) -> str:
     return text
 
 
+MICE_DIRECTORY = "sourcedata"
+
+DYAD_MICE_COLUMNS = {
+    "mouse_id": "Animal ID, as in the lab's subject table and the first part of each track name.",
+    "species": "Binomial species name.",
+    "strain": "Mouse strain, from the lab's subject table.",
+    "genotype": "Genotype as the lab reports it, pending their confirmation with the experimenters.",
+    "sex": "Sex, from the lab's subject table. It agrees with the track order of every session.",
+    "coat_color": "Coat color, from the lab's subject table.",
+    "age": "Age. n/a until the lab supplies birth dates.",
+    "session_count": "Number of sessions the animal is in, from the lab's subject table.",
+    "first_session": "Date of the animal's first session, YYYYMMDD.",
+    "last_session": "Date of the animal's last session, YYYYMMDD.",
+}
+
+SLAP_MICE_COLUMNS = {
+    "mouse_id": (
+        "A placeholder, not an animal ID. The lab gave the mice no IDs. Each row stands for one mouse of "
+        "one coat color present on one day, named <date><color><number>. Mice were not matched by ID "
+        "across days, so each day's mice are listed separately, and a mouse of the same color on another "
+        "day may be the same animal. The number of rows for a day and color is the largest number of mice "
+        "of that color seen together in one session that day, so it is the fewest mice the sessions "
+        "require, not a count of the animals used."
+    ),
+    "species": "Binomial species name.",
+    "date": "The day the mouse was recorded, YYYY-MM-DD.",
+    "coat_color": "Coat color as the lab's session table names it: white, agouti or black.",
+    "strain": (
+        "n/a. The collection used CD-1, C57BL/6J and BALB/c mice, and the lab has not said which coat "
+        "color is which strain."
+    ),
+    "genotype": "Genotype as the lab reports it, pending their confirmation with the experimenters.",
+    "sex": "n/a. Both males and females were used, and the sex of each mouse is not recorded.",
+    "session_count": "Number of sessions that day with at least this many mice of this color.",
+}
+
+
+def dyad_mice_rows(*, ctx: Context) -> list[dict[str, Any]]:
+    rows = []
+    for animal, row in sorted(ctx.lab_tables.get("subjects", {}).items()):
+        rows.append(
+            {
+                "mouse_id": animal,
+                "species": ctx.settings["species"],
+                "strain": clean_lab_value(row.get("strain")),
+                "genotype": clean_lab_value(row.get("genotype")),
+                "sex": row.get("sex", ""),
+                "coat_color": clean_lab_value(row.get("coat_color")),
+                "age": clean_lab_value(row.get("age")),
+                "session_count": row.get("n_sessions", ""),
+                "first_session": row.get("first_session", ""),
+                "last_session": row.get("last_session", ""),
+            }
+        )
+    return rows
+
+
+def slap_mice_rows(*, ctx: Context) -> list[dict[str, Any]]:
+    """One placeholder row per mouse the sessions of a day require, per coat color."""
+    per_day: dict[tuple[str, str], list[int]] = {}
+    for session_id, row in ctx.lab_tables.get("sessions", {}).items():
+        date = iso_from_label(slap_session_label(session_id))[:10]
+        for column in SLAP_COAT_COLUMNS:
+            per_day.setdefault((date, column.removesuffix("_mice")), []).append(int(row[column]))
+    rows = []
+    for (date, color), counts in sorted(per_day.items()):
+        for number in range(1, max(counts) + 1):
+            rows.append(
+                {
+                    "mouse_id": f"{date.replace('-', '')}{color}{number}",
+                    "species": ctx.settings["species"],
+                    "date": date,
+                    "coat_color": color,
+                    "strain": "",
+                    "genotype": ctx.dataset.get("genotype", ""),
+                    "sex": "",
+                    "session_count": sum(count >= number for count in counts),
+                }
+            )
+    return rows
+
+
+def write_mice(*, ctx: Context) -> None:
+    """The individual animals, beside the raw dataset whose subjects are pairs or cohorts of them."""
+    if ctx.dataset["layout"] == "mouse-dyad":
+        columns, rows = DYAD_MICE_COLUMNS, dyad_mice_rows(ctx=ctx)
+    else:
+        columns, rows = SLAP_MICE_COLUMNS, slap_mice_rows(ctx=ctx)
+    if not rows:
+        return
+    directory = ctx.output_dir / MICE_DIRECTORY
+    write_tsv(path=directory / "mice.tsv", columns=list(columns), rows=rows)
+    write_json(path=directory / "mice.json", data={name: {"Description": text} for name, text in columns.items()})
+
+
 def write_dataset_files(*, ctx: Context) -> None:
     settings, dataset, output = ctx.settings, ctx.dataset, ctx.output_dir
     name = dataset["name"]
@@ -1055,7 +1150,8 @@ def write_dataset_files(*, ctx: Context) -> None:
             body=[
                 "Layout",
                 "",
-                "- sourcedata/rawbids/ holds the videos as a BEP047 raw BIDS dataset.",
+                "- sourcedata/rawbids/ holds the videos as a BEP047 raw BIDS dataset. Its subjects are pairs",
+                "  or cohorts of mice. sourcedata/mice.tsv lists the individual mice.",
                 "- derivatives/pipeline-luc3d/ holds the 2D pose, 3D pose, reprojections, camera calibration,",
                 "  the SLEAP models and, under docs/, the lab's own documents.",
                 "",
@@ -1318,6 +1414,7 @@ def convert_dataset(
     standardized_dir.mkdir(parents=True, exist_ok=True)
     print(f"{dataset['name']}: {len(session_dirs)} sessions under {collection_dir}")
     write_dataset_files(ctx=ctx)
+    write_mice(ctx=ctx)
     ignored_top = copy_collection_files(ctx=ctx)
 
     workers = resolve_worker_count(requested=jobs, task_count=len(session_dirs))

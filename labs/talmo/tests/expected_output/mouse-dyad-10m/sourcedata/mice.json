@@ -1,0 +1,32 @@
+{
+  "mouse_id": {
+    "Description": "Animal ID, as in the lab's subject table and the first part of each track name."
+  },
+  "species": {
+    "Description": "Binomial species name."
+  },
+  "strain": {
+    "Description": "Mouse strain, from the lab's subject table."
+  },
+  "genotype": {
+    "Description": "Genotype as the lab reports it, pending their confirmation with the experimenters."
+  },
+  "sex": {
+    "Description": "Sex, from the lab's subject table. It agrees with the track order of every session."
+  },
+  "coat_color": {
+    "Description": "Coat color, from the lab's subject table."
+  },
+  "age": {
+    "Description": "Age. n/a until the lab supplies birth dates."
+  },
+  "session_count": {
+    "Description": "Number of sessions the animal is in, from the lab's subject table."
+  },
+  "first_session": {
+    "Description": "Date of the animal's first session, YYYYMMDD."
+  },
+  "last_session": {
+    "Description": "Date of the animal's last session, YYYYMMDD."
+  }
+}

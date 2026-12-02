@@ -16,6 +16,7 @@ Nothing is re-encoded or rewritten. Every video and pose file is copied byte-for
   dataset_description.json
   README
   sourcedata/
+    mice.tsv  mice.json                  the individual mice (see below)
     rawbids/                             DatasetType "raw"
       dataset_description.json  README  participants.tsv  participants.json
       sub-181313x181321/
@@ -104,6 +105,13 @@ The lab sent three tables after the deposit. They are committed beside the conve
 To backfill, edit the TSV. Empty cells are written `n/a`. The registered dispatch command names each table through `--tables`, so dispatch hashes them and the next cron run reprocesses every session of that dataset. By hand, rerun with `--overwrite`. The converter drops parenthetical remarks from a value and reads a value starting with `UNKNOWN` as missing.
 
 MouseDyad-10M session `20250904_183921` is listed under `excluded_sessions` in `config.yaml` and is not converted. The lab excluded it from the paper and the release.
+
+## The individual mice
+
+Subjects in `rawbids/` are pairs (MouseDyad-10M) or cohorts (SLAP-2M), so `participants.tsv` has no row per animal. `sourcedata/mice.tsv`, with its `mice.json`, lists the animals themselves. It is rebuilt from the lab's tables on every run.
+
+- **MouseDyad-10M:** one row per animal, from the lab's subject table: ID, strain, genotype, sex, coat color, age and session counts.
+- **SLAP-2M:** the lab gave the mice no IDs and did not match them across days. Each row is a placeholder for one mouse of one coat color on one day, such as `20221007white2`. A day gets as many rows per color as the largest number of mice of that color seen together in one session. That is the fewest mice the sessions require, not a count of the animals used: the table has 14 rows and the lab used 16 mice. A mouse of the same color on another day may be the same animal, as `mice.json` says.
 
 ## Sidecars
 
