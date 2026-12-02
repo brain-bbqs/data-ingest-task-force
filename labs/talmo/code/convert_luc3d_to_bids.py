@@ -477,11 +477,11 @@ def optional_match(*, directory: Path, pattern: str) -> Path | None:
 def write_scans(*, ctx: Context, subject: str, session: str, videos: list[str], acq_time: str) -> None:
     stem = session_stem(subject=subject, session=session)
     directory = ctx.output_dir / RAW_DATASET / f"sub-{subject}" / f"ses-{session}"
-    rows = [{"filename": f"ses-{session}/beh/{video}", "acq_time": acq_time} for video in sorted(videos)]
+    rows = [{"filename": f"beh/{video}", "acq_time": acq_time} for video in sorted(videos)]
     write_json(
         path=directory / f"{stem}_scans.json",
         data={
-            "filename": {"Description": "Path to the video, relative to the subject directory."},
+            "filename": {"Description": "Path to the video, relative to the directory of this file."},
             "acq_time": {
                 "Description": (
                     "Start of acquisition, from the timestamp in the source names. Local time of the "
@@ -1065,6 +1065,8 @@ def write_dataset_files(*, ctx: Context) -> None:
             "DatasetLinks": {RAW_LINK_NAME: f"../../{RAW_DATASET}"},
         },
     )
+    # The BIDS schema has no pose or calibration suffix, so the validator is told to pass over them.
+    (root / ".bidsignore").write_text("/models\n*_pose.*\n*_calibration.*\n")
     (root / "README").write_text(
         readme_text(
             title=f"{name} pose",

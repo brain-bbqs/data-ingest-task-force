@@ -16,7 +16,7 @@ When a question is answered, quote the answer into `prompts/initial.md` as a new
 | [Q10](#q10-2d-track-identity) | Which 2D track is which mouse in MouseDyad-10M? | Waiting on the lab | Per-animal use of the 2D files |
 | [Q11](#q11-triangulation-tool) | Which tool made the 3D? | Waiting on the lab or the preprint | `GeneratedBy` of the derivative dataset |
 | [Q14](#q14-per-animal-metadata) | Age and identity of each animal | Waiting on the lab or the preprint | A complete per-animal record |
-| [Q12](#q12-validation-not-yet-run) | BIDS validator and DANDI upload behavior | Deferred to the first real run | Upload |
+| [Q12](#q12-dandi-upload-not-yet-tried) | DANDI upload behavior | Deferred to the first real run | Upload |
 
 ## Waiting on the lab or the preprint
 
@@ -69,11 +69,12 @@ SLAP-2M sessions `10212022175626` (top, topL) and `10212022181154` (back) each h
 
 ## Deferred
 
-### Q12. Validation not yet run
+### Q12. DANDI upload not yet tried
 
-- The BIDS validator has not been run on `rawbids/` against the BEP047 schema, nor on the study root.
-- The `_pose` and `_calibration` suffixes of the derivatives are not in the BIDS schema. A `.bidsignore` may be needed.
+The BIDS validator has been run (Request 8, results in [`code/README.md`](code/README.md)). `rawbids/`, the study root and the derivative dataset each validate without errors on their own.
+
 - Whether `dandi upload` accepts a study dataset with these derivatives is unknown. Both projects are registered with the default `upload_validation`, so a refused upload fails the run visibly. Switching to `ignore` is the requester's call.
+- DANDI may validate the study recursively. The validator does not apply the derivative's `.bidsignore` in that mode, and then reports its `_pose` and `_calibration` files as `NOT_INCLUDED`.
 
 ## Resolved
 

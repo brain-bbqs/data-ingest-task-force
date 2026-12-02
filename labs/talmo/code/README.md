@@ -140,10 +140,19 @@ A session is skipped when its `scans.tsv` exists, which is written last. A Mouse
 
 ## Validation
 
-BEP047 is not in a released BIDS schema, so validate `rawbids/` against the proposal branch.
+BEP047 is not in a released BIDS schema, so validate against the schema of the proposal branch. Validate each dataset on its own.
 
 ```bash
-deno run -A jsr:@bids/validator ember-standardized/000643/rawbids --schema <BEP047 schema.json>
+bids-validator-deno ember-standardized/000643/rawbids --schema <BEP047 schema.json>
 ```
 
-This has not been run yet. See Q12 in [`../OPEN_QUESTIONS.md`](../OPEN_QUESTIONS.md).
+Checked on 2026-12-02 with validator 3.0.2 and the schema built from BEP047 PR head `61fdc19`. The input was one real session of each collection, converted with its real sidecars and tables, with the video and pose bytes replaced by placeholders.
+
+| Dataset | Result |
+| --- | --- |
+| `rawbids/` | No errors. One warning, for the recommended `HEDVersion` and `SourceDatasets` keys. |
+| study root | No errors. The same warning. |
+| `derivatives/pipeline-luc3d/` | No errors, because its `.bidsignore` passes over `models/` and the `_pose` and `_calibration` files. Without it every such file is `NOT_INCLUDED`. |
+| study root with `--recursive` | Reports the derivative files as `NOT_INCLUDED`. The validator does not apply a nested dataset's `.bidsignore` in this mode. |
+
+DANDI's own validation of the upload is still untested. See Q12 in [`../OPEN_QUESTIONS.md`](../OPEN_QUESTIONS.md).

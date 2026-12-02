@@ -125,3 +125,19 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 
 - The converter takes `--tables`, and both registered commands pass the lab tables through it. Dispatch hashes them, so a backfilled table reprocesses its dataset on the next run.
 - Opened an issue listing what the lab still owes and where each value lands.
+
+---
+
+## Request 8 — Run the BIDS validator, and ages in the paper
+
+> run the BIDS validator on a converted sample session (remotely ofc, just using a mock of file content but actual sidecar content)
+>
+> also do the papers say generally, 'adult mice' or anything like that
+
+### What happened
+
+- Converted one real session of each collection, replaced the video and pose bytes with placeholders, and ran validator 3.0.2 against the schema built from BEP047 PR head `61fdc19`.
+- It found one error. `scans.tsv` listed each video as `ses-<label>/beh/<file>`, and the validator resolves those paths from the directory of the `scans.tsv` itself. They are now `beh/<file>`.
+- The derivative dataset gained a `.bidsignore`, since its `_pose` and `_calibration` files and `models/` are outside the schema.
+- With both changes, `rawbids/`, the study root and the derivative each validate without errors. The results table is in `code/README.md`.
+- The preprint is still unreadable from the sandbox. Neither dataset card nor the lab's figures repository states an age or says "adult".
