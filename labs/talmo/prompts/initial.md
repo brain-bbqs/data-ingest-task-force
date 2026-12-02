@@ -266,3 +266,10 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 
 - SLAP-2M no longer uses `sub-multi`. Each session's subject comes from its white, agouti and black counts in the lab's session table, for example `sub-cohortW1A0B1`. The 74 sessions fall into 9 cohorts. A BIDS label cannot contain a hyphen, so the label is `cohort...` and not `cohort-...`. The first line of that message arrived cut off.
 - The three lab tables under `code/` are now TSV. The CSV tables of the deposit (`manifest`, `qc_sessions`, `qc_views`) are written as TSV in `docs/`. The standardized output holds no CSV.
+
+> all recordings occur on unique days right, no overlap?
+
+> ok; what I think we will do is in the main participants.tsv is do that treatment of cohorts, then provide a second mice.tsv and mice.json file in sourcedata (above rawbids/) explaining each day it was different mice and mice were not coregistered by ID across days, so it is possible that the same color mouse is the same mouse across days
+
+- Recordings do not fall on unique days. MouseDyad-10M has 55 sessions on 7 days and SLAP-2M has 74 on 5. None overlap in time.
+- `participants.tsv` keeps the cohort treatment. `sourcedata/mice.tsv` and `mice.json` now list the individual mice. For SLAP-2M each row is a per-day placeholder, and `mice.json` explains that mice were not matched across days. For MouseDyad-10M it is the lab's nine animals.

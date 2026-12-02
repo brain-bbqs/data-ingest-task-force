@@ -51,6 +51,7 @@ The lab sent a subject table, a session map and a SLAP-2M session sheet (Request
 - **SLAP-2M, known:** 8 CD-1 (Charles River 022), 4 C57BL/6J (Jackson 000664) and 4 BALB/c (Taconic BALB/cAnNTac).
 - **SLAP-2M, waiting:** animal IDs, sex, age and coat color per animal. The lab is checking whether they can be recovered. Until then SLAP-2M subjects are cohorts named by coat-color counts (`sub-cohortW1A0B1`), which cannot tell two animals of one color apart, and `animal_ids` in each `sessions.tsv` is `n/a`, and which coat color is which strain is unstated.
 - **Genotype:** `wild type` in both `participants.tsv` files, as the lab reports it "as far as I know". They are confirming with the experimenters.
+- **Where the animals are listed:** subjects are pairs (MouseDyad-10M) or cohorts (SLAP-2M), so the individual mice are in `sourcedata/mice.tsv`. For SLAP-2M it holds per-day placeholders, since those mice have no IDs and were not matched across days.
 - **Backfill:** edit the tables in `code/`. Dispatch hashes them, so the next run reprocesses the dataset.
 
 ## Implemented, unconfirmed
