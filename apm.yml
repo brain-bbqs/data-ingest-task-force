@@ -18,4 +18,4 @@ dependencies:
       ref: ea2405e39efbdf324a5fcd77aed05bb1787b260d
     - git: con/skills
       path: skills/suggest-skill-fixes
-      ref: 75d1bef198c6e8042df3d77cf37bfe9e4ac14e1d
+      ref: 7ce1e6faf9a6feb2f0121c0c629e3ddb729bb14a

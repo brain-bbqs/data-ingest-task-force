@@ -241,8 +241,8 @@ dependencies:
 - repo_url: con/skills
   name: suggest-skill-fixes
   host: github.com
-  resolved_commit: 75d1bef198c6e8042df3d77cf37bfe9e4ac14e1d
-  resolved_ref: 75d1bef198c6e8042df3d77cf37bfe9e4ac14e1d
+  resolved_commit: 7ce1e6faf9a6feb2f0121c0c629e3ddb729bb14a
+  resolved_ref: 7ce1e6faf9a6feb2f0121c0c629e3ddb729bb14a
   version: 0.2.0
   virtual_path: skills/suggest-skill-fixes
   is_virtual: true
