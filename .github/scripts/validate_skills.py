@@ -47,10 +47,16 @@ def _check_skill(skill_directory: pathlib.Path, /) -> list[str]:
     if manifest.get("type") != "skill":
         errors.append("apm.yml type must be skill")
     for dependency in (manifest.get("dependencies") or {}).get("apm") or []:
-        path = dependency.get("path", "") if isinstance(dependency, dict) else ""
-        sibling = skill_directory.parent / path.removeprefix("../")
-        if not path.startswith("../") or not (sibling / "apm.yml").is_file():
-            errors.append(f"apm.yml dependency {dependency!r} must be a sibling skill as path: ../<skill>")
+        dependency = dependency if isinstance(dependency, dict) else {}
+        path = dependency.get("path", "")
+        is_pinned_external = "git" in dependency and re.fullmatch(r"[0-9a-f]{40}", str(dependency.get("ref", "")))
+        is_sibling = (
+            "git" not in dependency and path.startswith("../") and (skill_directory / path / "apm.yml").is_file()
+        )
+        if not (is_pinned_external or is_sibling):
+            errors.append(
+                f"apm.yml dependency {dependency!r} must be path: ../<skill> or a git source with a full SHA ref"
+            )
     metadata = frontmatter.get("metadata") if isinstance(frontmatter.get("metadata"), dict) else {}
     for field in MANIFEST_ONLY_FIELDS:
         if field in frontmatter or field in metadata:

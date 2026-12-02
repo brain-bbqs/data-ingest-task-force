@@ -17,6 +17,12 @@ Run this at the end of every conversion. Do not wait for the end when guidance i
 - A trap that cost real time. One line at the point of decision, phrased as the general rule with the lab as precedent, the way the no-`ses-`-subfolder rule is written.
 - A better strategy or solution than the skills currently recommend. See the sign-off rule below before changing recommendation text.
 
+## Spotting where a skill fell short
+
+For the generic part of this, noticing where a skill fell short during the run and writing up the smallest fix, follow `../suggest-skill-fixes/SKILL.md` relative to this skill's directory. It is the shared closing procedure from `con/skills`, installed with this skill. If it is not installed, skip it and work from the list above.
+
+These skills come from this repository, not from `con/skills`, so that procedure only reports. Its "Suggested skill changes" list is the input to the rest of this skill, which decides what belongs in the skills, who signs off, and how the edit lands here. Do not prepare pull requests against `con/skills` from it.
+
 ## What does not belong in the skills
 
 Route these elsewhere instead of accumulating them:
@@ -29,11 +35,11 @@ Route these elsewhere instead of accumulating them:
 | Already documented in a canonical repo file | A pointer to that file, not a copy |
 | General NWB conversion know-how, nothing BBQS-specific | Upstream `catalystneuro/claude-skills` (PR there), then move the `nwb-convert` pin here |
 
-Moving the `nwb-convert` pin to a newer upstream commit that proved useful is itself a closing-out step. Edit the `ref` in the root `apm.yml`, run `apm install`, and commit the manifest and `apm.lock.yaml` on their own so the review shows it.
+Moving the `nwb-convert` pin to a newer upstream commit that proved useful is itself a closing-out step. Edit its `ref` in the root `apm.yml`, run `apm install`, and commit the manifest and `apm.lock.yaml` on their own so the review shows it.
 
 ## How to edit
 
-- Edit the source under `skills/<name>/`. The copies in `.agents/skills/` are installed output and are not tracked.
+- Edit the source under `skills/<name>/`. The copies in `.agents/skills/` and `.claude/skills/` are installed output and are not tracked.
 - Bump `version` in the `apm.yml` beside every `SKILL.md` whose procedure changed, in the same commit, following "Skill versions" in `AGENTS.md`. Then run `apm install` and commit the refreshed `apm.lock.yaml` with it.
 - Make the smallest durable edit that would have prevented the miss. Prefer tightening an existing sentence over adding a new one.
 - Generalize or drop. A lesson that cannot be phrased as a rule the next lab can act on is a lab quirk. Route it per the table above.

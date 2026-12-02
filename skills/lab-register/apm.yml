@@ -2,7 +2,7 @@ name: lab-register
 version: "0.1.0"
 description: "Wire a scaffolded lab into the dispatch registries, CI, and the READMEs"
 author: Cody C. Baker
-license: NOASSERTION
+license: MIT
 type: skill
 dependencies:
   apm:

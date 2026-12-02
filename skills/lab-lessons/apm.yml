@@ -2,5 +2,10 @@ name: lab-lessons
 version: "0.1.0"
 description: "Fold what a conversion taught back into the new-conversion skills"
 author: Cody C. Baker
-license: NOASSERTION
+license: MIT
 type: skill
+dependencies:
+  apm:
+    - git: con/skills
+      path: skills/suggest-skill-fixes
+      ref: c2ae58b7a6219f6a1719259c5052627320fe730b

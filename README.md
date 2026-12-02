@@ -43,10 +43,10 @@ pyproject.toml          Repository-wide tooling (ruff)
 .github/workflows/      CI: container build/test/publish + daily dev-env tests
 skills/                 Agent skills for setting up a new conversion, one
                          versioned APM package each (portable SKILL.md
-                         format, see AGENTS.md; .claude/skills is a
-                         symlink to it)
-apm.yml, apm.lock.yaml  Pinned skill installation into .agents/skills/
-                         (`apm install --frozen`, see AGENTS.md)
+                         format, see AGENTS.md)
+apm.yml, apm.lock.yaml  Pinned skill installation into .agents/skills/ and
+                         .claude/skills/ (`apm install --frozen`, see
+                         AGENTS.md)
 .claude-plugin/         Claude Code plugin marketplace exposing the skills
 AGENTS.md               Entry point for AI coding agents, whatever the tool
 ```
@@ -73,7 +73,7 @@ pip install apm-cli
 apm install --frozen
 ```
 
-This restores `.agents/skills/` from `apm.lock.yaml` with the five skills and `nwb-convert`. The directory is generated and ignored by git. Claude Code also reads the five skills straight from `skills/` through the `.claude/skills` symlink, so it only needs the install for `nwb-convert` (see `AGENTS.md`).
+This restores `.agents/skills/` and `.claude/skills/` from `apm.lock.yaml` with the five skills, `nwb-convert`, and the `suggest-skill-fixes` procedure that `lab-lessons` reads. Both directories are generated and ignored by git, so no agent discovers the skills until this has run (see `AGENTS.md`).
 
 To use the skills from another checkout, add this repository as a Claude Code plugin marketplace:
 

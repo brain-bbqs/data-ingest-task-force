@@ -9,6 +9,8 @@ build/
 dist/
 
 # Installed skill copies and APM's download cache. Skill sources live in
-# skills/, and `apm install --frozen` restores .agents/skills/ from apm.lock.yaml.
+# skills/, and `apm install --frozen` restores .agents/skills/ and
+# .claude/skills/ from apm.lock.yaml.
 /.agents/
+/.claude/
 apm_modules/
