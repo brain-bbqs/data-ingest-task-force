@@ -36,10 +36,10 @@ The 3D files name their tracks by animal. The 2D files say `track_0` and `track_
 
 ### Q11. Triangulation tool
 
-The preprint says both collections were calibrated in Anipose, that MouseDyad-10M was triangulated from its five cameras and smoothed over time, and that SLAP-2M was manually proofread in 3D. It does not name the tool that triangulated either.
+The preprint says MouseDyad-10M was triangulated from its five cameras and smoothed over time, and that this 3D "was not made with LUC3D". It says SLAP-2M was manually proofread in 3D. It names no triangulation tool for either. It does say both were calibrated in Anipose.
 
-- **Ask the lab:** which tool and version triangulated and smoothed each collection's 3D?
-- **Current handling:** `generated_by.triangulation` in `code/config.yaml` names Anipose for calibration and marks the triangulation tool `PROVISIONAL`.
+- **Current handling:** the requester named the pipeline after the LUC3D project (Request 14). The derivative is `derivatives/pipeline-luc3d/` and its `GeneratedBy` lists SLEAP and LUC3D, with a description of what was done to the 3D and no tool claim. Anipose is not listed, to avoid suggesting it triangulated the data.
+- **Ask the lab:** which tool and version triangulated and smoothed each collection's 3D? This is for completeness and changes no paths.
 
 ### Q14. Per-animal metadata
 

@@ -133,10 +133,13 @@ datasets:
           Version: "1.3.3"
           Description: "Top-down centroid and centered-instance models, flow tracker. Read from the provenance stored in the .slp files."
       triangulation:
-        - Name: "Anipose"
+        # The requester named the pipeline after the LUC3D project that released the data (Request 14).
+        # The preprint says this collection's 3D was not made with the LUC3D tool itself and does not
+        # name what triangulated it (Q11), so the description says what was done, not which tool did it.
+        - Name: "LUC3D"
           Description: >-
-            Camera calibration, per the preprint (4.6). The 3D was triangulated from all five cameras and
-            smoothed over time. The preprint does not name the triangulation tool, PROVISIONAL (Q11).
+            The 3D pose released with the LUC3D preprint. It was triangulated from all five cameras and
+            smoothed over time.
 
   slap-2m:
     layout: slap
@@ -194,7 +197,7 @@ datasets:
             Top-down centroid and centered-instance models, then manual proofreading. The proofread files
             carry no provenance. The side-camera predictions were made with sleap-nn 0.2.0.
       triangulation:
-        - Name: "Anipose"
-          Description: >-
-            Camera calibration, per the preprint (4.6). The poses were manually proofread in 3D. The
-            preprint does not name the triangulation tool, PROVISIONAL (Q11).
+        # Named after the LUC3D project, as for MouseDyad-10M. The preprint does not name the tool that
+        # triangulated or proofread this collection's 3D (Q11).
+        - Name: "LUC3D"
+          Description: "The 3D pose released with the LUC3D preprint. It was manually proofread in 3D."

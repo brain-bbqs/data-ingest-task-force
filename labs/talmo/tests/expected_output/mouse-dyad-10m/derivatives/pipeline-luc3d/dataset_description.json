@@ -49,8 +49,8 @@
       "Description": "Top-down centroid and centered-instance models, flow tracker. Read from the provenance stored in the .slp files."
     },
     {
-      "Name": "Anipose",
-      "Description": "Camera calibration, per the preprint (4.6). The 3D was triangulated from all five cameras and smoothed over time. The preprint does not name the triangulation tool, PROVISIONAL (Q11)."
+      "Name": "LUC3D",
+      "Description": "The 3D pose released with the LUC3D preprint. It was triangulated from all five cameras and smoothed over time."
     },
     {
       "Name": "convert_luc3d_to_bids.py",

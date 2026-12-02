@@ -48,8 +48,8 @@
       "Description": "Top-down centroid and centered-instance models, then manual proofreading. The proofread files carry no provenance. The side-camera predictions were made with sleap-nn 0.2.0."
     },
     {
-      "Name": "Anipose",
-      "Description": "Camera calibration, per the preprint (4.6). The poses were manually proofread in 3D. The preprint does not name the triangulation tool, PROVISIONAL (Q11)."
+      "Name": "LUC3D",
+      "Description": "The 3D pose released with the LUC3D preprint. It was manually proofread in 3D."
     },
     {
       "Name": "convert_luc3d_to_bids.py",

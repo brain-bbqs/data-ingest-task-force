@@ -227,3 +227,18 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 - Tested the naming idea on a minimal derivative. The validator rejects any file it has no rule for, whether it is named `sub-01_ses-01_desc-arena_pose.h5`, `points3d.h5` or `calibration.toml`, so the suffix is not the cause.
 - OpenNeuroDerivatives datasets (`ds000001-fmriprep`, `ds000001-mriqc`, `ds000102-fmriprep`) each pair a derivative `dataset_description.json` with a `.bidsignore` at the dataset root.
 - Restored the `.bidsignore`, at the root of `derivatives/pipeline-luc3d/` only. The validator reads it at a dataset's root, and that is the one dataset with files outside the schema. The study root and `rawbids/` have none. The flat session folders stay.
+
+---
+
+## Request 14 — Keep the LUC3D name
+
+> "The preprint does not name the triangulation tool, PROVISIONAL (Q11)" WDYM is that not luc3d itself?
+
+> should we rename it to derivatives/pipeline-sleap-anipose then
+
+> idk man I guess just call it luc3d and drop the anipose for confusion? this is bizarre
+
+### What happened
+
+- The preprint says of the MouseDyad-10M 3D, "The reference was not made with LUC3D", and names no triangulation tool for either collection. `sleap-anipose` would have been a guess.
+- The folder stays `derivatives/pipeline-luc3d/`, named after the project. `GeneratedBy` now lists SLEAP and LUC3D. The Anipose entry is gone. The LUC3D description says what was done to the 3D without claiming the LUC3D tool did it.
