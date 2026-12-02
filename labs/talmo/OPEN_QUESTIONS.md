@@ -73,7 +73,7 @@ SLAP-2M sessions `10212022175626` (top, topL) and `10212022181154` (back) each h
 
 ### Q12. DANDI upload not yet tried
 
-The BIDS validator has been run (Request 8, results in [`code/README.md`](code/README.md)). The study root and `rawbids/` each validate without errors. The derivative is a non-compliant derivative by design and is not validated on its own.
+The BIDS validator has been run (Request 8, results in [`code/README.md`](code/README.md)). The study root, `rawbids/` and the derivative each validate without errors from their own roots. The derivative relies on the `.bidsignore` at its root.
 
 - Whether `dandi upload` accepts a study dataset with these derivatives is unknown. Both projects are registered with the default `upload_validation`, so a refused upload fails the run visibly. Switching to `ignore` is the requester's call.
 

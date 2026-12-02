@@ -140,7 +140,7 @@ A session is skipped when its `scans.tsv` exists, which is written last. A Mouse
 
 ## Validation
 
-BEP047 is not in a released BIDS schema, so validate against the schema of the proposal branch. Validate the study root, then `rawbids/` from its own root.
+BEP047 is not in a released BIDS schema, so validate against the schema of the proposal branch. Validate the study root, then each dataset inside it from its own root.
 
 ```bash
 bids-validator-deno ember-standardized/000643/rawbids --schema <BEP047 schema.json>
@@ -152,6 +152,8 @@ Checked on 2026-12-02 with validator 3.0.2 and the schema built from BEP047 PR h
 | --- | --- |
 | `rawbids/` | No errors. One warning, for the recommended `HEDVersion` and `SourceDatasets` keys. |
 | study root | No errors. The same warning. |
-| `derivatives/pipeline-luc3d/` | Not a validation target. It is a non-compliant derivative, which BIDS allows under `derivatives/`. It carries no `.bidsignore` and claims no datatype: files sit flat in each `sub-*/ses-*/` folder. Pointed at it directly, the validator still reports its files and `models/` as `NOT_INCLUDED`, with or without a `beh/` folder. |
+| `derivatives/pipeline-luc3d/` | No errors. Its `.bidsignore` lists `/models`, `*_pose.*` and `*_calibration.*`, which BIDS has no rule for. Without it every such file is `NOT_INCLUDED`, whatever it is named and whether or not it sits in a `beh/` folder. |
+
+The `.bidsignore` exists only at the derivative's root. The study root and `rawbids/` need none. This follows the OpenNeuroDerivatives datasets, which pair a derivative `dataset_description.json` with a `.bidsignore` for their out-of-schema files.
 
 DANDI's own validation of the upload is still untested. See Q12 in [`../OPEN_QUESTIONS.md`](../OPEN_QUESTIONS.md).

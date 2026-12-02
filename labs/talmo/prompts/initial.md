@@ -208,3 +208,22 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 - The preprint says the calibrations of both collections "were performed in Anipose" (4.6). It names no triangulation tool, and says the MouseDyad-10M 3D "was not made with LUC3D". Nothing changed.
 - The derivative no longer has a `beh/` folder. Its files sit flat in each `sub-*/ses-*/` folder.
 - Checked whether that changes the validator's verdict on the derivative root. It does not: the files are still `NOT_INCLUDED`. The study root and `rawbids/` still pass.
+
+---
+
+## Request 13 — `.bidsignore` back, where it is needed
+
+> i dont see a dataset_description with dataset type 'derivative' at https://github.com/brain-bbqs/data-ingest-task-force/tree/claude/lucid-franklin-razop9/labs/talmo/tests/expected_output/mouse-dyad-10m/derivatives
+
+> is it because you named with like _pose.*? maybe it doesnt like you attempting to label that entity
+
+> is that how openneuroderivatives does it
+
+> ok put the bidsignore back but only at the relevant levels where its needed
+
+### What happened
+
+- The derivative's `dataset_description.json` sits in `derivatives/pipeline-luc3d/`, one level below the folder linked.
+- Tested the naming idea on a minimal derivative. The validator rejects any file it has no rule for, whether it is named `sub-01_ses-01_desc-arena_pose.h5`, `points3d.h5` or `calibration.toml`, so the suffix is not the cause.
+- OpenNeuroDerivatives datasets (`ds000001-fmriprep`, `ds000001-mriqc`, `ds000102-fmriprep`) each pair a derivative `dataset_description.json` with a `.bidsignore` at the dataset root.
+- Restored the `.bidsignore`, at the root of `derivatives/pipeline-luc3d/` only. The validator reads it at a dataset's root, and that is the one dataset with files outside the schema. The study root and `rawbids/` have none. The flat session folders stay.
