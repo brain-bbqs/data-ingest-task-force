@@ -234,3 +234,21 @@ README.md
 
 - `Add BEP047 BIDS conversion script for raw behavioral recordings`
 - `Add containerized environment and golden-file integration test`
+
+---
+
+## Follow-up (2026-12-02) — Fixes found by the BIDS validator
+
+A later session, setting up the Talmo lab, ran the BIDS validator against the BEP047 schema and
+found two errors in this lab's output too.
+
+> what is this scans issue with kemere
+
+> yes fix kemere too
+
+- `scans.tsv` listed each file as `ses-<label>/beh/<file>`. The validator resolves the path from the
+  session directory holding the `scans.tsv`, so it is now `beh/<file>`.
+- BEP047 now requires `StartTime` on audio and video files that have a `recording` entity. The
+  converter writes it as the offset from the session's earliest recording.
+
+`tests/expected_output/` now validates with no errors.
