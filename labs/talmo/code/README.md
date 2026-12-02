@@ -101,7 +101,7 @@ The lab sent three tables after the deposit. They are committed beside the conve
 | `mousedyad10m_sessions_subjects.tsv` | The lab's session to animal map. A session whose 3D file names different tracks is reported. |
 | `slap2m_sessions_animals.tsv` | Its coat-color counts decide each session's subject. Its `animal_ids (fill in)` column fills `animal_ids` of the subject's `sessions.tsv`. |
 
-To backfill, edit the TSV. The registered dispatch command names each table through `--tables`, so dispatch hashes them and the next cron run reprocesses every session of that dataset. By hand, rerun with `--overwrite`. The converter drops parenthetical remarks from a value and reads a value starting with `UNKNOWN` as missing.
+To backfill, edit the TSV. Empty cells are written `n/a`. The registered dispatch command names each table through `--tables`, so dispatch hashes them and the next cron run reprocesses every session of that dataset. By hand, rerun with `--overwrite`. The converter drops parenthetical remarks from a value and reads a value starting with `UNKNOWN` as missing.
 
 MouseDyad-10M session `20250904_183921` is listed under `excluded_sessions` in `config.yaml` and is not converted. The lab excluded it from the paper and the release.
 
