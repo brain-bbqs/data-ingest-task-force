@@ -125,3 +125,120 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 
 - The converter takes `--tables`, and both registered commands pass the lab tables through it. Dispatch hashes them, so a backfilled table reprocesses its dataset on the next run.
 - Opened an issue listing what the lab still owes and where each value lands.
+
+---
+
+## Request 8 — Run the BIDS validator, and ages in the paper
+
+> run the BIDS validator on a converted sample session (remotely ofc, just using a mock of file content but actual sidecar content)
+>
+> also do the papers say generally, 'adult mice' or anything like that
+
+### What happened
+
+- Converted one real session of each collection, replaced the video and pose bytes with placeholders, and ran validator 3.0.2 against the schema built from BEP047 PR head `61fdc19`.
+- It found one error. `scans.tsv` listed each video as `ses-<label>/beh/<file>`, and the validator resolves those paths from the directory of the `scans.tsv` itself. They are now `beh/<file>`.
+- The derivative dataset gained a `.bidsignore`, since its `_pose` and `_calibration` files and `models/` are outside the schema.
+- With both changes, `rawbids/`, the study root and the derivative each validate without errors. The results table is in `code/README.md`.
+- The preprint is still unreadable from the sandbox. Neither dataset card nor the lab's figures repository states an age or says "adult".
+
+---
+
+## Request 9 — How a study is validated
+
+> obviously bidsignore does that but why are you saying that cant go under derivatives? anything can go under derivatives
+
+> well there is validating the study root then validating each other subdataset from its root
+
+### What happened
+
+- Agreed. Anything may sit under `derivatives/`, and the study root validated cleanly before the `.bidsignore` existed. The `.bidsignore` is what lets the derivative pass when it is validated from its own root, so it stays.
+- The validation notes now describe that two-step procedure and no longer treat `--recursive` as a concern.
+
+---
+
+## Request 10 — The preprint
+
+> thought I added the PDF previously... here you go
+
+(Attached: `2026.11.17.767188v1.full.pdf`, the bioRxiv preprint, version 1. Not committed.)
+
+### What happened
+
+- Read the methods, Table 1, the acknowledgments and the author contributions.
+- The preprint gives no age and never calls the animals adult. On housing it says only "All mice were kept on a reverse 12/12 dark/light cycle."
+- Now taken from it, and cited in `code/config.yaml`: the 16 authors in order, the funding list, the Princeton and Salk IACUC approvals, the recording lab of each collection (Murthy for MouseDyad-10M, Falkner for SLAP-2M, both at the Princeton Neuroscience Institute), the camera model (FLIR Blackfly S) in every video sidecar, and Anipose as the calibration tool.
+- It confirms what the dataset cards and the lab's reply said about strains, suppliers, sexes and track order. It does not name the triangulation tool (Q11).
+
+---
+
+## Request 11 — No `.bidsignore`
+
+> explain why we need
+>
+>
+> ```
+> /models
+> *_pose.*
+> *_calibration.*
+> ```
+
+> you dont need a pose suffix if its in derivatives. no bidsignore should be necessary
+
+### What happened
+
+- Removed the `.bidsignore`. The derivative is a non-compliant derivative, which BIDS allows under `derivatives/`, and the study root validates without it.
+- Recorded what the validator does when pointed at the derivative's own root with no `.bidsignore`: 27 `NOT_INCLUDED` errors, one per pose, calibration and model path. The derivative is therefore documented as not being a validation target.
+
+---
+
+## Request 12 — Flat derivative sessions
+
+> once again, derivatives can contain nearly anything
+
+> where di you get the DeviceSerialNumber
+
+> uhhh are you sure it was anipose not luc3d? used in the luc3d paper?
+
+> OH maybe the problem is those derivatives as you have them try to claim they are beh/ modality; you can drop that and just use sub/ses organization but flat contents otherwise in each
+
+### What happened
+
+- `DeviceSerialNumber` is the MouseDyad-10M camera folder name, which the lab README, the dataset card and the preprint all call the camera serial.
+- The preprint says the calibrations of both collections "were performed in Anipose" (4.6). It names no triangulation tool, and says the MouseDyad-10M 3D "was not made with LUC3D". Nothing changed.
+- The derivative no longer has a `beh/` folder. Its files sit flat in each `sub-*/ses-*/` folder.
+- Checked whether that changes the validator's verdict on the derivative root. It does not: the files are still `NOT_INCLUDED`. The study root and `rawbids/` still pass.
+
+---
+
+## Request 13 — `.bidsignore` back, where it is needed
+
+> i dont see a dataset_description with dataset type 'derivative' at https://github.com/brain-bbqs/data-ingest-task-force/tree/claude/lucid-franklin-razop9/labs/talmo/tests/expected_output/mouse-dyad-10m/derivatives
+
+> is it because you named with like _pose.*? maybe it doesnt like you attempting to label that entity
+
+> is that how openneuroderivatives does it
+
+> ok put the bidsignore back but only at the relevant levels where its needed
+
+### What happened
+
+- The derivative's `dataset_description.json` sits in `derivatives/pipeline-luc3d/`, one level below the folder linked.
+- Tested the naming idea on a minimal derivative. The validator rejects any file it has no rule for, whether it is named `sub-01_ses-01_desc-arena_pose.h5`, `points3d.h5` or `calibration.toml`, so the suffix is not the cause.
+- OpenNeuroDerivatives datasets (`ds000001-fmriprep`, `ds000001-mriqc`, `ds000102-fmriprep`) each pair a derivative `dataset_description.json` with a `.bidsignore` at the dataset root.
+- Restored the `.bidsignore`, at the root of `derivatives/pipeline-luc3d/` only. The validator reads it at a dataset's root, and that is the one dataset with files outside the schema. The study root and `rawbids/` have none. The flat session folders stay.
+
+---
+
+## Request 14 — Keep the LUC3D name
+
+> "The preprint does not name the triangulation tool, PROVISIONAL (Q11)" WDYM is that not luc3d itself?
+
+> should we rename it to derivatives/pipeline-sleap-anipose then
+
+> idk man I guess just call it luc3d and drop the anipose for confusion? this is bizarre
+
+### What happened
+
+- The preprint says of the MouseDyad-10M 3D, "The reference was not made with LUC3D", and names no triangulation tool for either collection. `sleap-anipose` would have been a guess.
+- The folder stays `derivatives/pipeline-luc3d/`, named after the project. `GeneratedBy` now lists SLEAP and LUC3D. The Anipose entry is gone. The LUC3D description says what was done to the 3D without claiming the LUC3D tool did it.

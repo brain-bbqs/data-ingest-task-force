@@ -395,8 +395,11 @@ def session_stem(*, subject: str, session: str) -> str:
     return stem
 
 
-def beh_directory(*, ctx: Context, dataset: str, subject: str, session: str) -> Path:
-    directory = ctx.output_dir / dataset / f"sub-{subject}" / f"ses-{session}" / "beh"
+def session_directory(*, ctx: Context, dataset: str, subject: str, session: str) -> Path:
+    """Videos sit in the ``beh`` datatype folder. The derivative claims no datatype and is flat per session."""
+    directory = ctx.output_dir / dataset / f"sub-{subject}" / f"ses-{session}"
+    if dataset == RAW_DATASET:
+        directory = directory / "beh"
     return directory
 
 
@@ -412,7 +415,7 @@ def emit_video(
 ) -> tuple[str, dict[str, Any]]:
     """Place one camera's video in the raw dataset with its sidecar. Returns its name and sidecar."""
     stem = f"{session_stem(subject=subject, session=session)}_recording-{recording_label(camera)}_video"
-    directory = beh_directory(ctx=ctx, dataset=RAW_DATASET, subject=subject, session=session)
+    directory = session_directory(ctx=ctx, dataset=RAW_DATASET, subject=subject, session=session)
     probe = run_ffprobe(path=source, ffprobe_bin=ctx.ffprobe_bin)
     sidecar = build_video_sidecar(probe=probe, path=source)
     sidecar.update(extra)
@@ -444,7 +447,7 @@ def emit_derivative(
 ) -> None:
     """Place the native files of one derivative under a shared BIDS stem, with one sidecar for them."""
     stem = f"{session_stem(subject=subject, session=session)}{entities}_{suffix}"
-    directory = beh_directory(ctx=ctx, dataset=dataset, subject=subject, session=session)
+    directory = session_directory(ctx=ctx, dataset=dataset, subject=subject, session=session)
     files: dict[str, Any] = {}
     for source in sources:
         extension = ".slp" if source.name.endswith(".slp") else source.suffix
@@ -477,11 +480,11 @@ def optional_match(*, directory: Path, pattern: str) -> Path | None:
 def write_scans(*, ctx: Context, subject: str, session: str, videos: list[str], acq_time: str) -> None:
     stem = session_stem(subject=subject, session=session)
     directory = ctx.output_dir / RAW_DATASET / f"sub-{subject}" / f"ses-{session}"
-    rows = [{"filename": f"ses-{session}/beh/{video}", "acq_time": acq_time} for video in sorted(videos)]
+    rows = [{"filename": f"beh/{video}", "acq_time": acq_time} for video in sorted(videos)]
     write_json(
         path=directory / f"{stem}_scans.json",
         data={
-            "filename": {"Description": "Path to the video, relative to the subject directory."},
+            "filename": {"Description": "Path to the video, relative to the directory of this file."},
             "acq_time": {
                 "Description": (
                     "Start of acquisition, from the timestamp in the source names. Local time of the "
@@ -628,6 +631,7 @@ def convert_dyad_session(*, session_dir: Path, ctx: Context) -> SessionOutcome:
         timestamp = video.stem.split("-")[-1]
         timestamps.add(timestamp)
         extra = {
+            **ctx.settings.get("camera", {}),
             "DeviceSerialNumber": camera,
             "Synchronization": {"Description": ctx.dataset["synchronization"], "SourceTimestamp": timestamp},
             "CameraCalibration": camera_calibration_block(calibration_path=calibration, camera=camera, ctx=ctx),
@@ -836,6 +840,7 @@ def convert_slap_session(*, session_dir: Path, ctx: Context) -> SessionOutcome:
         match = re.match(rf"{re.escape(camera)}-(\d{{14}})-", video.name)
         timestamp = slap_session_label(match.group(1)) if match else None
         extra = {
+            **ctx.settings.get("camera", {}),
             "DevicePosition": camera,
             "Synchronization": {"Description": ctx.dataset["synchronization"], "SourceTimestamp": timestamp},
             "CameraCalibration": camera_calibration_block(calibration_path=calibration, camera=camera, ctx=ctx),
@@ -963,7 +968,12 @@ COLUMN_DESCRIPTIONS = {
     "white_mice": "Number of white mice, from the lab's master sheet.",
     "agouti_mice": "Number of agouti mice, from the lab's master sheet.",
     "black_mice": "Number of black mice, from the lab's master sheet.",
-    "obstacle_rating": "The lab's rating of the enrichment objects in the arena, verbatim from the master sheet.",
+    "obstacle_rating": (
+        "The lab's rating of the enrichment in the arena, 0 to 5, verbatim from the master sheet. The preprint "
+        "lists six levels: none, interactive planar, single animal with one vertical object, multiple animals "
+        "with one vertical object, multiple animals with several vertical objects, and multiple animals with "
+        "several vertical and opaque objects. That the numbers follow this order is not stated."
+    ),
     "bedding": "Bedding color, from the lab's master sheet.",
     "difficulty": "The lab's difficulty rating, from the number of animals and the enrichment objects.",
     "frames": "Frames per camera, from the lab's master sheet.",
@@ -1003,6 +1013,7 @@ def write_dataset_files(*, ctx: Context) -> None:
         "License": settings["license"],
         "Authors": settings["authors"],
         "Funding": settings["funding"],
+        "EthicsApprovals": settings["ethics_approvals"],
         "ReferencesAndLinks": settings["references"],
     }
 
@@ -1023,6 +1034,7 @@ def write_dataset_files(*, ctx: Context) -> None:
                 "  and the SLEAP models.",
                 "",
                 f"Institution: {dataset['institution']}",
+                f"Housing: {settings['housing']}",
             ],
         )
     )
@@ -1065,6 +1077,9 @@ def write_dataset_files(*, ctx: Context) -> None:
             "DatasetLinks": {RAW_LINK_NAME: f"../../{RAW_DATASET}"},
         },
     )
+    # BIDS has no rule for these files. As OpenNeuroDerivatives datasets do, the derivative lists them in
+    # a .bidsignore at its own root, the only level where the validator would otherwise reject them.
+    (root / ".bidsignore").write_text("/models\n*_pose.*\n*_calibration.*\n")
     (root / "README").write_text(
         readme_text(
             title=f"{name} pose",
@@ -1073,8 +1088,9 @@ def write_dataset_files(*, ctx: Context) -> None:
                 "Per-camera 2D pose in native SLEAP .slp and analysis .h5 files, and the 3D pose, reprojections",
                 "and camera calibration in the lab's native HDF5 and TOML files. models/ holds the SLEAP models.",
                 "",
-                "Files keep their native formats and bytes. The pose and calibration suffixes are not part",
-                "of the BIDS specification. Each JSON sidecar describes the files that share its name.",
+                "Files keep their native formats and bytes. The pose and calibration suffixes and the models/",
+                "folder are not part of the BIDS specification, so the .bidsignore here lists them.",
+                "Each JSON sidecar describes the files that share its name.",
             ],
         )
     )

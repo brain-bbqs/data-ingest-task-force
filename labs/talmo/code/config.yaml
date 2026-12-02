@@ -10,6 +10,9 @@
 #   lab README    the README.md at the root of each collection in dandiset 000641
 #   dataset card  https://huggingface.co/datasets/talmolab/mouse-dyad-10M and .../slap-2m
 #                 (read 2026-11-25)
+#   preprint      Leonardis et al., "LUC3D: Multi-animal 3D pose tracking in the browser", bioRxiv,
+#                 doi:10.64898/2026.11.17.767188, version 1 (posted 2026-11-18), supplied as a PDF
+#                 by the requester (Request 10 of labs/talmo/prompts/initial.md)
 #   lab reply     the lab's message and three tables relayed by the requester, quoted as Request 6
 #                 of labs/talmo/prompts/initial.md. The tables are committed beside this file,
 #                 verbatim. The converter drops their parenthetical remarks and reads a value
@@ -17,17 +20,52 @@
 
 bids_version: "1.11.2"
 bep047_reference: "https://github.com/bids-standard/bids-specification/pull/2231"
+# Preprint, acknowledgments.
 funding:
-  - "NIH U01DA063581"
-# Dataset cards. The bioRxiv preprint (doi:10.64898/2026.11.17.767188) was not readable from the
-# build sandbox, so the author list is PROVISIONAL (Q9).
+  - "NIH BBQS U01DA063581 (T.D.P. and A.L.F.)"
+  - "NIH BRAIN Initiative RF1MH132653 (T.D.P.)"
+  - "NIMH R37MH102441 (K.M.T.)"
+  - "NIH DP2MH126375 (A.L.F.)"
+  - "NIH R01MH126035 (A.L.F.)"
+  - "L.I.F.E. Foundation (T.D.P.)"
+  - "Salk Innovation Award (T.D.P.)"
+  - "New York Stem Cell Foundation (A.L.F.)"
+  - "Simons Collaboration for the Global Brain (A.L.F.)"
+  - "Klingenstein Foundation (A.L.F.)"
+# Preprint, author list, in order.
 authors:
-  - "PROVISIONAL: Leonardis, E. J."
-  - "PROVISIONAL: Oline, S. N."
-  - "PROVISIONAL: Falkner, A. L."
-  - "PROVISIONAL: Pereira, T. D."
-# Dataset cards (`license: mit`). PROVISIONAL for the EMBER deposit, which the lab has not confirmed (Q9).
+  - "Eric J. Leonardis"
+  - "Stefan N. Oline"
+  - "Isaac Tang"
+  - "Joshua Park"
+  - "Bartul Mimica"
+  - "Liezl Maree"
+  - "Shayan Afshar"
+  - "Olivia Timmermans"
+  - "Jinrun Jiang"
+  - "Eliza Whitmire"
+  - "Aaron Zhu"
+  - "Talisa Wines"
+  - "Kay M. Tye"  # codespell:ignore
+  - "Mala Murthy"
+  - "Annegret L. Falkner"
+  - "Talmo D. Pereira"
+# Dataset cards (`license: mit`). The preprint itself is CC-BY 4.0. PROVISIONAL for the EMBER deposit,
+# which the lab has not confirmed (Q9).
 license: "MIT"
+# Preprint, 4.4: "approved by the Princeton University Institutional Animal Care and Use Committee
+# and the Salk Institutional Animal Care and Use Committee".
+ethics_approvals:
+  - "Princeton University Institutional Animal Care and Use Committee"
+  - "Salk Institutional Animal Care and Use Committee"
+# Preprint, 4.5: "Videos were acquired with FLIR Blackfly S cameras at 30 to 150 fps, using either
+# SpinView (Spinnaker SDK) or campy". Which software recorded which collection is not stated.
+camera:
+  Manufacturer: "FLIR"
+  ManufacturersModelName: "Blackfly S"
+# Preprint, 4.3: "All mice were kept on a reverse 12/12 dark/light cycle." The preprint gives no age
+# and does not call the animals adult (Q14).
+housing: "All mice were kept on a reverse 12/12 dark/light cycle."
 references:
   - "https://doi.org/10.64898/2026.11.17.767188"
   - "https://luc3d.sleap.ai"
@@ -56,9 +94,9 @@ datasets:
       "20250904_183921": >-
         The lab excluded it from the paper and the release. One camera's identity swap was
         triangulated into the 3D, which is corrupted over frames ~42,000-115,000.
-    # Dataset card: "The data come from the Murthy lab (Princeton)". Paths stored inside the SLEAP
-    # files name a Falkner lab server instead. PROVISIONAL (Q9).
-    institution: "PROVISIONAL: Princeton University"
+    # Preprint, author contributions: "B.M. collected and curated the MouseDyad-10M dataset under the
+    # supervision of M.M." Both are at the Princeton Neuroscience Institute.
+    institution: "Princeton Neuroscience Institute, Princeton University (Murthy lab)"
     # Dataset card: "Track 0 is always the male and track 1 the female."
     track_sexes: ["M", "F"]
     # Dataset card: "Cameras: 5, hardware-synchronized". No file in the deposit holds per-frame
@@ -95,10 +133,13 @@ datasets:
           Version: "1.3.3"
           Description: "Top-down centroid and centered-instance models, flow tracker. Read from the provenance stored in the .slp files."
       triangulation:
-        - Name: "sleap-anipose"
+        # The requester named the pipeline after the LUC3D project that released the data (Request 14).
+        # The preprint says this collection's 3D was not made with the LUC3D tool itself and does not
+        # name what triangulated it (Q11), so the description says what was done, not which tool did it.
+        - Name: "LUC3D"
           Description: >-
-            PROVISIONAL (Q11). The calibration files are in anipose/sleap-anipose format. The dataset card
-            says the 3D was triangulated from all five cameras and smoothed over time. The tool is not named.
+            The 3D pose released with the LUC3D preprint. It was triangulated from all five cameras and
+            smoothed over time.
 
   slap-2m:
     layout: slap
@@ -116,8 +157,9 @@ datasets:
     # Lab reply. The animal_ids column is empty until the lab can recover the IDs (Q14).
     lab_tables:
       sessions: "slap2m_sessions_animals.csv"
-    # Dataset card: "The data come from the Falkner lab (Princeton)". PROVISIONAL (Q9).
-    institution: "PROVISIONAL: Princeton University"
+    # Preprint, author contributions: "S.N.O. collected the SLAP-2M dataset under the supervision of
+    # A.L.F." Both are at the Princeton Neuroscience Institute.
+    institution: "Princeton Neuroscience Institute, Princeton University (Falkner lab)"
     synchronization: >-
       PROVISIONAL (Q6). StartTime is 0 for every camera. The lab README and the dataset card state the
       cameras are synchronized, every camera of a session has the same frame count, and the 3D pose is
@@ -155,5 +197,7 @@ datasets:
             Top-down centroid and centered-instance models, then manual proofreading. The proofread files
             carry no provenance. The side-camera predictions were made with sleap-nn 0.2.0.
       triangulation:
+        # Named after the LUC3D project, as for MouseDyad-10M. The preprint does not name the tool that
+        # triangulated or proofread this collection's 3D (Q11).
         - Name: "LUC3D"
-          Description: "PROVISIONAL (Q11). The dataset card says the poses were proofread in 3D. The triangulation tool is not named in the deposit."
+          Description: "The 3D pose released with the LUC3D preprint. It was manually proofread in 3D."

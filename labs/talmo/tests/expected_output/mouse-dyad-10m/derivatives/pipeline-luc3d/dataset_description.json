@@ -4,13 +4,38 @@
   "BIDSVersion": "1.11.2",
   "License": "MIT",
   "Authors": [
-    "PROVISIONAL: Leonardis, E. J.",
-    "PROVISIONAL: Oline, S. N.",
-    "PROVISIONAL: Falkner, A. L.",
-    "PROVISIONAL: Pereira, T. D."
+    "Eric J. Leonardis",
+    "Stefan N. Oline",
+    "Isaac Tang",
+    "Joshua Park",
+    "Bartul Mimica",
+    "Liezl Maree",
+    "Shayan Afshar",
+    "Olivia Timmermans",
+    "Jinrun Jiang",
+    "Eliza Whitmire",
+    "Aaron Zhu",
+    "Talisa Wines",
+    "Kay M. Tye",
+    "Mala Murthy",
+    "Annegret L. Falkner",
+    "Talmo D. Pereira"
   ],
   "Funding": [
-    "NIH U01DA063581"
+    "NIH BBQS U01DA063581 (T.D.P. and A.L.F.)",
+    "NIH BRAIN Initiative RF1MH132653 (T.D.P.)",
+    "NIMH R37MH102441 (K.M.T.)",
+    "NIH DP2MH126375 (A.L.F.)",
+    "NIH R01MH126035 (A.L.F.)",
+    "L.I.F.E. Foundation (T.D.P.)",
+    "Salk Innovation Award (T.D.P.)",
+    "New York Stem Cell Foundation (A.L.F.)",
+    "Simons Collaboration for the Global Brain (A.L.F.)",
+    "Klingenstein Foundation (A.L.F.)"
+  ],
+  "EthicsApprovals": [
+    "Princeton University Institutional Animal Care and Use Committee",
+    "Salk Institutional Animal Care and Use Committee"
   ],
   "ReferencesAndLinks": [
     "https://doi.org/10.64898/2026.11.17.767188",
@@ -24,8 +49,8 @@
       "Description": "Top-down centroid and centered-instance models, flow tracker. Read from the provenance stored in the .slp files."
     },
     {
-      "Name": "sleap-anipose",
-      "Description": "PROVISIONAL (Q11). The calibration files are in anipose/sleap-anipose format. The dataset card says the 3D was triangulated from all five cameras and smoothed over time. The tool is not named."
+      "Name": "LUC3D",
+      "Description": "The 3D pose released with the LUC3D preprint. It was triangulated from all five cameras and smoothed over time."
     },
     {
       "Name": "convert_luc3d_to_bids.py",

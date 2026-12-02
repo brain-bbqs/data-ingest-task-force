@@ -12,21 +12,20 @@ When a question is answered, quote the answer into `prompts/initial.md` as a new
 | --- | --- | --- | --- |
 | [Q6](#q6-camera-timing-in-slap-2m) | Are the SLAP-2M cameras hardware-triggered? | Implemented as assumed, unconfirmed | `StartTime` of SLAP-2M videos |
 | [Q8](#q8-three-stray-analysis-files) | What are the three `.slpanalysis.h5` files? | Implemented as proposed, unconfirmed | Three files left out |
-| [Q9](#q9-metadata-nobody-supplied) | Ages, SLAP-2M animals, authors, license, institutions | Waiting on the lab or the preprint | DANDI-ready metadata |
+| [Q9](#q9-metadata-nobody-supplied) | License, timezone, `experimental_code`, acquisition software | Waiting on the lab | DANDI-ready metadata |
 | [Q10](#q10-2d-track-identity) | Which 2D track is which mouse in MouseDyad-10M? | Waiting on the lab | Per-animal use of the 2D files |
-| [Q11](#q11-triangulation-tool) | Which tool made the 3D? | Waiting on the lab or the preprint | `GeneratedBy` of the derivative dataset |
-| [Q14](#q14-per-animal-metadata) | Age and identity of each animal | Waiting on the lab or the preprint | A complete per-animal record |
-| [Q12](#q12-validation-not-yet-run) | BIDS validator and DANDI upload behavior | Deferred to the first real run | Upload |
+| [Q11](#q11-triangulation-tool) | Which tool made the 3D? | Waiting on the lab | `GeneratedBy` of the derivative dataset |
+| [Q14](#q14-per-animal-metadata) | Age and identity of each animal | Waiting on the lab | A complete per-animal record |
+| [Q12](#q12-dandi-upload-not-yet-tried) | DANDI upload behavior | Deferred to the first real run | Upload |
 
 ## Waiting on the lab or the preprint
 
 ### Q9. Metadata nobody supplied
 
-The preprint ([doi:10.64898/2026.11.17.767188](https://doi.org/10.64898/2026.11.17.767188)) could not be read from the build sandbox, because `biorxiv.org`, `doi.org` and `crossref.org` are outside its network allowlist. What follows comes from the lab's dataset cards on Hugging Face.
+The preprint (Request 10) answered most of this. Authors, funding, ethics approvals, recording labs, camera model and housing now come from it, each cited in `code/config.yaml`.
 
-- **Known now:** MouseDyad-10M is 9 CD-1 mice (4 male, 5 female) in 18 pairings, with track 0 the male. SLAP-2M is eight CD-1, four C57BL/6J and four BALB/c mice. Both cards carry `license: mit`. Per-animal detail is tracked in Q14.
-- **Ask the lab, or read from the preprint:** ages or dates of birth. The sex and identity of the SLAP-2M animals, and which coat color is which strain. The full author list. Whether MIT is the license they want on EMBER. The recording institution of each collection (the cards say Murthy lab for MouseDyad-10M and Falkner lab for SLAP-2M, both Princeton, while paths inside the MouseDyad-10M files name a Falkner lab server). Camera make and model. The timezone of the timestamps. The meaning of `experimental_code` (`ACL2MSFSd/e/m/p`).
-- **Current handling:** `participants.tsv` has `sex` as `n/a` and no age. `authors`, `license` and `institution` in `code/config.yaml` are `PROVISIONAL`.
+- **Still open:** the license for the EMBER deposit. The dataset cards say MIT and the preprint itself is CC-BY 4.0, so `license` stays `PROVISIONAL`. The timezone of the timestamps. The meaning of `experimental_code` (`ACL2MSFSd/e/m/p`). Which acquisition software (SpinView or campy) recorded which collection.
+- **Ask the lab:** those four.
 
 ### Q10. 2D track identity
 
@@ -37,14 +36,17 @@ The 3D files name their tracks by animal. The 2D files say `track_0` and `track_
 
 ### Q11. Triangulation tool
 
-- **Ask the lab:** which tool and version triangulated and smoothed each collection's 3D?
-- **Current handling:** `generated_by.triangulation` in `code/config.yaml` names sleap-anipose (MouseDyad-10M) and LUC3D (SLAP-2M), both `PROVISIONAL`.
+The preprint says MouseDyad-10M was triangulated from its five cameras and smoothed over time, and that this 3D "was not made with LUC3D". It says SLAP-2M was manually proofread in 3D. It names no triangulation tool for either. It does say both were calibrated in Anipose.
+
+- **Current handling:** the requester named the pipeline after the LUC3D project (Request 14). The derivative is `derivatives/pipeline-luc3d/` and its `GeneratedBy` lists SLEAP and LUC3D, with a description of what was done to the 3D and no tool claim. Anipose is not listed, to avoid suggesting it triangulated the data.
+- **Ask the lab:** which tool and version triangulated and smoothed each collection's 3D? This is for completeness and changes no paths.
 
 ### Q14. Per-animal metadata
 
 The lab sent a subject table, a session map and a SLAP-2M session sheet (Request 6), and is collecting the rest.
 
 - **MouseDyad-10M, known:** the 9 animal IDs, each animal's sex, strain (CD-1, supplier not recorded), coat color, and the animals of every session. The lab's session map agrees with the 3D files for all 55 sessions.
+- **Ages:** the preprint gives no age for either collection and does not call the animals adult. It says only that all mice were kept on a reverse 12/12 dark/light cycle.
 - **MouseDyad-10M, waiting:** birth dates. The lab is asking the experimenter. Until then `male_age` and `female_age` in `participants.tsv` are `n/a`.
 - **SLAP-2M, known:** 8 CD-1 (Charles River 022), 4 C57BL/6J (Jackson 000664) and 4 BALB/c (Taconic BALB/cAnNTac).
 - **SLAP-2M, waiting:** animal IDs, sex, age and coat color per animal. The lab is checking whether they can be recovered. Until then `animal_ids` in `sub-multi_sessions.tsv` is `n/a`, and which coat color is which strain is unstated.
@@ -69,10 +71,10 @@ SLAP-2M sessions `10212022175626` (top, topL) and `10212022181154` (back) each h
 
 ## Deferred
 
-### Q12. Validation not yet run
+### Q12. DANDI upload not yet tried
 
-- The BIDS validator has not been run on `rawbids/` against the BEP047 schema, nor on the study root.
-- The `_pose` and `_calibration` suffixes of the derivatives are not in the BIDS schema. A `.bidsignore` may be needed.
+The BIDS validator has been run (Request 8, results in [`code/README.md`](code/README.md)). The study root, `rawbids/` and the derivative each validate without errors from their own roots. The derivative relies on the `.bidsignore` at its root.
+
 - Whether `dandi upload` accepts a study dataset with these derivatives is unknown. Both projects are registered with the default `upload_validation`, so a refused upload fails the run visibly. Switching to `ignore` is the requester's call.
 
 ## Resolved

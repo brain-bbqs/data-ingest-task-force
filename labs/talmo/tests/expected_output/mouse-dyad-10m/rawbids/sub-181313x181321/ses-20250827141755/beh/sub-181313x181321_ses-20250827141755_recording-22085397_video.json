@@ -9,6 +9,8 @@
   "ImageHeight": 48,
   "ImagePixelFormat": "yuv420p",
   "ImageBitDepth": 8,
+  "Manufacturer": "FLIR",
+  "ManufacturersModelName": "Blackfly S",
   "DeviceSerialNumber": "22085397",
   "Synchronization": {
     "Description": "StartTime is 0 for every camera. The dataset card states the cameras are hardware-synchronized, and the 3D pose is aligned to the videos by frame index. Cameras of one session can differ in length by a few frames. Not part of the BIDS specification.",

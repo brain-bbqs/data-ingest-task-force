@@ -5,8 +5,9 @@ Multi-camera 3D pose of freely interacting male-female mouse pairs. Five hardwar
 Per-camera 2D pose in native SLEAP .slp and analysis .h5 files, and the 3D pose, reprojections
 and camera calibration in the lab's native HDF5 and TOML files. models/ holds the SLEAP models.
 
-Files keep their native formats and bytes. The pose and calibration suffixes are not part
-of the BIDS specification. Each JSON sidecar describes the files that share its name.
+Files keep their native formats and bytes. The pose and calibration suffixes and the models/
+folder are not part of the BIDS specification, so the .bidsignore here lists them.
+Each JSON sidecar describes the files that share its name.
 
 Known issues
 

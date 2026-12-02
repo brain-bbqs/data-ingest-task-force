@@ -21,7 +21,7 @@
     "Description": "Number of black mice, from the lab's master sheet."
   },
   "obstacle_rating": {
-    "Description": "The lab's rating of the enrichment objects in the arena, verbatim from the master sheet."
+    "Description": "The lab's rating of the enrichment in the arena, 0 to 5, verbatim from the master sheet. The preprint lists six levels: none, interactive planar, single animal with one vertical object, multiple animals with one vertical object, multiple animals with several vertical objects, and multiple animals with several vertical and opaque objects. That the numbers follow this order is not stated."
   },
   "bedding": {
     "Description": "Bedding color, from the lab's master sheet."

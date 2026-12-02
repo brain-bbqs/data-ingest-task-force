@@ -30,7 +30,7 @@ Nothing is re-encoded or rewritten. Every video and pose file is copied byte-for
     pipeline-luc3d/                      DatasetType "derivative"
       dataset_description.json  README
       models/                            the SLEAP models, verbatim
-      sub-181313x181321/ses-20250827141755/beh/
+      sub-181313x181321/ses-20250827141755/        flat, no datatype folder
         ..._recording-21241563_desc-predictions_pose.slp   (+ .h5, one shared .json)
         ..._desc-arena_pose.h5                 (+ .json)
         ..._calibration.toml                   (+ .json)
@@ -140,10 +140,20 @@ A session is skipped when its `scans.tsv` exists, which is written last. A Mouse
 
 ## Validation
 
-BEP047 is not in a released BIDS schema, so validate `rawbids/` against the proposal branch.
+BEP047 is not in a released BIDS schema, so validate against the schema of the proposal branch. Validate the study root, then each dataset inside it from its own root.
 
 ```bash
-deno run -A jsr:@bids/validator ember-standardized/000643/rawbids --schema <BEP047 schema.json>
+bids-validator-deno ember-standardized/000643/rawbids --schema <BEP047 schema.json>
 ```
 
-This has not been run yet. See Q12 in [`../OPEN_QUESTIONS.md`](../OPEN_QUESTIONS.md).
+Checked on 2026-12-02 with validator 3.0.2 and the schema built from BEP047 PR head `61fdc19`. The input was one real session of each collection, converted with its real sidecars and tables, with the video and pose bytes replaced by placeholders.
+
+| Dataset | Result |
+| --- | --- |
+| `rawbids/` | No errors. One warning, for the recommended `HEDVersion` and `SourceDatasets` keys. |
+| study root | No errors. The same warning. |
+| `derivatives/pipeline-luc3d/` | No errors. Its `.bidsignore` lists `/models`, `*_pose.*` and `*_calibration.*`, which BIDS has no rule for. Without it every such file is `NOT_INCLUDED`, whatever it is named and whether or not it sits in a `beh/` folder. |
+
+The `.bidsignore` exists only at the derivative's root. The study root and `rawbids/` need none. This follows the OpenNeuroDerivatives datasets, which pair a derivative `dataset_description.json` with a `.bidsignore` for their out-of-schema files.
+
+DANDI's own validation of the upload is still untested. See Q12 in [`../OPEN_QUESTIONS.md`](../OPEN_QUESTIONS.md).
