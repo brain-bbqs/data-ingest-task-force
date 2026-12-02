@@ -290,3 +290,12 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 
 - The three strains give two coat colors, since CD-1 and BALB/c are albino and C57BL/6J is black. The lab's session table has three: white, agouti and black. No source says which is which.
 - `strain` stays `n/a` in the SLAP-2M `mice.tsv`. Its description in `mice.json` now gives the strains with their suppliers, the mismatch with the three coat labels, and the likely reading, marked as an inference.
+
+> ok the mouse_skeleton.toml is great for the derivatives/pipeline/docs
+>
+> but the sessions_subjects/subjects ones move to general outer level BIDS-Study docs since it applied to both source and derivatives; ditto for qc
+
+> and manifest too I'd say
+
+- The lab's subject and session tables, the quality tables and the manifest moved to `docs/` at the study root. By the same reasoning the lab's `README.md` and the SLAP-2M master sheets went there too, since they describe the videos and the pose alike.
+- `mouse_skeleton.toml` stays in `derivatives/pipeline-luc3d/docs/`.

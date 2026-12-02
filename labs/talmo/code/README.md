@@ -15,6 +15,7 @@ Nothing is re-encoded or rewritten. Every video and pose file is copied byte-for
 <standardized>/                          DatasetType "study"
   dataset_description.json
   README
+  docs/                                  the lab's README, manifest, quality tables and subject tables
   sourcedata/
     mice.tsv  mice.json                  the individual mice (see below)
     rawbids/                             DatasetType "raw"
@@ -31,7 +32,7 @@ Nothing is re-encoded or rewritten. Every video and pose file is copied byte-for
       dataset_description.json  README
       .bidsignore
       models/                            the SLEAP models, verbatim
-      docs/                              the lab's own documents and tables, verbatim
+      docs/                              mouse_skeleton.toml, which concerns the pose alone
       sub-181313x181321/ses-20250827141755/        flat, no datatype folder
         ..._recording-21241563_desc-predictions_pose.slp   (+ .h5, one shared .json)
         ..._desc-arena_pose.h5                 (+ .json)
@@ -55,7 +56,8 @@ The raw BIDS dataset sits in `sourcedata/rawbids/`, as in the Kemere conversion.
 | `sessions/<s>/calibration/*_cboard.toml` | derivative, `<ses>_desc-board_calibration.toml` |
 | `sessions/<s>/calibration/*_calibration.metadata.h5` | derivative, `<ses>_desc-detections_calibration.h5` |
 | `models/**` | `derivatives/pipeline-luc3d/models/**`, verbatim |
-| `README.md`, `manifest.csv`, `qc_sessions.csv`, `qc_views.csv`, `mouse_skeleton.toml` | `derivatives/pipeline-luc3d/docs/`. The CSV tables are written as TSV. The rest are copied verbatim. The skeleton is also merged into every pose sidecar. |
+| `README.md`, `manifest.csv`, `qc_sessions.csv`, `qc_views.csv` | The study's `docs/`, since they describe the videos and the pose alike. The CSV tables are written as TSV. |
+| `mouse_skeleton.toml` | `derivatives/pipeline-luc3d/docs/`, verbatim, since it concerns the pose alone. It is also merged into every pose sidecar. |
 | anything else | reported in the run summary and not converted |
 
 ## Mapping, SLAP-2M
@@ -74,7 +76,7 @@ The raw BIDS dataset sits in `sourcedata/rawbids/`, as in the Kemere conversion.
 | `reprojections.h5` | derivative, `<ses>_desc-reprojections_pose.h5` |
 | `calibration.toml` | derivative, `<ses>_calibration.toml`. Each camera's block is also merged into its video sidecar. |
 | `alignment.toml` | derivative, `<ses>_desc-arena_calibration.toml` |
-| `master_sheet.tsv` | per-session columns of each `sub-<cohort>_sessions.tsv`. Verbatim copy in `derivatives/pipeline-luc3d/docs/`. |
+| `master_sheet.tsv` | per-session columns of each `sub-<cohort>_sessions.tsv`. Verbatim copy in the study's `docs/`. |
 | `models/**` and the other documents | as in MouseDyad-10M |
 | `<cam>/*.predictions.proofread.slpanalysis.h5` (three stray files) and anything else | reported in the run summary and not converted |
 
@@ -94,7 +96,7 @@ Each one lives in a single function of `convert_luc3d_to_bids.py`.
 
 ## Tables from the lab
 
-The lab sent three tables after the deposit. They are committed beside the converter as TSV, re-delimited from the CSV the lab sent, and copied into each study's `derivatives/pipeline-luc3d/docs/`.
+The lab sent three tables after the deposit. They are committed beside the converter as TSV, re-delimited from the CSV the lab sent, and copied into each study's `docs/`.
 
 | File | Used for |
 | --- | --- |

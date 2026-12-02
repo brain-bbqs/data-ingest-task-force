@@ -50,7 +50,11 @@ __version__ = "0.1.0"
 
 RAW_DATASET = "sourcedata/rawbids"
 DERIVATIVE_DATASET = "derivatives/pipeline-luc3d"
-DOCUMENTS_DIRECTORY = "derivatives/pipeline-luc3d/docs"
+# The lab's documents describe videos and pose alike, so they sit in the study's own docs/. Only the
+# documents that concern the pose alone sit in the derivative's docs/.
+STUDY_DOCUMENTS_DIRECTORY = "docs"
+DERIVATIVE_DOCUMENTS_DIRECTORY = "derivatives/pipeline-luc3d/docs"
+DERIVATIVE_DOCUMENTS = {"mouse_skeleton.toml"}
 RAW_LINK_NAME = "rawbids"
 
 # Largest array whose values are written into a sidecar. Node and track names fit, pose data does not.
@@ -1159,7 +1163,9 @@ def write_dataset_files(*, ctx: Context) -> None:
                 "- sourcedata/rawbids/ holds the videos as a BEP047 raw BIDS dataset. Its subjects are pairs",
                 "  or cohorts of mice. sourcedata/mice.tsv lists the individual mice.",
                 "- derivatives/pipeline-luc3d/ holds the 2D pose, 3D pose, reprojections, camera calibration,",
-                "  the SLEAP models and, under docs/, the lab's own documents.",
+                "  the SLEAP models and, under its docs/, the pose skeleton.",
+                "- docs/ holds the lab's own README, manifest, quality tables and subject tables, which describe",
+                "  the videos and the pose alike.",
                 "",
                 f"Institution: {dataset['institution']}",
                 f"Housing: {settings['housing']}",
@@ -1215,7 +1221,7 @@ def write_dataset_files(*, ctx: Context) -> None:
             body=[
                 "Per-camera 2D pose in native SLEAP .slp and analysis .h5 files, and the 3D pose, reprojections",
                 "and camera calibration in the lab's native HDF5 and TOML files. models/ holds the SLEAP models.",
-                "docs/ holds the lab's own README, manifest, quality tables and subject tables, verbatim.",
+                "docs/ holds the skeleton the pose files share.",
                 "",
                 "Files keep their native formats and bytes. The pose and calibration suffixes and the models/",
                 "and docs/ folders are not part of the BIDS specification, so the .bidsignore here lists them.",
@@ -1254,11 +1260,12 @@ def copy_collection_files(*, ctx: Context) -> list[str]:
         source = ctx.collection_dir / name
         handled.add(name)
         if source.is_file():
-            place_document(source=source, directory=ctx.output_dir / DOCUMENTS_DIRECTORY)
+            directory = DERIVATIVE_DOCUMENTS_DIRECTORY if name in DERIVATIVE_DOCUMENTS else STUDY_DOCUMENTS_DIRECTORY
+            place_document(source=source, directory=ctx.output_dir / directory)
         else:
             print(f"  document not found: {name}")
     for path in ctx.lab_table_paths:
-        place_document(source=path, directory=ctx.output_dir / DOCUMENTS_DIRECTORY)
+        place_document(source=path, directory=ctx.output_dir / STUDY_DOCUMENTS_DIRECTORY)
     models = ctx.collection_dir / "models"
     if models.is_dir():
         count = copy_tree(source=models, destination=ctx.output_dir / DERIVATIVE_DATASET / "models", ctx=ctx)

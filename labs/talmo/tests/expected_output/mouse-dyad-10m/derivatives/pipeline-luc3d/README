@@ -4,7 +4,7 @@ Multi-camera 3D pose of freely interacting male-female mouse pairs. Five hardwar
 
 Per-camera 2D pose in native SLEAP .slp and analysis .h5 files, and the 3D pose, reprojections
 and camera calibration in the lab's native HDF5 and TOML files. models/ holds the SLEAP models.
-docs/ holds the lab's own README, manifest, quality tables and subject tables, verbatim.
+docs/ holds the skeleton the pose files share.
 
 Files keep their native formats and bytes. The pose and calibration suffixes and the models/
 and docs/ folders are not part of the BIDS specification, so the .bidsignore here lists them.
