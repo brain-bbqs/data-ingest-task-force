@@ -23,7 +23,7 @@
     {
       "lab": "inman",
       "incoming_dandiset_id": "000519",
-      "standardized_dandiset_id": "000526",
+      "standardized_dandiset_id": "000638",
       "script_path": "labs/inman/code/_inman_to_nwb.py",
       "overwrite_flag": "--overwrite",
       "container_image": "ghcr.io/brain-bbqs/inman-r61mh135109-ingest:latest",
@@ -65,6 +65,7 @@
       "script_path": "labs/sanes/code/_sanes_to_nwb.py",
       "overwrite_flag": "--overwrite",
       "container_image": "ghcr.io/brain-bbqs/sanes-r34da059513-ingest:latest",
+      "upload_validation": "ignore",
       "convert_command": [
         "python3",
         "{repo_root}/labs/sanes/code/batch_convert.py",
@@ -197,6 +198,57 @@
         "{repo_root}/labs/zhang/ferret-hyperscanning/code/config.yaml",
         "--results",
         "{results}"
+      ]
+    },
+    {
+      "lab": "talmo",
+      "project": "mouse-dyad-10m",
+      "incoming_dandiset_id": "000641",
+      "standardized_dandiset_id": "000643",
+      "script_path": "labs/talmo/code/convert_luc3d_to_bids.py",
+      "overwrite_flag": "--overwrite",
+      "container_image": "ghcr.io/brain-bbqs/talmo-u01da063581-ingest:latest",
+      "convert_command": [
+        "python3",
+        "{repo_root}/labs/talmo/code/convert_luc3d_to_bids.py",
+        "--input",
+        "{incoming_dir}",
+        "--output",
+        "{standardized_dir}",
+        "--config",
+        "{repo_root}/labs/talmo/code/config.yaml",
+        "--dataset",
+        "mouse-dyad-10m",
+        "--results",
+        "{results}",
+        "--tables",
+        "{repo_root}/labs/talmo/code/mousedyad10m_subjects.tsv",
+        "{repo_root}/labs/talmo/code/mousedyad10m_sessions_subjects.tsv"
+      ]
+    },
+    {
+      "lab": "talmo",
+      "project": "slap-2m",
+      "incoming_dandiset_id": "000641",
+      "standardized_dandiset_id": "000642",
+      "script_path": "labs/talmo/code/convert_luc3d_to_bids.py",
+      "overwrite_flag": "--overwrite",
+      "container_image": "ghcr.io/brain-bbqs/talmo-u01da063581-ingest:latest",
+      "convert_command": [
+        "python3",
+        "{repo_root}/labs/talmo/code/convert_luc3d_to_bids.py",
+        "--input",
+        "{incoming_dir}",
+        "--output",
+        "{standardized_dir}",
+        "--config",
+        "{repo_root}/labs/talmo/code/config.yaml",
+        "--dataset",
+        "slap-2m",
+        "--results",
+        "{results}",
+        "--tables",
+        "{repo_root}/labs/talmo/code/slap2m_sessions_animals.tsv"
       ]
     }
   ]

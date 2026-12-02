@@ -28,6 +28,7 @@ Instructions for AI coding agents working in this repository, whatever the tool 
 - Follow assertion style: actual on left, expected on right
 - Always mark AI-generated tests with the `ai_generated` pytest marker
 - Use `pytest.mark.parametrize` wherever appropriate to reduce duplication in test cases
+- Keep committed fixtures and expected output to a handful of sessions, subjects and table rows. Use only as many as it takes to show the repeated structure and each distinct case. When a converter reads a large lab table, give the tests a cut-down copy holding just the rows the mock sessions need, not the production table
 
 ## Skills
 

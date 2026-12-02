@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # dispatch/
 
 from registry import Project  # noqa: E402
 from sessions import SessionSpec  # noqa: E402
-from state import IngestState, manifest_filename  # noqa: E402
+from state import IngestState  # noqa: E402
 from tracking import TrackedImage, TrackingDataset  # noqa: E402
 
 import dispatch  # noqa: E402
@@ -58,9 +58,15 @@ def record_calls(monkeypatch) -> list:
 
 
 def step_calls(calls: list) -> list:
-    """Drop the `git add` of each record's context.json."""
-    steps = [(cmd, kwargs) for cmd, kwargs in calls if cmd[:2] != ["git", "add"]]
+    """Drop the git bookkeeping: each record's context.json, and each manifest commit."""
+    steps = [(cmd, kwargs) for cmd, kwargs in calls if cmd[0] != "git"]
     return steps
+
+
+def saved_state(tracking: TrackingDataset, project_key: str = "test-lab") -> IngestState:
+    """The manifest a run left in the tracking dataset."""
+    state = tracking.load_state(project_key)
+    return state
 
 
 def make_repo(tmp_path: Path) -> Path:
@@ -106,7 +112,7 @@ def test_process_project_converts_new_sessions_and_records_state(tmp_path, monke
     # true (None -> real hash) and dispatch reprocesses with --overwrite.
     assert "--overwrite" in cmd
 
-    state = IngestState.load(standardized_root / "000002")
+    state = saved_state(tracking)
     assert set(state.converted_sessions) == {"ses-1"}
     assert state.converted_sessions["ses-1"]["source_path"] == str(incoming_root / "000001" / "raw" / "ses-1")
     assert state.script_sha256 is not None
@@ -201,7 +207,7 @@ def test_process_project_forces_overwrite_when_script_changes(tmp_path, monkeypa
     (step,) = step_calls(calls)
     assert "--overwrite" in step[0]
 
-    reloaded = IngestState.load(state_dir)
+    reloaded = saved_state(tracking)
     assert reloaded.script_sha256 == dispatch.hash_file(project.script_abspath(repo_root))
 
 
@@ -213,18 +219,21 @@ def test_dandi_credentials_name_the_ember_instances_own_env_var():
     assert dispatch.DANDI_API_KEY_ENV_VAR == "EMBER_DANDI_API_KEY"
 
 
-def test_dandi_download_runs_in_container(tmp_path, monkeypatch, tracking):
+def test_dandi_download_paths_fetches_only_the_named_paths_in_place(tmp_path, monkeypatch, tracking):
     monkeypatch.setenv("EMBER_DANDI_API_KEY", "secret-value")
     incoming_root = tmp_path / "incoming"
-    incoming_dir = incoming_root / "000001"
-
     calls = record_calls(monkeypatch)
 
-    project = make_project()
-    dispatch.dandi_download(project, incoming_dir, tracking=tracking, dandi_image=DANDI_IMAGE, dry_run=False)
+    dispatch.dandi_download_paths(
+        dandiset_id="000001",
+        root=incoming_root,
+        paths=["raw/day 1/ses-1/", "raw/day 1/notes#1.txt"],
+        tracking=tracking,
+        dandi_image=DANDI_IMAGE,
+        dry_run=False,
+    )
 
-    (step,) = calls  # a plain download is not recorded in the tracking dataset
-    run_cmd, kwargs = step
+    ((run_cmd, kwargs),) = calls  # a plain download is not recorded in the tracking dataset
     sif = str(tracking.root / "envs" / "dandi-cli.sif")
     assert run_cmd == [
         "apptainer",
@@ -237,7 +246,9 @@ def test_dandi_download_runs_in_container(tmp_path, monkeypatch, tracking):
         str(incoming_root),
         "-e",
         "refresh",
-        "dandi://ember-dandi/000001",
+        "--preserve-tree",
+        "dandi://ember-dandi/000001/raw/day%201/ses-1/",
+        "dandi://ember-dandi/000001/raw/day%201/notes%231.txt",
     ]
     env = kwargs["env"]
     assert env["APPTAINER_BIND"] == f"{incoming_root}:{incoming_root}"
@@ -308,8 +319,52 @@ def test_dandi_upload_names_validation_only_when_it_departs_from_the_default(
     project = make_project(upload_validation=upload_validation)
     dispatch.dandi_upload(project, standardized_dir, tracking=tracking, dandi_image=DANDI_IMAGE, dry_run=False)
 
-    _, (upload_cmd, _) = step_calls(calls)
+    upload_cmd, _ = step_calls(calls)[-1]
     assert upload_cmd[-len(expected_tail) :] == expected_tail
+
+
+@pytest.mark.ai_generated
+@pytest.mark.parametrize(
+    ("upload_validation", "expected_steps"),
+    [("require", ["download", "upload"]), ("ignore", ["download", "validate", "upload"])],
+)
+def test_validation_is_recorded_only_when_it_does_not_gate_the_upload(
+    tmp_path, monkeypatch, tracking, upload_validation, expected_steps
+):
+    standardized_dir = tmp_path / "standardized" / "000002"
+    standardized_dir.mkdir(parents=True)
+
+    calls = record_calls(monkeypatch)
+
+    project = make_project(upload_validation=upload_validation)
+    dispatch.dandi_upload(project, standardized_dir, tracking=tracking, dandi_image=DANDI_IMAGE, dry_run=False)
+
+    actual_steps = [next(token for token in cmd if token in expected_steps) for cmd, _ in step_calls(calls)]
+    assert actual_steps == expected_steps
+    record_steps = sorted(path.name.rsplit("-", 1)[1] for path in (tracking.root / "records" / "test-lab").iterdir())
+    assert record_steps == sorted(step for step in expected_steps if step != "download")
+
+
+@pytest.mark.ai_generated
+def test_validation_problems_warn_and_the_upload_still_runs(tmp_path, monkeypatch, tracking, capsys):
+    standardized_dir = tmp_path / "standardized" / "000002"
+    standardized_dir.mkdir(parents=True)
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        if cmd[:2] == ["datalad", "containers-run"] and "validate" in cmd:
+            raise dispatch.subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(dispatch.subprocess, "run", fake_run)
+
+    project = make_project(upload_validation="ignore")
+    dispatch.dandi_upload(project, standardized_dir, tracking=tracking, dandi_image=DANDI_IMAGE, dry_run=False)
+
+    assert calls[-1][-8:] == ["dandi", "upload", "-i", "ember-dandi", "--existing", "refresh", "--validation", "ignore"]
+    assert any(cmd[:2] == ["datalad", "save"] and "(failed)" in " ".join(cmd) for cmd in calls)
+    actual = capsys.readouterr().out
+    assert actual.startswith("::warning title=test-lab::validation found problems")
 
 
 @pytest.mark.parametrize("key_set", [True, False])
@@ -592,9 +647,8 @@ def test_process_project_gives_shared_standardized_dir_a_per_project_manifest(tm
             shared_standardized=True,
         )
 
-    standardized_dir = standardized_root / "000002"
-    manifest_one = IngestState.load(standardized_dir, manifest_name=manifest_filename("test-lab/one", shared=True))
-    manifest_two = IngestState.load(standardized_dir, manifest_name=manifest_filename("test-lab/two", shared=True))
+    manifest_one = saved_state(tracking, "test-lab/one")
+    manifest_two = saved_state(tracking, "test-lab/two")
     assert manifest_one.converted_sessions.keys() == {"ses-1"}
     assert manifest_two.converted_sessions.keys() == {"ses-2"}
 
@@ -685,7 +739,7 @@ def test_pending_sessions_are_retried_while_the_rest_upload(tmp_path, monkeypatc
 
     run()
 
-    state = IngestState.load(standardized_dir)
+    state = saved_state(tracking)
     assert set(state.converted_sessions) == {"ses-1", "ses-3"}
     assert state.script_sha256 is not None
     assert (["upload"], {}) in calls
@@ -700,7 +754,7 @@ def test_failed_sessions_fail_the_project_after_the_rest_upload(tmp_path, monkey
     with pytest.raises(dispatch.ConversionIncomplete, match="ses-3: ValueError: bad header"):
         run()
 
-    assert set(IngestState.load(standardized_dir).converted_sessions) == {"ses-1", "ses-2"}
+    assert set(saved_state(tracking).converted_sessions) == {"ses-1", "ses-2"}
     assert (["upload"], {}) in calls
 
 
@@ -718,7 +772,7 @@ def test_unexplained_conversion_failure_fails_the_whole_project(tmp_path, monkey
     with pytest.raises(dispatch.subprocess.CalledProcessError):
         run()
 
-    assert IngestState.load(standardized_dir).converted_sessions == {}
+    assert saved_state(tracking).converted_sessions == {}
     assert (["upload"], {}) not in calls
 
 
@@ -735,7 +789,7 @@ def test_every_session_still_pending_skips_the_upload_unless_an_earlier_one_is_p
     run()
 
     assert ((["upload"], {}) in calls) == earlier_upload_pending
-    state = IngestState.load(standardized_dir)
+    state = saved_state(tracking)
     assert state.converted_sessions == {}
     assert state.upload_pending is False
 
@@ -745,7 +799,6 @@ def test_an_upload_that_never_succeeded_is_retried_next_run(tmp_path, monkeypatc
     repo_root = make_repo(tmp_path)
     incoming_root = tmp_path / "incoming"
     standardized_root = tmp_path / "standardized"
-    standardized_dir = standardized_root / "000002"
     (incoming_root / "000001" / "raw" / "ses-1").mkdir(parents=True)
     calls = record_calls(monkeypatch)
     uploads = []
@@ -777,7 +830,7 @@ def test_an_upload_that_never_succeeded_is_retried_next_run(tmp_path, monkeypatc
             run(skip_upload=False)
     else:
         run(skip_upload=True)
-    state = IngestState.load(standardized_dir)
+    state = saved_state(tracking)
     assert set(state.converted_sessions) == {"ses-1"}
     assert state.upload_pending is True
 
@@ -786,7 +839,7 @@ def test_an_upload_that_never_succeeded_is_retried_next_run(tmp_path, monkeypatc
     run(skip_upload=False)
     assert len(step_calls(calls)) == steps_before  # nothing reconverted
     assert len(uploads) == uploads_before + 1
-    assert IngestState.load(standardized_dir).upload_pending is False
+    assert saved_state(tracking).upload_pending is False
 
     run(skip_upload=False)
     assert len(uploads) == uploads_before + 1  # a succeeded upload is not repeated
@@ -822,3 +875,14 @@ def test_conversion_hash_covers_files_the_command_names(tmp_path):
     assert dispatch.conversion_inputs(project, repo_root=repo_root) == [project.script_abspath(repo_root), config]
     assert before != after
     assert before != dispatch.hash_file(project.script_abspath(repo_root))
+
+
+def test_main_passes_limit_through_as_max_sessions(tmp_path, monkeypatch):
+    repo_root = make_full_repo(tmp_path)
+    calls = []
+    monkeypatch.setattr(dispatch, "process_project", lambda project, **kwargs: calls.append(kwargs))
+
+    assert dispatch.main(["--repo-root", str(repo_root), "--dry-run", "--limit", "1"]) == 0
+
+    (kwargs,) = calls
+    assert kwargs["max_sessions"] == 1

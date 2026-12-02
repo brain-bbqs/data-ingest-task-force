@@ -2,10 +2,18 @@
 been converted, and with which revision of the conversion script, so cron runs
 only redo work that's actually new.
 
-One manifest lives at ``<standardized_dir>/.ingest_state.json`` per project
-(next to the standardized/converted output, so it travels with it). It is
-plain JSON, not uploaded to DANDI (see the upload step in dispatch.py, which
-excludes dotfiles).
+The manifest lives in the tracking dataset, at ``state/<project key>.json``
+("/" becomes "__"), and is committed there whenever it changes. The runner
+pushes that dataset to GitHub after every run, so a freshly set up runner
+clones its predecessor's manifests rather than starting from nothing.
+
+Manifests used to live at ``<standardized_dir>/.ingest_state.json``, next
+to the standardized output. dispatch.py still reads one from there when the
+tracking dataset has none yet, so a runner with such a copy keeps its
+history. Each converted session records the conversion hash it was
+converted with and whether its output was uploaded. ``unconverted`` records
+the sessions a lazy run left pending or failed, with a fingerprint of their
+inputs and code, so they are retried only once either changes.
 
 That bare filename only works when a project has ``standardized_dir`` to
 itself. When two or more projects share a ``standardized_dandiset_id``
@@ -31,6 +39,12 @@ from pathlib import Path
 STATE_FILENAME = ".ingest_state.json"
 
 
+def state_filename(project_key: str, /) -> str:
+    """The manifest's filename in the tracking dataset's state/ folder."""
+    name = f"{project_key.replace('/', '__')}.json"
+    return name
+
+
 def manifest_filename(project_key: str, *, shared: bool) -> str:
     """The manifest filename for *project_key*.
 
@@ -52,6 +66,7 @@ class IngestState:
     converted_sessions: dict[str, dict] = field(default_factory=dict)
     last_run_at: str | None = None
     upload_pending: bool = False
+    unconverted: dict[str, dict] = field(default_factory=dict)
 
     @classmethod
     def load(cls, standardized_dir: Path, *, manifest_name: str = STATE_FILENAME) -> "IngestState":
@@ -59,14 +74,25 @@ class IngestState:
         if not path.is_file():
             return cls()
         payload = json.loads(path.read_text())
-        return cls(
+        state = cls(
             script_sha256=payload.get("script_sha256"),
             converted_sessions=payload.get("converted_sessions", {}),
             last_run_at=payload.get("last_run_at"),
             upload_pending=payload.get("upload_pending", False),
+            unconverted=payload.get("unconverted", {}),
         )
+        # Older manifests kept one hash for every session, and one pending mark for the whole upload.
+        for entry in state.converted_sessions.values():
+            entry.setdefault("script_sha256", state.script_sha256)
+            entry.setdefault("uploaded", not state.upload_pending)
+        return state
 
-    def save(self, standardized_dir: Path, *, manifest_name: str = STATE_FILENAME) -> None:
+    @classmethod
+    def exists(cls, directory: Path, *, manifest_name: str = STATE_FILENAME) -> bool:
+        return (directory / manifest_name).is_file()
+
+    def save(self, standardized_dir: Path, *, manifest_name: str = STATE_FILENAME) -> bool:
+        """Write the manifest, returning whether its content changed."""
         path = standardized_dir / manifest_name
         path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
@@ -74,14 +100,51 @@ class IngestState:
             "converted_sessions": self.converted_sessions,
             "last_run_at": self.last_run_at,
             "upload_pending": self.upload_pending,
+            "unconverted": self.unconverted,
         }
-        path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+        text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+        changed = not path.is_file() or path.read_text() != text
+        if changed:
+            path.write_text(text)
+        return changed
 
-    def mark_converted(self, session_id: str, *, source_path: str, converted_at: str) -> None:
+    def mark_converted(
+        self,
+        session_id: str,
+        *,
+        source_path: str,
+        converted_at: str | None,
+        script_sha256: str | None = None,
+        uploaded: bool = False,
+    ) -> None:
         self.converted_sessions[session_id] = {
             "source_path": source_path,
             "converted_at": converted_at,
+            "script_sha256": script_sha256,
+            "uploaded": uploaded,
         }
+        self.unconverted.pop(session_id, None)
+
+    def mark_uploaded(self) -> None:
+        for entry in self.converted_sessions.values():
+            entry["uploaded"] = True
+        self.upload_pending = False
+
+    def forget_unuploaded(self) -> list[str]:
+        """Drop the sessions whose output never reached the archive, so they are converted again."""
+        forgotten = sorted(sid for sid, entry in self.converted_sessions.items() if not entry.get("uploaded", True))
+        for session_id in forgotten:
+            del self.converted_sessions[session_id]
+        self.upload_pending = False
+        return forgotten
+
+    def needs_conversion(self, session_id: str, /, *, conversion_hash: str | None) -> bool:
+        """Whether a session was never converted, or was converted by different code."""
+        entry = self.converted_sessions.get(session_id)
+        if entry is None:
+            return True
+        stale = conversion_hash is not None and entry.get("script_sha256") != conversion_hash
+        return stale
 
     def new_sessions(self, discovered_session_ids: list[str]) -> list[str]:
         """Sessions discovered on disk that have no manifest record yet."""

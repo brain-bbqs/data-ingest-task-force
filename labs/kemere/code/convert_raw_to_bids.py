@@ -51,6 +51,7 @@ from __future__ import annotations
 import argparse
 import ast
 import concurrent.futures
+import datetime
 import json
 import os
 import re
@@ -651,6 +652,9 @@ class Converter:
     # Filename-uniqueness sets keyed by session label, so distinct raw folders
     # that resolve to the same session label cannot clobber one another.
     _used_by_label: dict[str, set] = field(default_factory=dict)
+    # Per session label, the sidecar path and embedded creation time of each audio or video recording
+    # that has a `recording` entity. `write_start_times` turns these into `StartTime` values.
+    _timed_recordings: dict[str, list[tuple[Path, str | None]]] = field(default_factory=dict)
     # Guards the aggregates above, which worker threads share.
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
@@ -869,12 +873,15 @@ class Converter:
         write_json(json_dst, sidecar, self.dry_run)
         self.vlog(f"  {src.relative_to(self.raw_dir)}  ->  {dst.relative_to(self.bids_dir)}")
 
-        # scans entry: participant-relative path (includes ses-<label>/).
-        rel = dst.relative_to(self.bids_dir / f"sub-{self.subject}").as_posix()
+        # The validator resolves a scans path from the directory holding the scans file, which is the
+        # session directory, so the path carries no ses-<label>/ prefix.
+        rel = dst.relative_to(beh_dir.parent).as_posix()
         when = acq_time or (f"{info.iso_date}T00:00:00" if info.iso_date else "n/a")
         with self._lock:
             self.converted += 1
             self.scans[info.label].append((rel, when))
+            if "_recording-" in stem and not stem.endswith("_image"):
+                self._timed_recordings.setdefault(info.label, []).append((json_dst, acq_time))
 
     # -- dataset-level files ---------------------------------------------- #
     def write_dataset_files(self) -> None:
@@ -926,9 +933,39 @@ class Converter:
         }
         write_json(self.bids_dir / "participants.json", participants_json, self.dry_run)
 
+    def write_start_times(self) -> None:
+        """Add ``StartTime`` to every audio and video recording that has a ``recording`` entity.
+
+        BEP047 requires it there. Time zero of a session is the start of its earliest recording, so each
+        recording starts at its embedded creation time minus the earliest one. Creation times have
+        one-second resolution. A recording with no embedded creation time gets 0, with a warning when it
+        shares its session with others, since its true offset is then unknown.
+        """
+        if self.dry_run:
+            return
+        for label, recordings in self._timed_recordings.items():
+            parsed = [
+                (json_path, datetime.datetime.fromisoformat(acq_time) if acq_time else None)
+                for json_path, acq_time in recordings
+            ]
+            known = [when for _, when in parsed if when is not None]
+            earliest = min(known) if known else None
+            for json_path, when in parsed:
+                if when is None and len(parsed) > 1:
+                    self.record_warnings([f"no embedded creation time, StartTime set to 0: {json_path.name}"])
+                start = int((when - earliest).total_seconds()) if when is not None else 0
+                sidecar = json.loads(json_path.read_text())
+                ordered: dict[str, Any] = {}
+                for key, value in sidecar.items():
+                    ordered[key] = value
+                    if key == "RecordingDuration":
+                        ordered["StartTime"] = start
+                ordered.setdefault("StartTime", start)
+                write_json(json_path, ordered, self.dry_run)
+
     def write_scans(self) -> None:
         scans_json = {
-            "filename": {"Description": "Path to the media file, relative to the subject directory."},
+            "filename": {"Description": "Path to the media file, relative to the directory of this file."},
             "acq_time": {
                 "Description": (
                     "Acquisition time (ISO 8601). Taken from the media file's "
@@ -967,6 +1004,7 @@ class Converter:
                 future.result()
 
         self.write_dataset_files()
+        self.write_start_times()
         self.write_scans()
 
         self.log("")

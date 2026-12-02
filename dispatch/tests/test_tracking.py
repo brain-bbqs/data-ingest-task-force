@@ -90,3 +90,16 @@ def test_image_is_resolved_once_per_run(tmp_path, calls, monkeypatch):
     dataset.image(image=IMAGE, dry_run=False)
     dataset.image(image=IMAGE, dry_run=False)
     assert resolved == [IMAGE]
+
+
+def test_save_state_commits_the_manifest_to_git_only_when_it_changed(tmp_path, calls):
+    dataset = tracking.TrackingDataset(root=tmp_path)
+    state = tracking.IngestState(script_sha256="h1")
+
+    dataset.save_state(state=state, project_key="lab/project", dry_run=False)
+    dataset.save_state(state=state, project_key="lab/project", dry_run=False)
+
+    assert [cmd[:2] for cmd in calls] == [["git", "add"], ["git", "commit"]]
+    assert calls[1][-2:] == ["state/.gitattributes", "state/lab__project.json"]
+    assert (tmp_path / "state" / ".gitattributes").read_text() == "* annex.largefiles=nothing\n"
+    assert dataset.load_state("lab/project").script_sha256 == "h1"

@@ -46,6 +46,17 @@ sub-multi/
   under one camera stay distinct (`average_overhead_video.png` → `acq-average`,
   `single_frame.png` → `acq-singleframe`).
 
+### Timing
+
+`StartTime` is written into every audio and video sidecar that has a `recording` entity, as BEP047
+requires. Time zero of a session is the start of its earliest recording. Each recording's `StartTime`
+is its embedded creation time minus the earliest one in the session, in whole seconds, since creation
+times have one-second resolution. A recording with no embedded creation time gets `0`, with a warning
+when it shares its session with other recordings.
+
+In `scans.tsv`, each `filename` is relative to the session directory that holds the file
+(`beh/<file>`), which is where the BIDS validator resolves it from.
+
 ## Requirements
 
 - Python 3.9+ (standard library only).
@@ -75,13 +86,15 @@ count, slower), `--skip-metadata` (sidecars from `*.settings` only, no ffprobe),
 
 ## Validation
 
-BEP047 is not yet in a released BIDS schema, so validate against the proposal
-branch (as the reference example dataset does):
+BEP047 is not yet in a released BIDS schema, so validate against the schema of the proposal branch.
 
 ```bash
-deno run -A jsr:@bids/validator sourcedata/rawbids \
-    --schema https://.../bendichter/bids-specification/audio-video-clean/schema.json
+bids-validator-deno sourcedata/rawbids --schema <BEP047 schema.json>
 ```
+
+Checked on 2026-12-02 with validator 3.0.2 and the schema built from BEP047 PR head `61fdc19`, on
+`tests/expected_output/`. It reports no errors. The warnings are for a single-entry `Authors` list
+and the recommended `HEDVersion`, `License` and `SourceDatasets` keys.
 
 ## Tests
 

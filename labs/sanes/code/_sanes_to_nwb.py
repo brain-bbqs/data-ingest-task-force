@@ -4,9 +4,10 @@ Sanes recordings use either continuous ``idx_*`` chunks or a ``sync.csv`` manife
 microphones and cameras in ``concatenated_data_cam_mic_sync/``. The chunk layout is::
 
     <session>/
-      *log_*.txt          optional, its first "Started Experiment Now" entry is the session start
+      *log_*.txt          optional experiment log, gives the session start and the NWB notes
       idx_<N>/
         *.wav             one file per microphone channel ("multichannel" files are skipped)
+        headmic_<id>_*.wav  one head-mounted microphone per animal, each its own audio series
         *.mp4             the behavioral video
         *.slp             pose as SLEAP labels, or
         *.tracks.csv      pose as a SLEAP CSV export
@@ -20,6 +21,7 @@ import ast
 import csv
 import datetime
 import json
+import math
 import os
 import re
 import subprocess
@@ -43,11 +45,24 @@ import sleap_io
 import yaml
 
 REFERENCE_FRAME = "x and y in pixels from the top-left corner of the video frame"
+LOG_TIME_FORMAT = "%Y-%m-%d_%H-%M-%S"
+LOG_ENTRY = re.compile(r"(?P<time>\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})>(?P<text>.*)")
+LOG_HEADER = re.compile(r"Time>Log for experiment number", re.IGNORECASE)
+LOG_NAME_TIME = re.compile(r"log_(?P<time>\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})\.txt$")
+EXACT_START = re.compile(r"Started Experiment Now\b")
+# Free-text start notes such as "exp start", "started exp" or "Experiment Started", but not "Restarted exp".
+INFORMAL_START = re.compile(r"(start(ed)?\b|exp(eriment)?\s+start(ed)?\b)", re.IGNORECASE)
+VIDEO_RATE_TOLERANCE = 1e-3
+HEAD_MIC = re.compile(r"headmic_(?P<animal>[^_]+)_")
 SYNC_FOLDER = "concatenated_data_cam_mic_sync"
 SYNC_CAMERAS = ("center", "gily_center", "gily_nest", "gily_underground", "underground")
 _ISO_DURATION = r"P(?=\d|T\d)(?:\d+Y)?(?:\d+M)?(?:\d+W)?(?:\d+D)?(?:T(?=\d)(?:\d+H)?(?:\d+M)?(?:\d+(?:\.\d+)?S)?)?"
 # An ISO 8601 duration, or an age range "lower/upper" or "lower/" as the NWB Subject age field allows.
 ISO_AGE = re.compile(rf"{_ISO_DURATION}(?:/(?:{_ISO_DURATION})?)?")
+
+
+class SourceDataError(ValueError):
+    """The lab's source files are incomplete or inconsistent, so the session waits on the lab rather than on code."""
 
 
 def load_cfg(config_path, /):
@@ -79,27 +94,46 @@ def discover_chunks(session_dir, /):
     return chunks
 
 
+def _audio_group(path, /):
+    """The head mic's animal id for ``headmic_<id>_*.wav``, else ``None`` for the room microphones."""
+    match = HEAD_MIC.match(path.name)
+    group = match["animal"] if match else None
+    return group
+
+
 def _chunk_audio(chunk, /):
+    """Each audio group of the chunk (room microphones, then each head mic) mapped to its layout.
+
+    A group's files must share one sample type. Groups may differ in sample type (head mics are recorded as
+    64-bit float) but must share the sample count and rate, since they record the same span.
+    """
     paths = natsort.natsorted(
         (path for path in chunk.glob("*.wav") if "multichannel" not in path.name), key=lambda p: p.name
     )
     if not paths:
         return None
-    shapes = set()
-    rates = set()
-    dtypes = set()
+    grouped = {}
     for path in paths:
-        rate, data = scipy.io.wavfile.read(path, mmap=True)
-        shapes.add(data.shape)
-        rates.add(rate)
-        dtypes.add(data.dtype)
-    if len(shapes) != 1 or len(rates) != 1 or len(dtypes) != 1:
+        grouped.setdefault(_audio_group(path), []).append(path)
+    layouts = {}
+    for group in sorted(grouped, key=lambda group: (group is not None, natsort.natsort_key(group or ""))):
+        shapes = set()
+        rates = set()
+        dtypes = set()
+        for path in grouped[group]:
+            rate, data = scipy.io.wavfile.read(path, mmap=True)
+            shapes.add(data.shape)
+            rates.add(rate)
+            dtypes.add(data.dtype)
+        if len(shapes) != 1 or len(rates) != 1 or len(dtypes) != 1:
+            raise ValueError(f"Audio channels are not synchronized in {chunk}")
+        (shape,) = shapes
+        if len(shape) != 1:
+            raise ValueError(f"Expected single-channel WAV files in {chunk}, found shape {shape}")
+        layouts[group] = {"paths": grouped[group], "samples": shape[0], "rate": rates.pop(), "dtype": dtypes.pop()}
+    if len({(layout["samples"], layout["rate"]) for layout in layouts.values()}) != 1:
         raise ValueError(f"Audio channels are not synchronized in {chunk}")
-    (shape,) = shapes
-    if len(shape) != 1:
-        raise ValueError(f"Expected single-channel WAV files in {chunk}, found shape {shape}")
-    layout = {"paths": paths, "samples": shape[0], "rate": rates.pop(), "dtype": dtypes.pop()}
-    return layout
+    return layouts
 
 
 def _chunk_video(chunk, /):
@@ -143,22 +177,69 @@ def _concatenate_videos(*, paths, output_path, maps=()):
         )
 
 
-def _session_start(*, session_dir, cfg):
+def _parse_log_time(text, /):
+    start = datetime.datetime.strptime(text, LOG_TIME_FORMAT).replace(tzinfo=datetime.timezone.utc)
+    return start
+
+
+def _experiment_log(session_dir, /):
+    """The session's experiment log as its path and its ``(time, text)`` entries, or ``(None, [])``.
+
+    Lines without a timestamp keep a ``None`` time. The ``Time>Log for experiment number N`` header is dropped.
+    """
     logs = sorted(session_dir.glob("*log_*.txt"))
     if len(logs) > 1:
         raise ValueError(f"Expected at most one experiment log in {session_dir}, found {logs}")
-    if logs:
-        for line in logs[0].read_text().splitlines():
-            match = re.match(r"(?P<timestamp>\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})>Started Experiment Now", line)
-            if match:
-                start = datetime.datetime.strptime(match["timestamp"], "%Y-%m-%d_%H-%M-%S")
-                return start.replace(tzinfo=datetime.timezone.utc)
-        raise ValueError(f"No 'Started Experiment Now' entry found in {logs[0]}")
+    if not logs:
+        return None, []
+    entries = []
+    for line in logs[0].read_text().splitlines():
+        line = line.strip()
+        if not line or LOG_HEADER.match(line):
+            continue
+        match = LOG_ENTRY.match(line)
+        if match:
+            entries.append((_parse_log_time(match["time"]), match["text"].strip()))
+        else:
+            entries.append((None, line))
+    return logs[0], entries
+
+
+def _session_start(*, session_dir, cfg):
+    """Start at the logged ``Started Experiment Now``, else the first informal start note
+    (``exp start``, ``started exp``, ...), else the timestamp in the log's file name."""
+    log, entries = _experiment_log(session_dir)
+    if log is not None:
+        timed = [(time, text) for time, text in entries if time is not None]
+        for pattern in (EXACT_START, INFORMAL_START):
+            for time, text in timed:
+                if pattern.match(text):
+                    return time
+        match = LOG_NAME_TIME.search(log.name)
+        if match:
+            start = _parse_log_time(match["time"])
+            return start
+        raise ValueError(f"No start entry and no timestamp in the file name of {log}")
     configured = cfg["session"].get("start_time")
     if configured is None:
         raise ValueError(f"{session_dir} has no experiment log and the config sets no session.start_time")
     start = datetime.datetime.fromisoformat(str(configured))
     return start
+
+
+def _session_notes(session_dir, /):
+    _, entries = _experiment_log(session_dir)
+    lines = [text if time is None else f"{time:%Y-%m-%d %H:%M:%S} {text}" for time, text in entries]
+    notes = "\n".join(lines) or None
+    return notes
+
+
+def _check_video_rates(*, videos, session_dir):
+    """Chunk containers round the same camera rate differently (30 vs 1000000/33333), so close rates match."""
+    first = videos[0]["rate"]
+    if any(not math.isclose(video["rate"], first, rel_tol=VIDEO_RATE_TOLERANCE) for video in videos):
+        rates = sorted({round(video["rate"], 4) for video in videos})
+        raise ValueError(f"Video frame rate changes between chunks of {session_dir}: {rates}")
 
 
 def _experiment_metadata(*, session_dir, config_path, cfg):
@@ -258,6 +339,9 @@ def _subject(*, cfg, track_index):
     if track_index < len(overrides):
         subject.update(overrides[track_index])
     subject["id"] = sanitize_label(str(subject.get("id", f"{track_index:02d}")))
+    # A placeholder age (PROVISIONAL) is left out: DANDI cannot extract metadata from a non-ISO 8601 age.
+    if subject.get("age") is not None and ISO_AGE.fullmatch(str(subject["age"])) is None:
+        del subject["age"]
     return subject
 
 
@@ -340,7 +424,7 @@ def _write_track_nwbs(*, track_rows, skeleton, output_dir, label, session_start,
                 description=subject.get("description", f"Animal tracked as '{track}' in this session."),
                 species=subject["species"],
                 sex=subject["sex"],
-                age=subject["age"],
+                age=subject.get("age"),
             ),
         )
         video_series = _combined_video_series(
@@ -384,35 +468,47 @@ def build_nwb(*, session_dir, output_dir, config_path):
         raise ValueError(f"No audio or video found in {session_dir}")
     if has_audio:
         first = audio_layouts[0]
+        if any(list(layouts) != list(first) for layouts in audio_layouts):
+            raise ValueError(f"Head-mounted microphones change between chunks of {session_dir}")
         if any(
-            (len(layout["paths"]), layout["rate"], layout["dtype"])
-            != (len(first["paths"]), first["rate"], first["dtype"])
-            for layout in audio_layouts
+            (len(layouts[group]["paths"]), layouts[group]["rate"], layouts[group]["dtype"].kind)
+            != (len(first[group]["paths"]), first[group]["rate"], first[group]["dtype"].kind)
+            for layouts in audio_layouts
+            for group in first
         ):
             raise ValueError(
                 f"Audio channel count, sampling rate, or sample type changes between chunks of {session_dir}"
             )
-    if has_video and any(video["rate"] != videos[0]["rate"] for video in videos):
-        raise ValueError(f"Video frame rate changes between chunks of {session_dir}")
+        # SSA GT head mics switch from 32- to 64-bit float partway through a session, so each series is
+        # stored at its widest precision.
+        group_dtypes = {
+            group: numpy.result_type(*(layouts[group]["dtype"] for layouts in audio_layouts)) for group in first
+        }
+    if has_video:
+        _check_video_rates(videos=videos, session_dir=session_dir)
 
     nwbfile = ndx_multisubjects.NdxMultiSubjectsNWBFile(
         session_description=experiment_metadata.get("description", cfg["session"]["description"]),
         identifier=f"sanes-{cfg['session']['dataset']}-{session_dir.name}",
         session_start_time=session_start,
+        notes=_session_notes(session_dir),
         experimenter=cfg["session"]["experimenter"],
         institution=cfg["session"]["institution"],
         lab=cfg["session"]["lab"],
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_audio_path = output_path.with_suffix(".audio.tmp")
-    audio_data = None
+    temporary_audio_paths = {}
+    audio_data = {}
     if has_audio:
-        audio_data = numpy.memmap(
-            temporary_audio_path,
-            dtype=audio_layouts[0]["dtype"],
-            mode="w+",
-            shape=(sum(layout["samples"] for layout in audio_layouts), len(audio_layouts[0]["paths"])),
-        )
+        total_samples = sum(next(iter(layouts.values()))["samples"] for layouts in audio_layouts)
+        for group, layout in audio_layouts[0].items():
+            temporary_audio_paths[group] = output_path.with_suffix(f".audio-{group or 'room'}.tmp")
+            audio_data[group] = numpy.memmap(
+                temporary_audio_paths[group],
+                dtype=group_dtypes[group],
+                mode="w+",
+                shape=(total_samples, len(layout["paths"])),
+            )
     try:
         annotation_rows = []
         skipped_annotations = 0
@@ -420,11 +516,12 @@ def build_nwb(*, session_dir, output_dir, config_path):
         skeleton = None
         audio_cursor = 0
         frame_cursor = 0
-        for chunk, audio_layout, video in zip(chunks, audio_layouts, videos):
+        for chunk, chunk_layouts, video in zip(chunks, audio_layouts, videos):
             if has_audio:
-                for channel_index, path in enumerate(audio_layout["paths"]):
-                    _, data = scipy.io.wavfile.read(path, mmap=True)
-                    audio_data[audio_cursor : audio_cursor + audio_layout["samples"], channel_index] = data
+                for group, audio_layout in chunk_layouts.items():
+                    for channel_index, path in enumerate(audio_layout["paths"]):
+                        _, data = scipy.io.wavfile.read(path, mmap=True)
+                        audio_data[group][audio_cursor : audio_cursor + audio_layout["samples"], channel_index] = data
                 chunk_offset = audio_cursor / audio_layout["rate"]
                 audio_cursor += audio_layout["samples"]
             else:
@@ -449,14 +546,18 @@ def build_nwb(*, session_dir, output_dir, config_path):
             if has_video:
                 frame_cursor += video["frames"]
 
-        if has_audio:
-            audio_data.flush()
+        for group, data in audio_data.items():
+            data.flush()
             nwbfile.add_acquisition(
                 ndx_sound.AcousticWaveformSeries(
-                    name="Multi-channel Acoustic Data",
-                    data=audio_data,
-                    rate=float(audio_layouts[0]["rate"]),
-                    description=cfg["audio"]["description"],
+                    name="Multi-channel Acoustic Data" if group is None else f"Head-mounted Microphone {group}",
+                    data=data,
+                    rate=float(audio_layouts[0][group]["rate"]),
+                    description=(
+                        cfg["audio"]["description"]
+                        if group is None
+                        else f"Head-mounted microphone on animal {group}, on the same clock as the room microphones"
+                    ),
                 )
             )
 
@@ -489,12 +590,13 @@ def build_nwb(*, session_dir, output_dir, config_path):
         if track_nwbs:
             subjects_table = ndx_multisubjects.SubjectsTable(description="Animals tracked in this session")
             for subject, track_path in track_nwbs:
+                age = {"age": subject["age"]} if "age" in subject else {}
                 subjects_table.add_row(
                     species=subject["species"],
                     subject_id=subject["id"],
                     sex=subject["sex"],
-                    age=subject["age"],
                     individual_subj_link=os.path.relpath(track_path, output_path.parent),
+                    **age,
                 )
             nwbfile.subjects_table = subjects_table
 
@@ -520,8 +622,9 @@ def build_nwb(*, session_dir, output_dir, config_path):
 
         _write_nwbfile(nwbfile=nwbfile, path=output_path)
     finally:
-        del audio_data
-        temporary_audio_path.unlink(missing_ok=True)
+        audio_data.clear()
+        for path in temporary_audio_paths.values():
+            path.unlink(missing_ok=True)
     return output_path
 
 
@@ -541,14 +644,14 @@ def _read_sync_manifest(*, folder, timezone):
     with (folder / "sync.csv").open(newline="") as stream:
         reader = csv.DictReader(stream)
         if reader.fieldnames != ["video", "audio", "timestamp"]:
-            raise ValueError("sync.csv must have video,audio,timestamp columns")
+            raise SourceDataError("sync.csv must have video,audio,timestamp columns")
         for record in reader:
             values = {field: _manifest_list(value=record[field], field=field) for field in reader.fieldnames}
             if len(values["timestamp"]) != 2:
-                raise ValueError("Each sync.csv timestamp must contain start and end")
+                raise SourceDataError("Each sync.csv timestamp must contain start and end")
             start, stop = [datetime.datetime.fromisoformat(value) for value in values["timestamp"]]
             if any(value.tzinfo is not None for value in (start, stop)):
-                raise ValueError("Expected local timestamps without offsets in sync.csv")
+                raise SourceDataError("Expected local timestamps without offsets in sync.csv")
             audio = {}
             videos = {}
             segment_ids = set()
@@ -559,24 +662,24 @@ def _read_sync_manifest(*, folder, timezone):
                 for name in values[kind]:
                     match = re.fullmatch(pattern, name)
                     if match is None or name in seen or match[1] in destination:
-                        raise ValueError(f"Invalid or duplicate sync.csv filename: {name}")
+                        raise SourceDataError(f"Invalid or duplicate sync.csv filename: {name}")
                     seen.add(name)
                     segment_ids.add(match[2])
                     path = folder / (name + suffix)
                     if not path.is_file():
-                        raise ValueError(f"Missing manifest media: {path}")
+                        raise SourceDataError(f"Missing manifest media: {path}")
                     destination[match[1]] = path
             if set(audio) != {f"{index:02d}" for index in range(8)} or set(videos) != set(SYNC_CAMERAS):
-                raise ValueError("Each sync.csv row needs eight microphones and five camera views")
+                raise SourceDataError("Each sync.csv row needs eight microphones and five camera views")
             if len(segment_ids) != 1 or stop <= start:
-                raise ValueError("Inconsistent segment suffixes or invalid time interval in sync.csv")
+                raise SourceDataError("Inconsistent segment suffixes or invalid time interval in sync.csv")
             rows.append({"start": start, "stop": stop, "segment": segment_ids.pop(), "audio": audio, "videos": videos})
     if not rows:
-        raise ValueError("sync.csv contains no segments")
+        raise SourceDataError("sync.csv contains no segments")
     rows.sort(key=lambda row: row["start"])
     for previous, current in zip(rows, rows[1:]):
         if previous["stop"] != current["start"]:
-            raise ValueError("sync.csv segments overlap or have a gap")
+            raise SourceDataError("sync.csv segments overlap or have a gap")
     readme = (folder / "README.txt").read_text()
     descriptions = []
     for line in readme.splitlines():
@@ -584,7 +687,7 @@ def _read_sync_manifest(*, folder, timezone):
             continue
         groups = line.split(" - ")
         if len(groups) != 3:
-            raise ValueError("Malformed synchronization description in README.txt")
+            raise SourceDataError("Malformed synchronization description in README.txt")
         videos, audio, timestamps = [group.strip("[]").split(", ") for group in groups]
         descriptions.append((set(videos), set(audio), timestamps))
     expected = [
@@ -596,21 +699,21 @@ def _read_sync_manifest(*, folder, timezone):
         for row in rows
     ]
     if len(descriptions) != len(expected) or any(item not in descriptions for item in expected):
-        raise ValueError("README.txt synchronization descriptions disagree with sync.csv")
+        raise SourceDataError("README.txt synchronization descriptions disagree with sync.csv")
     zone = zoneinfo.ZoneInfo(timezone)
     for row in rows:
         for key in ("start", "stop"):
             local = row[key]
             aware = local.replace(tzinfo=zone)
             if aware.utcoffset() != local.replace(tzinfo=zone, fold=1).utcoffset():
-                raise ValueError("Ambiguous or nonexistent local time in sync.csv. Confirm the timestamp offsets.")
+                raise SourceDataError("Ambiguous or nonexistent local time in sync.csv. Confirm the timestamp offsets.")
             row[key] = aware
     origin = rows[0]["start"].timestamp()
     for row in rows:
         row["offset"] = row["start"].timestamp() - origin
         row["duration"] = row["stop"].timestamp() - row["start"].timestamp()
         if row["duration"] <= 0:
-            raise ValueError("Non-positive elapsed segment duration")
+            raise SourceDataError("Non-positive elapsed segment duration")
     included = {path.name for row in rows for kind in ("audio", "videos") for path in row[kind].values()}
     for path in sorted(folder.iterdir()):
         if path.name not in {"README.txt", "sync.csv"} and path.name not in included:
@@ -686,7 +789,7 @@ def _probe_sync_video(path, /):
 def _check_sync_timing(*, actual, expected, tolerance, description):
     residual = actual - expected
     if not numpy.isfinite(residual) or abs(residual) > tolerance + 1e-6:
-        raise ValueError(f"Timing conflict for {description}: measured {actual:g}s, expected {expected:g}s")
+        raise SourceDataError(f"Timing conflict for {description}: measured {actual:g}s, expected {expected:g}s")
     return residual
 
 

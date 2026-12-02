@@ -1,0 +1,26 @@
+{
+  "mouse_id": {
+    "Description": "A placeholder, not an animal ID. The lab gave the mice no IDs. Each row stands for one mouse of one coat color present on one day, named <date><color><number>. Mice were not matched by ID across days, so each day's mice are listed separately, and a mouse of the same color on another day may be the same animal. The number of rows for a day and color is the largest number of mice of that color seen together in one session that day, so it is the fewest mice the sessions require, not a count of the animals used."
+  },
+  "species": {
+    "Description": "Binomial species name."
+  },
+  "date": {
+    "Description": "The day the mouse was recorded, YYYY-MM-DD."
+  },
+  "coat_color": {
+    "Description": "Coat color as the lab's session table names it: white, agouti or black."
+  },
+  "strain": {
+    "Description": "n/a, because no source says which coat color is which strain. The preprint states that the collection used eight CD-1 mice (Charles River Strain Code 022), four C57BL/6J mice (Jackson Laboratory Strain Number 000664) and four BALB/c mice (Taconic Biosciences BALB/cAnNTac). CD-1 and BALB/c are albino and C57BL/6J is black, so those strains give two coat colors, while the lab's session table sorts the mice into three: white, agouti and black. None of the three strains is agouti. As an inference from coat color and not a statement by the lab, black mice are most likely C57BL/6J, and the white and agouti labels most likely separate the two albino strains in an order that is not known."
+  },
+  "genotype": {
+    "Description": "Genotype as the lab reports it, pending their confirmation with the experimenters."
+  },
+  "sex": {
+    "Description": "n/a. Both males and females were used, and the sex of each mouse is not recorded."
+  },
+  "session_count": {
+    "Description": "Number of sessions that day with at least this many mice of this color."
+  }
+}
