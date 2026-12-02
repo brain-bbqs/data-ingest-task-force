@@ -395,8 +395,11 @@ def session_stem(*, subject: str, session: str) -> str:
     return stem
 
 
-def beh_directory(*, ctx: Context, dataset: str, subject: str, session: str) -> Path:
-    directory = ctx.output_dir / dataset / f"sub-{subject}" / f"ses-{session}" / "beh"
+def session_directory(*, ctx: Context, dataset: str, subject: str, session: str) -> Path:
+    """Videos sit in the ``beh`` datatype folder. The derivative claims no datatype and is flat per session."""
+    directory = ctx.output_dir / dataset / f"sub-{subject}" / f"ses-{session}"
+    if dataset == RAW_DATASET:
+        directory = directory / "beh"
     return directory
 
 
@@ -412,7 +415,7 @@ def emit_video(
 ) -> tuple[str, dict[str, Any]]:
     """Place one camera's video in the raw dataset with its sidecar. Returns its name and sidecar."""
     stem = f"{session_stem(subject=subject, session=session)}_recording-{recording_label(camera)}_video"
-    directory = beh_directory(ctx=ctx, dataset=RAW_DATASET, subject=subject, session=session)
+    directory = session_directory(ctx=ctx, dataset=RAW_DATASET, subject=subject, session=session)
     probe = run_ffprobe(path=source, ffprobe_bin=ctx.ffprobe_bin)
     sidecar = build_video_sidecar(probe=probe, path=source)
     sidecar.update(extra)
@@ -444,7 +447,7 @@ def emit_derivative(
 ) -> None:
     """Place the native files of one derivative under a shared BIDS stem, with one sidecar for them."""
     stem = f"{session_stem(subject=subject, session=session)}{entities}_{suffix}"
-    directory = beh_directory(ctx=ctx, dataset=dataset, subject=subject, session=session)
+    directory = session_directory(ctx=ctx, dataset=dataset, subject=subject, session=session)
     files: dict[str, Any] = {}
     for source in sources:
         extension = ".slp" if source.name.endswith(".slp") else source.suffix

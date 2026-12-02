@@ -189,3 +189,22 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 
 - Removed the `.bidsignore`. The derivative is a non-compliant derivative, which BIDS allows under `derivatives/`, and the study root validates without it.
 - Recorded what the validator does when pointed at the derivative's own root with no `.bidsignore`: 27 `NOT_INCLUDED` errors, one per pose, calibration and model path. The derivative is therefore documented as not being a validation target.
+
+---
+
+## Request 12 — Flat derivative sessions
+
+> once again, derivatives can contain nearly anything
+
+> where di you get the DeviceSerialNumber
+
+> uhhh are you sure it was anipose not luc3d? used in the luc3d paper?
+
+> OH maybe the problem is those derivatives as you have them try to claim they are beh/ modality; you can drop that and just use sub/ses organization but flat contents otherwise in each
+
+### What happened
+
+- `DeviceSerialNumber` is the MouseDyad-10M camera folder name, which the lab README, the dataset card and the preprint all call the camera serial.
+- The preprint says the calibrations of both collections "were performed in Anipose" (4.6). It names no triangulation tool, and says the MouseDyad-10M 3D "was not made with LUC3D". Nothing changed.
+- The derivative no longer has a `beh/` folder. Its files sit flat in each `sub-*/ses-*/` folder.
+- Checked whether that changes the validator's verdict on the derivative root. It does not: the files are still `NOT_INCLUDED`. The study root and `rawbids/` still pass.

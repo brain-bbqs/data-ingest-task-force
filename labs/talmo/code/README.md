@@ -30,7 +30,7 @@ Nothing is re-encoded or rewritten. Every video and pose file is copied byte-for
     pipeline-luc3d/                      DatasetType "derivative"
       dataset_description.json  README
       models/                            the SLEAP models, verbatim
-      sub-181313x181321/ses-20250827141755/beh/
+      sub-181313x181321/ses-20250827141755/        flat, no datatype folder
         ..._recording-21241563_desc-predictions_pose.slp   (+ .h5, one shared .json)
         ..._desc-arena_pose.h5                 (+ .json)
         ..._calibration.toml                   (+ .json)
@@ -152,6 +152,6 @@ Checked on 2026-12-02 with validator 3.0.2 and the schema built from BEP047 PR h
 | --- | --- |
 | `rawbids/` | No errors. One warning, for the recommended `HEDVersion` and `SourceDatasets` keys. |
 | study root | No errors. The same warning. |
-| `derivatives/pipeline-luc3d/` | Not a validation target. It is a non-compliant derivative, which BIDS allows under `derivatives/`, and it carries no `.bidsignore`. Pointed at it directly, the validator reports its `_pose` and `_calibration` files and `models/` as `NOT_INCLUDED`, as expected. |
+| `derivatives/pipeline-luc3d/` | Not a validation target. It is a non-compliant derivative, which BIDS allows under `derivatives/`. It carries no `.bidsignore` and claims no datatype: files sit flat in each `sub-*/ses-*/` folder. Pointed at it directly, the validator still reports its files and `models/` as `NOT_INCLUDED`, with or without a `beh/` folder. |
 
 DANDI's own validation of the upload is still untested. See Q12 in [`../OPEN_QUESTIONS.md`](../OPEN_QUESTIONS.md).
