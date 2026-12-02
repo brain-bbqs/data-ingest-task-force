@@ -74,7 +74,6 @@ SLAP-2M sessions `10212022175626` (top, topL) and `10212022181154` (back) each h
 The BIDS validator has been run (Request 8, results in [`code/README.md`](code/README.md)). `rawbids/`, the study root and the derivative dataset each validate without errors on their own.
 
 - Whether `dandi upload` accepts a study dataset with these derivatives is unknown. Both projects are registered with the default `upload_validation`, so a refused upload fails the run visibly. Switching to `ignore` is the requester's call.
-- DANDI may validate the study recursively. The validator does not apply the derivative's `.bidsignore` in that mode, and then reports its `_pose` and `_calibration` files as `NOT_INCLUDED`.
 
 ## Resolved
 

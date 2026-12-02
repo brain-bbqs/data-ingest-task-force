@@ -141,3 +141,16 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 - The derivative dataset gained a `.bidsignore`, since its `_pose` and `_calibration` files and `models/` are outside the schema.
 - With both changes, `rawbids/`, the study root and the derivative each validate without errors. The results table is in `code/README.md`.
 - The preprint is still unreadable from the sandbox. Neither dataset card nor the lab's figures repository states an age or says "adult".
+
+---
+
+## Request 9 — How a study is validated
+
+> obviously bidsignore does that but why are you saying that cant go under derivatives? anything can go under derivatives
+
+> well there is validating the study root then validating each other subdataset from its root
+
+### What happened
+
+- Agreed. Anything may sit under `derivatives/`, and the study root validated cleanly before the `.bidsignore` existed. The `.bidsignore` is what lets the derivative pass when it is validated from its own root, so it stays.
+- The validation notes now describe that two-step procedure and no longer treat `--recursive` as a concern.

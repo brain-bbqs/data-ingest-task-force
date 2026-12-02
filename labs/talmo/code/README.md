@@ -140,7 +140,7 @@ A session is skipped when its `scans.tsv` exists, which is written last. A Mouse
 
 ## Validation
 
-BEP047 is not in a released BIDS schema, so validate against the schema of the proposal branch. Validate each dataset on its own.
+BEP047 is not in a released BIDS schema, so validate against the schema of the proposal branch. Validate the study root, then each dataset inside it from its own root.
 
 ```bash
 bids-validator-deno ember-standardized/000643/rawbids --schema <BEP047 schema.json>
@@ -153,6 +153,5 @@ Checked on 2026-12-02 with validator 3.0.2 and the schema built from BEP047 PR h
 | `rawbids/` | No errors. One warning, for the recommended `HEDVersion` and `SourceDatasets` keys. |
 | study root | No errors. The same warning. |
 | `derivatives/pipeline-luc3d/` | No errors, because its `.bidsignore` passes over `models/` and the `_pose` and `_calibration` files. Without it every such file is `NOT_INCLUDED`. |
-| study root with `--recursive` | Reports the derivative files as `NOT_INCLUDED`. The validator does not apply a nested dataset's `.bidsignore` in this mode. |
 
 DANDI's own validation of the upload is still untested. See Q12 in [`../OPEN_QUESTIONS.md`](../OPEN_QUESTIONS.md).
