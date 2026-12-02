@@ -299,3 +299,7 @@ Setting up the Talmo lab conversion. One incoming dandiset (`000641`) holds two 
 
 - The lab's subject and session tables, the quality tables and the manifest moved to `docs/` at the study root. By the same reasoning the lab's `README.md` and the SLAP-2M master sheets went there too, since they describe the videos and the pose alike.
 - `mouse_skeleton.toml` stays in `derivatives/pipeline-luc3d/docs/`.
+
+> although if its the only file under derivatives/pipeline/docs then maybe just pop out as a single file next the dataset description
+
+- `mouse_skeleton.toml` now sits at the root of `derivatives/pipeline-luc3d/`, beside its `dataset_description.json`. The derivative has no `docs/` folder.

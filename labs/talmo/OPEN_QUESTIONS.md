@@ -82,7 +82,7 @@ The BIDS validator has been run (Request 8, results in [`code/README.md`](code/R
 
 | # | Question | Answer | Where |
 | --- | --- | --- | --- |
-| Q1 | Where the raw BIDS dataset sits | `sourcedata/rawbids/`. The lab's documents sit in the study's `docs/`, and the pose skeleton in `derivatives/pipeline-luc3d/docs/`. | Request 15 |
+| Q1 | Where the raw BIDS dataset sits | `sourcedata/rawbids/`. The lab's documents sit in the study's `docs/`, and the pose skeleton at the root of `derivatives/pipeline-luc3d/`. | Request 15 |
 | Q2 | Subject model | One subject per unique pair of animal IDs in MouseDyad-10M. One subject per combination of coat-color counts in SLAP-2M, `sub-cohortW<n>A<n>B<n>`. | Requests 2 and 15 |
 | Q3 | Pose format | Native `.slp` and others for now. NWB later. | Request 2 |
 | Q4 | One derivative dataset or several | One, `derivatives/pipeline-luc3d/` | Request 4 |

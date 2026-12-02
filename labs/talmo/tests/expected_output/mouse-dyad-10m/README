@@ -7,7 +7,7 @@ Layout
 - sourcedata/rawbids/ holds the videos as a BEP047 raw BIDS dataset. Its subjects are pairs
   or cohorts of mice. sourcedata/mice.tsv lists the individual mice.
 - derivatives/pipeline-luc3d/ holds the 2D pose, 3D pose, reprojections, camera calibration,
-  the SLEAP models and, under its docs/, the pose skeleton.
+  the SLEAP models and the pose skeleton.
 - docs/ holds the lab's own README, manifest, quality tables and subject tables, which describe
   the videos and the pose alike.
 

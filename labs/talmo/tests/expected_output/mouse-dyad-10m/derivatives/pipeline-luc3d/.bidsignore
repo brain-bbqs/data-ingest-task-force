@@ -1,4 +1,4 @@
 /models
-/docs
+/mouse_skeleton.toml
 *_pose.*
 *_calibration.*

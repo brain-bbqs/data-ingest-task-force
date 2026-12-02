@@ -32,7 +32,7 @@ Nothing is re-encoded or rewritten. Every video and pose file is copied byte-for
       dataset_description.json  README
       .bidsignore
       models/                            the SLEAP models, verbatim
-      docs/                              mouse_skeleton.toml, which concerns the pose alone
+      mouse_skeleton.toml                the skeleton the pose files share
       sub-181313x181321/ses-20250827141755/        flat, no datatype folder
         ..._recording-21241563_desc-predictions_pose.slp   (+ .h5, one shared .json)
         ..._desc-arena_pose.h5                 (+ .json)
@@ -57,7 +57,7 @@ The raw BIDS dataset sits in `sourcedata/rawbids/`, as in the Kemere conversion.
 | `sessions/<s>/calibration/*_calibration.metadata.h5` | derivative, `<ses>_desc-detections_calibration.h5` |
 | `models/**` | `derivatives/pipeline-luc3d/models/**`, verbatim |
 | `README.md`, `manifest.csv`, `qc_sessions.csv`, `qc_views.csv` | The study's `docs/`, since they describe the videos and the pose alike. The CSV tables are written as TSV. |
-| `mouse_skeleton.toml` | `derivatives/pipeline-luc3d/docs/`, verbatim, since it concerns the pose alone. It is also merged into every pose sidecar. |
+| `mouse_skeleton.toml` | `derivatives/pipeline-luc3d/`, beside its `dataset_description.json`, verbatim, since it concerns the pose alone. It is also merged into every pose sidecar. |
 | anything else | reported in the run summary and not converted |
 
 ## Mapping, SLAP-2M
@@ -163,7 +163,7 @@ Checked on 2026-12-02 with validator 3.0.2 and the schema built from BEP047 PR h
 | --- | --- |
 | `sourcedata/rawbids/` | No errors. One warning, for the recommended `HEDVersion` and `SourceDatasets` keys. |
 | study root | No errors. The same warning. |
-| `derivatives/pipeline-luc3d/` | No errors. Its `.bidsignore` lists `/models`, `/docs`, `*_pose.*` and `*_calibration.*`, which BIDS has no rule for. Without it every such file is `NOT_INCLUDED`, whatever it is named and whether or not it sits in a `beh/` folder. |
+| `derivatives/pipeline-luc3d/` | No errors. Its `.bidsignore` lists `/models`, `/mouse_skeleton.toml`, `*_pose.*` and `*_calibration.*`, which BIDS has no rule for. Without it every such file is `NOT_INCLUDED`, whatever it is named and whether or not it sits in a `beh/` folder. |
 
 The `.bidsignore` exists only at the derivative's root. The study root and `sourcedata/rawbids/` need none. This follows the OpenNeuroDerivatives datasets, which pair a derivative `dataset_description.json` with a `.bidsignore` for their out-of-schema files.
 

@@ -50,10 +50,10 @@ __version__ = "0.1.0"
 
 RAW_DATASET = "sourcedata/rawbids"
 DERIVATIVE_DATASET = "derivatives/pipeline-luc3d"
-# The lab's documents describe videos and pose alike, so they sit in the study's own docs/. Only the
-# documents that concern the pose alone sit in the derivative's docs/.
+# The lab's documents describe videos and pose alike, so they sit in the study's own docs/. The one
+# document that concerns the pose alone sits at the derivative's root, beside its dataset description.
 STUDY_DOCUMENTS_DIRECTORY = "docs"
-DERIVATIVE_DOCUMENTS_DIRECTORY = "derivatives/pipeline-luc3d/docs"
+DERIVATIVE_DOCUMENTS_DIRECTORY = "derivatives/pipeline-luc3d"
 DERIVATIVE_DOCUMENTS = {"mouse_skeleton.toml"}
 RAW_LINK_NAME = "rawbids"
 
@@ -1163,7 +1163,7 @@ def write_dataset_files(*, ctx: Context) -> None:
                 "- sourcedata/rawbids/ holds the videos as a BEP047 raw BIDS dataset. Its subjects are pairs",
                 "  or cohorts of mice. sourcedata/mice.tsv lists the individual mice.",
                 "- derivatives/pipeline-luc3d/ holds the 2D pose, 3D pose, reprojections, camera calibration,",
-                "  the SLEAP models and, under its docs/, the pose skeleton.",
+                "  the SLEAP models and the pose skeleton.",
                 "- docs/ holds the lab's own README, manifest, quality tables and subject tables, which describe",
                 "  the videos and the pose alike.",
                 "",
@@ -1213,7 +1213,7 @@ def write_dataset_files(*, ctx: Context) -> None:
     )
     # BIDS has no rule for these files. As OpenNeuroDerivatives datasets do, the derivative lists them in
     # a .bidsignore at its own root, the only level where the validator would otherwise reject them.
-    (root / ".bidsignore").write_text("/models\n/docs\n*_pose.*\n*_calibration.*\n")
+    (root / ".bidsignore").write_text("/models\n/mouse_skeleton.toml\n*_pose.*\n*_calibration.*\n")
     (root / "README").write_text(
         readme_text(
             title=f"{name} pose",
@@ -1221,10 +1221,11 @@ def write_dataset_files(*, ctx: Context) -> None:
             body=[
                 "Per-camera 2D pose in native SLEAP .slp and analysis .h5 files, and the 3D pose, reprojections",
                 "and camera calibration in the lab's native HDF5 and TOML files. models/ holds the SLEAP models.",
-                "docs/ holds the skeleton the pose files share.",
+                "mouse_skeleton.toml is the skeleton the pose files share.",
                 "",
                 "Files keep their native formats and bytes. The pose and calibration suffixes and the models/",
-                "and docs/ folders are not part of the BIDS specification, so the .bidsignore here lists them.",
+                "folder and the skeleton file are not part of the BIDS specification, so the .bidsignore here",
+                "lists them.",
                 "Each JSON sidecar describes the files that share its name.",
             ],
         )
