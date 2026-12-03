@@ -691,9 +691,7 @@ def process_local(
             converted_at=converted_at,
             script_sha256=current_hash,
             source_fingerprint=(
-                fingerprint_tree(session_paths_by_id[session_id])
-                if project.track_source_changes
-                else None
+                fingerprint_tree(session_paths_by_id[session_id]) if project.track_source_changes else None
             ),
         )
     if current_hash is not None:

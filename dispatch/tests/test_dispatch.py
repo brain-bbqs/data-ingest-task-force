@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # dispatch/
 
 from registry import Project  # noqa: E402
 from sessions import SessionSpec  # noqa: E402
-from state import IngestState, fingerprint_tree, manifest_filename  # noqa: E402
+from state import IngestState, fingerprint_tree  # noqa: E402
 from tracking import TrackedImage, TrackingDataset  # noqa: E402
 
 import dispatch  # noqa: E402
