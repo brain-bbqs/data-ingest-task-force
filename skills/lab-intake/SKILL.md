@@ -9,6 +9,16 @@ Turn a free-form description of a new lab's data into a structured intake record
 
 Nothing in this skill converts data or writes conversion code. Its products are the started `prompts/` record, the filled intake record, and an honest list of open questions.
 
+## Run settings
+
+The new-conversion skills run only on the most capable model the agent offers, at its highest reasoning effort. A conversion rests on judgment that no validator makes: reading an unfamiliar source tree, mapping it onto a standard, and telling confirmed metadata from a guess. A weaker model or a lower effort produces a conversion that looks complete and is not.
+
+Check this before Step 1, and again at the start of each later skill, since a session can change between them. Read the model and the effort from what the session itself shows, such as its configuration or its status command. Do not go by what you believe you are. Compare the model with the ones the agent lists as available.
+
+A skill cannot change either setting. Only the person can, usually by starting a new session. So when a setting falls short, do no work yet. Name the setting, its value and the required one, say how to change it in this agent, and ask whether to stop or to continue as set. Recommend stopping. Continue only on an explicit answer to do so, and quote that answer into `prompts/initial.md` like any other request. When the session does not show a setting, or whether a more capable model exists, say so and ask the person to confirm it. A run with nobody to ask stops and reports the same.
+
+Subagents are held to the same settings. Do not hand any part of the work to one on a cheaper model or a lower effort.
+
 ## Step 1: Record the request verbatim
 
 Every lab directory preserves the prompts that drove its conversion under `labs/<lab>/prompts/` (`labs/kemere/prompts/initial.md` is the fullest example). Start that record now, in the working tree, so it lands with the eventual scaffold.

@@ -9,6 +9,10 @@ Connect a scaffolded `labs/<lab>/` codebase to everything that runs it. There ar
 
 The project key is the lab name alone, or `<lab>/<project>` when the lab has more than one collection. Use it consistently everywhere below.
 
+## Run settings
+
+This skill runs only on the most capable model the agent offers, at its highest reasoning effort. Before the first touchpoint, make the check under "Run settings" in `../lab-intake/SKILL.md`, relative to this skill's directory. It says what to do when the session is set otherwise.
+
 ## 1. `dispatch/projects.json`
 
 Add one entry. The field reference lives in `dispatch/README.md`, and the existing entries are worked examples. Points that need thought:

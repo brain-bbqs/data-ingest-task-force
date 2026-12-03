@@ -9,6 +9,10 @@ Build `labs/<lab>/` (or `labs/<lab>/<project>/` for a multi-project lab) as a se
 
 Do not start without a signed-off plan from lab-conversion-plan. The plan supplies the mapping, the identity rules, the expected output, and the metadata skeleton this skill turns into code.
 
+## Run settings
+
+This skill runs only on the most capable model the agent offers, at its highest reasoning effort. Before building anything, make the check under "Run settings" in `../lab-intake/SKILL.md`, relative to this skill's directory. It says what to do when the session is set otherwise.
+
 ## The layout contract
 
 | Path | Purpose | Canonical examples |

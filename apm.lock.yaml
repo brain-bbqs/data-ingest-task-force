@@ -6,7 +6,7 @@ manifest_targets:
 dependencies:
 - repo_url: _local/lab-conversion-plan
   name: lab-conversion-plan
-  version: 0.1.0
+  version: 0.2.0
   package_type: hybrid
   deployed_files:
   - .agents/skills/lab-conversion-plan
@@ -18,19 +18,19 @@ dependencies:
   - .claude/skills/lab-conversion-plan/apm.yml
   - .claude/skills/lab-conversion-plan/references/standards.md
   deployed_file_hashes:
-    .agents/skills/lab-conversion-plan/SKILL.md: sha256:48e1506853b27bdeb993e38a41b7277154bf39fac557c4ca10ca0b6019c57f13
-    .agents/skills/lab-conversion-plan/apm.yml: sha256:59ba340ba6ec3e479c6f5092e5823b5a537db6e7abdfd6cdd2c60327c7e9c54c
+    .agents/skills/lab-conversion-plan/SKILL.md: sha256:eaef7ab16ea6a149c13d08b04c4ce04a7065a610f7233e9df76101546541a55d
+    .agents/skills/lab-conversion-plan/apm.yml: sha256:dd27faccb8c0e1568485510947912aeeb4cdda74f63b58dfc7dfec418e08d0f1
     .agents/skills/lab-conversion-plan/references/standards.md: sha256:d2153323145e9bfb321b582b36232a4bac182c3f40724c53a02515e03b92a56c
-    .claude/skills/lab-conversion-plan/SKILL.md: sha256:48e1506853b27bdeb993e38a41b7277154bf39fac557c4ca10ca0b6019c57f13
-    .claude/skills/lab-conversion-plan/apm.yml: sha256:59ba340ba6ec3e479c6f5092e5823b5a537db6e7abdfd6cdd2c60327c7e9c54c
+    .claude/skills/lab-conversion-plan/SKILL.md: sha256:eaef7ab16ea6a149c13d08b04c4ce04a7065a610f7233e9df76101546541a55d
+    .claude/skills/lab-conversion-plan/apm.yml: sha256:dd27faccb8c0e1568485510947912aeeb4cdda74f63b58dfc7dfec418e08d0f1
     .claude/skills/lab-conversion-plan/references/standards.md: sha256:d2153323145e9bfb321b582b36232a4bac182c3f40724c53a02515e03b92a56c
   source: local
   local_path: ./skills/lab-conversion-plan
-  content_hash: sha256:fc82b615800297e165b35459a50edd320abc095b304fb8a0fe27d795995b4107
+  content_hash: sha256:bd3cfec7f211448d45d67ddc195f0ed9751e8b56085d7b5023c88759476cdd4b
   declared_license: MIT
 - repo_url: _local/lab-intake
   name: lab-intake
-  version: 0.1.0
+  version: 0.2.0
   package_type: hybrid
   deployed_files:
   - .agents/skills/lab-intake
@@ -42,19 +42,19 @@ dependencies:
   - .claude/skills/lab-intake/apm.yml
   - .claude/skills/lab-intake/references/intake-template.md
   deployed_file_hashes:
-    .agents/skills/lab-intake/SKILL.md: sha256:4a74fe35f018ddbafb3858363201696a12e08b6909b3ae7ecfb942a2539910af
-    .agents/skills/lab-intake/apm.yml: sha256:a09c581d1694111d9c2c0e2a6fbe7bbf0ce2766ca569f9fd6441e238b965588b
+    .agents/skills/lab-intake/SKILL.md: sha256:e34b9a3dd49bed45d4f691fa61125210d5cfd1378b2afbfc97ae274f53e3f2ed
+    .agents/skills/lab-intake/apm.yml: sha256:1fd00e298da4873dac5efd20b07e49e51a7751b6e63f013890c26eab6e92c873
     .agents/skills/lab-intake/references/intake-template.md: sha256:1f322fa8c173e1d1fed969b30a54654777a4ee3ba8e81e6217b44574e4050ba2
-    .claude/skills/lab-intake/SKILL.md: sha256:4a74fe35f018ddbafb3858363201696a12e08b6909b3ae7ecfb942a2539910af
-    .claude/skills/lab-intake/apm.yml: sha256:a09c581d1694111d9c2c0e2a6fbe7bbf0ce2766ca569f9fd6441e238b965588b
+    .claude/skills/lab-intake/SKILL.md: sha256:e34b9a3dd49bed45d4f691fa61125210d5cfd1378b2afbfc97ae274f53e3f2ed
+    .claude/skills/lab-intake/apm.yml: sha256:1fd00e298da4873dac5efd20b07e49e51a7751b6e63f013890c26eab6e92c873
     .claude/skills/lab-intake/references/intake-template.md: sha256:1f322fa8c173e1d1fed969b30a54654777a4ee3ba8e81e6217b44574e4050ba2
   source: local
   local_path: ./skills/lab-intake
-  content_hash: sha256:61f413efc7b7a945f05831a618b89ab1407e67624525e9d39b83fe98aa163b4a
+  content_hash: sha256:71b974c16f36ea907fb20d6f43ec09d445048f97010462156899b5355d50bc3f
   declared_license: MIT
 - repo_url: _local/lab-register
   name: lab-register
-  version: 0.1.0
+  version: 0.2.0
   package_type: hybrid
   deployed_files:
   - .agents/skills/lab-register
@@ -64,17 +64,17 @@ dependencies:
   - .claude/skills/lab-register/SKILL.md
   - .claude/skills/lab-register/apm.yml
   deployed_file_hashes:
-    .agents/skills/lab-register/SKILL.md: sha256:e0b87a96329da4a9320c440c9ae8c609f64f79304fa98433b24ed5c2660c74c1
-    .agents/skills/lab-register/apm.yml: sha256:98288c71b9f339ebdb235ffd46da6616733ef5e78a8224ca95779da66bc4f2b6
-    .claude/skills/lab-register/SKILL.md: sha256:e0b87a96329da4a9320c440c9ae8c609f64f79304fa98433b24ed5c2660c74c1
-    .claude/skills/lab-register/apm.yml: sha256:98288c71b9f339ebdb235ffd46da6616733ef5e78a8224ca95779da66bc4f2b6
+    .agents/skills/lab-register/SKILL.md: sha256:e17cde5e1ea43715b4c3c8a434ae54a471081441979191f6b24bac21cbf0603c
+    .agents/skills/lab-register/apm.yml: sha256:e523afd763a9386f7b688b1d3101bee0f9fe423e8a4fbc768366c13f2b1b3bdf
+    .claude/skills/lab-register/SKILL.md: sha256:e17cde5e1ea43715b4c3c8a434ae54a471081441979191f6b24bac21cbf0603c
+    .claude/skills/lab-register/apm.yml: sha256:e523afd763a9386f7b688b1d3101bee0f9fe423e8a4fbc768366c13f2b1b3bdf
   source: local
   local_path: ./skills/lab-register
-  content_hash: sha256:67fb32e4be61e440246abdb889310478e15d36901058782eacafed34376f3ce9
+  content_hash: sha256:4d26208479f3ef4a0da501cbec791d7ca552f28fedd849e0a9b408ce796e19c7
   declared_license: MIT
 - repo_url: _local/lab-scaffold
   name: lab-scaffold
-  version: 0.1.0
+  version: 0.2.0
   package_type: hybrid
   deployed_files:
   - .agents/skills/lab-scaffold
@@ -86,15 +86,15 @@ dependencies:
   - .claude/skills/lab-scaffold/apm.yml
   - .claude/skills/lab-scaffold/references/layout-contract.md
   deployed_file_hashes:
-    .agents/skills/lab-scaffold/SKILL.md: sha256:179f69b3d894ec37dda72857db21e9cd1d0f97d5c4dbcce8e0b22b0b98b15441
-    .agents/skills/lab-scaffold/apm.yml: sha256:3f2cb3af1dcfa5a09641295256d399931816de0b2bd69e9c6b41f7548fac3611
+    .agents/skills/lab-scaffold/SKILL.md: sha256:106dbc8d2216481a058ecaca3adff76bdbd7d40144207e458551e12c5b0a1585
+    .agents/skills/lab-scaffold/apm.yml: sha256:b8921e905a4fe22e6cf3656f4b416945c3185cb569e5eee3b11b5eeadaec91a2
     .agents/skills/lab-scaffold/references/layout-contract.md: sha256:e8b28ecdf2c2cac51051d866549c715f7c28198a2877a14d053a7fc6f3996c48
-    .claude/skills/lab-scaffold/SKILL.md: sha256:179f69b3d894ec37dda72857db21e9cd1d0f97d5c4dbcce8e0b22b0b98b15441
-    .claude/skills/lab-scaffold/apm.yml: sha256:3f2cb3af1dcfa5a09641295256d399931816de0b2bd69e9c6b41f7548fac3611
+    .claude/skills/lab-scaffold/SKILL.md: sha256:106dbc8d2216481a058ecaca3adff76bdbd7d40144207e458551e12c5b0a1585
+    .claude/skills/lab-scaffold/apm.yml: sha256:b8921e905a4fe22e6cf3656f4b416945c3185cb569e5eee3b11b5eeadaec91a2
     .claude/skills/lab-scaffold/references/layout-contract.md: sha256:e8b28ecdf2c2cac51051d866549c715f7c28198a2877a14d053a7fc6f3996c48
   source: local
   local_path: ./skills/lab-scaffold
-  content_hash: sha256:b4726643ec8de4b86ccdc4eef1d6eb4cb3299c558dd9aeb9d9bca86d81727926
+  content_hash: sha256:666d678467c1cd7d5e0be217cb93b1b55d6f38e7be60049dc893ffce557e2e14
   declared_license: MIT
 - repo_url: catalystneuro/claude-skills
   name: nwb-convert
@@ -289,7 +289,7 @@ deployments:
   owners:
   - ./skills/lab-conversion-plan
   active_owner: ./skills/lab-conversion-plan
-  content_hash: sha256:48e1506853b27bdeb993e38a41b7277154bf39fac557c4ca10ca0b6019c57f13
+  content_hash: sha256:eaef7ab16ea6a149c13d08b04c4ce04a7065a610f7233e9df76101546541a55d
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/lab-conversion-plan/apm.yml
@@ -298,7 +298,7 @@ deployments:
   owners:
   - ./skills/lab-conversion-plan
   active_owner: ./skills/lab-conversion-plan
-  content_hash: sha256:59ba340ba6ec3e479c6f5092e5823b5a537db6e7abdfd6cdd2c60327c7e9c54c
+  content_hash: sha256:dd27faccb8c0e1568485510947912aeeb4cdda74f63b58dfc7dfec418e08d0f1
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/lab-conversion-plan/references/standards.md
@@ -325,7 +325,7 @@ deployments:
   owners:
   - ./skills/lab-intake
   active_owner: ./skills/lab-intake
-  content_hash: sha256:4a74fe35f018ddbafb3858363201696a12e08b6909b3ae7ecfb942a2539910af
+  content_hash: sha256:e34b9a3dd49bed45d4f691fa61125210d5cfd1378b2afbfc97ae274f53e3f2ed
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/lab-intake/apm.yml
@@ -334,7 +334,7 @@ deployments:
   owners:
   - ./skills/lab-intake
   active_owner: ./skills/lab-intake
-  content_hash: sha256:a09c581d1694111d9c2c0e2a6fbe7bbf0ce2766ca569f9fd6441e238b965588b
+  content_hash: sha256:1fd00e298da4873dac5efd20b07e49e51a7751b6e63f013890c26eab6e92c873
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/lab-intake/references/intake-template.md
@@ -361,7 +361,7 @@ deployments:
   owners:
   - ./skills/lab-register
   active_owner: ./skills/lab-register
-  content_hash: sha256:e0b87a96329da4a9320c440c9ae8c609f64f79304fa98433b24ed5c2660c74c1
+  content_hash: sha256:e17cde5e1ea43715b4c3c8a434ae54a471081441979191f6b24bac21cbf0603c
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/lab-register/apm.yml
@@ -370,7 +370,7 @@ deployments:
   owners:
   - ./skills/lab-register
   active_owner: ./skills/lab-register
-  content_hash: sha256:98288c71b9f339ebdb235ffd46da6616733ef5e78a8224ca95779da66bc4f2b6
+  content_hash: sha256:e523afd763a9386f7b688b1d3101bee0f9fe423e8a4fbc768366c13f2b1b3bdf
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/lab-scaffold
@@ -388,7 +388,7 @@ deployments:
   owners:
   - ./skills/lab-scaffold
   active_owner: ./skills/lab-scaffold
-  content_hash: sha256:179f69b3d894ec37dda72857db21e9cd1d0f97d5c4dbcce8e0b22b0b98b15441
+  content_hash: sha256:106dbc8d2216481a058ecaca3adff76bdbd7d40144207e458551e12c5b0a1585
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/lab-scaffold/apm.yml
@@ -397,7 +397,7 @@ deployments:
   owners:
   - ./skills/lab-scaffold
   active_owner: ./skills/lab-scaffold
-  content_hash: sha256:3f2cb3af1dcfa5a09641295256d399931816de0b2bd69e9c6b41f7548fac3611
+  content_hash: sha256:b8921e905a4fe22e6cf3656f4b416945c3185cb569e5eee3b11b5eeadaec91a2
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/lab-scaffold/references/layout-contract.md
@@ -748,7 +748,7 @@ deployments:
   owners:
   - ./skills/lab-conversion-plan
   active_owner: ./skills/lab-conversion-plan
-  content_hash: sha256:48e1506853b27bdeb993e38a41b7277154bf39fac557c4ca10ca0b6019c57f13
+  content_hash: sha256:eaef7ab16ea6a149c13d08b04c4ce04a7065a610f7233e9df76101546541a55d
 - kind: project-relative
   target: claude
   value: .claude/skills/lab-conversion-plan/apm.yml
@@ -757,7 +757,7 @@ deployments:
   owners:
   - ./skills/lab-conversion-plan
   active_owner: ./skills/lab-conversion-plan
-  content_hash: sha256:59ba340ba6ec3e479c6f5092e5823b5a537db6e7abdfd6cdd2c60327c7e9c54c
+  content_hash: sha256:dd27faccb8c0e1568485510947912aeeb4cdda74f63b58dfc7dfec418e08d0f1
 - kind: project-relative
   target: claude
   value: .claude/skills/lab-conversion-plan/references/standards.md
@@ -784,7 +784,7 @@ deployments:
   owners:
   - ./skills/lab-intake
   active_owner: ./skills/lab-intake
-  content_hash: sha256:4a74fe35f018ddbafb3858363201696a12e08b6909b3ae7ecfb942a2539910af
+  content_hash: sha256:e34b9a3dd49bed45d4f691fa61125210d5cfd1378b2afbfc97ae274f53e3f2ed
 - kind: project-relative
   target: claude
   value: .claude/skills/lab-intake/apm.yml
@@ -793,7 +793,7 @@ deployments:
   owners:
   - ./skills/lab-intake
   active_owner: ./skills/lab-intake
-  content_hash: sha256:a09c581d1694111d9c2c0e2a6fbe7bbf0ce2766ca569f9fd6441e238b965588b
+  content_hash: sha256:1fd00e298da4873dac5efd20b07e49e51a7751b6e63f013890c26eab6e92c873
 - kind: project-relative
   target: claude
   value: .claude/skills/lab-intake/references/intake-template.md
@@ -820,7 +820,7 @@ deployments:
   owners:
   - ./skills/lab-register
   active_owner: ./skills/lab-register
-  content_hash: sha256:e0b87a96329da4a9320c440c9ae8c609f64f79304fa98433b24ed5c2660c74c1
+  content_hash: sha256:e17cde5e1ea43715b4c3c8a434ae54a471081441979191f6b24bac21cbf0603c
 - kind: project-relative
   target: claude
   value: .claude/skills/lab-register/apm.yml
@@ -829,7 +829,7 @@ deployments:
   owners:
   - ./skills/lab-register
   active_owner: ./skills/lab-register
-  content_hash: sha256:98288c71b9f339ebdb235ffd46da6616733ef5e78a8224ca95779da66bc4f2b6
+  content_hash: sha256:e523afd763a9386f7b688b1d3101bee0f9fe423e8a4fbc768366c13f2b1b3bdf
 - kind: project-relative
   target: claude
   value: .claude/skills/lab-scaffold
@@ -847,7 +847,7 @@ deployments:
   owners:
   - ./skills/lab-scaffold
   active_owner: ./skills/lab-scaffold
-  content_hash: sha256:179f69b3d894ec37dda72857db21e9cd1d0f97d5c4dbcce8e0b22b0b98b15441
+  content_hash: sha256:106dbc8d2216481a058ecaca3adff76bdbd7d40144207e458551e12c5b0a1585
 - kind: project-relative
   target: claude
   value: .claude/skills/lab-scaffold/apm.yml
@@ -856,7 +856,7 @@ deployments:
   owners:
   - ./skills/lab-scaffold
   active_owner: ./skills/lab-scaffold
-  content_hash: sha256:3f2cb3af1dcfa5a09641295256d399931816de0b2bd69e9c6b41f7548fac3611
+  content_hash: sha256:b8921e905a4fe22e6cf3656f4b416945c3185cb569e5eee3b11b5eeadaec91a2
 - kind: project-relative
   target: claude
   value: .claude/skills/lab-scaffold/references/layout-contract.md
