@@ -82,7 +82,7 @@ To use the skills from another checkout, add this repository as a Claude Code pl
 /plugin install lab-conversion@data-ingest-task-force
 ```
 
-To start one, give your agent the default prompt below, filled in:
+To start one, open a session on the most capable model your agent offers, at its highest reasoning effort. The skills check both before doing any work, and ask whether to stop when either falls short. Then give your agent the default prompt below, filled in:
 
 ```text
 Please set up a new conversion for the <lab> lab, working through the

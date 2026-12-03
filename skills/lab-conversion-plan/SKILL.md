@@ -11,6 +11,10 @@ The plan exists for the coding agent, not the requester. Its purpose is to make 
 
 Work from the intake record. If there is no intake yet, run the lab-intake skill first.
 
+## Run settings
+
+This skill runs only on the most capable model the agent offers, at its highest reasoning effort. Before Step 1, make the check under "Run settings" in `../lab-intake/SKILL.md`, relative to this skill's directory. It says what to do when the session is set otherwise.
+
 ## Step 1: Pin down the standard decision
 
 The target standard is the requester's decision. Treat the standard the intake names as the specification, and read `references/standards.md` to understand what implementing it entails.

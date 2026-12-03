@@ -50,7 +50,7 @@ Instructions for AI coding agents working in this repository, whatever the tool 
 
 ### The new-conversion skills
 
-Setting up a new lab or project runs through these skills, in order. Each one closes by following `suggest-skill-fixes`, so what the conversion taught gets generalized back into them (see "Changing the skills").
+Setting up a new lab or project runs through these skills, in order. Each one closes by following `suggest-skill-fixes`, so what the conversion taught gets generalized back into them (see "Changing the skills"). Each one runs only on the most capable model the agent offers, at its highest reasoning effort, and opens by checking the session against that (see "Run settings" in `skills/lab-intake/SKILL.md`).
 
 1. `lab-intake` normalizes the provided description (papers, source-data tree, metadata, target standard, dandiset ids, prior scripts) into a structured intake record, and starts the verbatim prompt record under `labs/<lab>/prompts/`.
 2. `lab-conversion-plan` pins down the requester's data-standard decision (NWB, or BIDS BEP047) and drafts the source-to-output mapping plus an example of how the expected output appears, for sign-off before any code is written. The requester owns the strategy. The plan exists so the scripts get written correctly.
