@@ -11,6 +11,10 @@ The plan exists for the coding agent, not the requester. Its purpose is to make 
 
 Work from the intake record. If there is no intake yet, run the lab-intake skill first.
 
+## Run settings
+
+This skill runs only on the most capable model the agent offers, at its highest reasoning effort. Before Step 1, make the check under "Run settings" in `../lab-intake/SKILL.md`, relative to this skill's directory. It says what to do when the session is set otherwise.
+
 ## Step 1: Pin down the standard decision
 
 The target standard is the requester's decision. Treat the standard the intake names as the specification, and read `references/standards.md` to understand what implementing it entails.
@@ -81,3 +85,7 @@ For NWB targets this list is the skeleton of the lab's future `code/config.yaml`
 Assemble steps 1 through 4 into one plan and present it for review, open questions first and any standard or granularity recommendation clearly marked as the requester's to decide. Do not run lab-scaffold until the requester approves. Quote the approval and any corrections into `labs/<lab>/prompts/initial.md` as further `## Request N` sections, so the record explains why the lab looks the way it does.
 
 Commit the approved plan beside that record in `labs/<lab>/prompts/`, never at the lab root (Sanes precedent: `prompts/big-arena-2024-12-plan.md`). Its mapping and outline also become `code/README.md` and the golden test, and its open questions become `OPEN_QUESTIONS.md`. A change to the approved mapping found during implementation goes back to the requester as an open question. Once confirmed, it is listed in the plan as an amendment, with a pointer to the quoted confirmation.
+
+## Closing step
+
+At the end, if `../suggest-skill-fixes/SKILL.md` exists relative to this skill's directory, follow it. It applies whenever this run showed the skill's guidance to be wrong, stale or incomplete, or a strategy worked out better than the one recommended here. "Changing the skills" in `AGENTS.md` decides what lands and who signs off.

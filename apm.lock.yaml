@@ -1,0 +1,1192 @@
+lockfile_version: '4'
+apm_version: 0.39.3
+manifest_targets:
+- agent-skills
+- claude
+dependencies:
+- repo_url: _local/lab-conversion-plan
+  name: lab-conversion-plan
+  version: 0.2.0
+  package_type: hybrid
+  deployed_files:
+  - .agents/skills/lab-conversion-plan
+  - .agents/skills/lab-conversion-plan/SKILL.md
+  - .agents/skills/lab-conversion-plan/apm.yml
+  - .agents/skills/lab-conversion-plan/references/standards.md
+  - .claude/skills/lab-conversion-plan
+  - .claude/skills/lab-conversion-plan/SKILL.md
+  - .claude/skills/lab-conversion-plan/apm.yml
+  - .claude/skills/lab-conversion-plan/references/standards.md
+  deployed_file_hashes:
+    .agents/skills/lab-conversion-plan/SKILL.md: sha256:eaef7ab16ea6a149c13d08b04c4ce04a7065a610f7233e9df76101546541a55d
+    .agents/skills/lab-conversion-plan/apm.yml: sha256:dd27faccb8c0e1568485510947912aeeb4cdda74f63b58dfc7dfec418e08d0f1
+    .agents/skills/lab-conversion-plan/references/standards.md: sha256:d2153323145e9bfb321b582b36232a4bac182c3f40724c53a02515e03b92a56c
+    .claude/skills/lab-conversion-plan/SKILL.md: sha256:eaef7ab16ea6a149c13d08b04c4ce04a7065a610f7233e9df76101546541a55d
+    .claude/skills/lab-conversion-plan/apm.yml: sha256:dd27faccb8c0e1568485510947912aeeb4cdda74f63b58dfc7dfec418e08d0f1
+    .claude/skills/lab-conversion-plan/references/standards.md: sha256:d2153323145e9bfb321b582b36232a4bac182c3f40724c53a02515e03b92a56c
+  source: local
+  local_path: ./skills/lab-conversion-plan
+  content_hash: sha256:bd3cfec7f211448d45d67ddc195f0ed9751e8b56085d7b5023c88759476cdd4b
+  declared_license: MIT
+- repo_url: _local/lab-intake
+  name: lab-intake
+  version: 0.2.0
+  package_type: hybrid
+  deployed_files:
+  - .agents/skills/lab-intake
+  - .agents/skills/lab-intake/SKILL.md
+  - .agents/skills/lab-intake/apm.yml
+  - .agents/skills/lab-intake/references/intake-template.md
+  - .claude/skills/lab-intake
+  - .claude/skills/lab-intake/SKILL.md
+  - .claude/skills/lab-intake/apm.yml
+  - .claude/skills/lab-intake/references/intake-template.md
+  deployed_file_hashes:
+    .agents/skills/lab-intake/SKILL.md: sha256:e34b9a3dd49bed45d4f691fa61125210d5cfd1378b2afbfc97ae274f53e3f2ed
+    .agents/skills/lab-intake/apm.yml: sha256:1fd00e298da4873dac5efd20b07e49e51a7751b6e63f013890c26eab6e92c873
+    .agents/skills/lab-intake/references/intake-template.md: sha256:1f322fa8c173e1d1fed969b30a54654777a4ee3ba8e81e6217b44574e4050ba2
+    .claude/skills/lab-intake/SKILL.md: sha256:e34b9a3dd49bed45d4f691fa61125210d5cfd1378b2afbfc97ae274f53e3f2ed
+    .claude/skills/lab-intake/apm.yml: sha256:1fd00e298da4873dac5efd20b07e49e51a7751b6e63f013890c26eab6e92c873
+    .claude/skills/lab-intake/references/intake-template.md: sha256:1f322fa8c173e1d1fed969b30a54654777a4ee3ba8e81e6217b44574e4050ba2
+  source: local
+  local_path: ./skills/lab-intake
+  content_hash: sha256:71b974c16f36ea907fb20d6f43ec09d445048f97010462156899b5355d50bc3f
+  declared_license: MIT
+- repo_url: _local/lab-register
+  name: lab-register
+  version: 0.2.0
+  package_type: hybrid
+  deployed_files:
+  - .agents/skills/lab-register
+  - .agents/skills/lab-register/SKILL.md
+  - .agents/skills/lab-register/apm.yml
+  - .claude/skills/lab-register
+  - .claude/skills/lab-register/SKILL.md
+  - .claude/skills/lab-register/apm.yml
+  deployed_file_hashes:
+    .agents/skills/lab-register/SKILL.md: sha256:e17cde5e1ea43715b4c3c8a434ae54a471081441979191f6b24bac21cbf0603c
+    .agents/skills/lab-register/apm.yml: sha256:e523afd763a9386f7b688b1d3101bee0f9fe423e8a4fbc768366c13f2b1b3bdf
+    .claude/skills/lab-register/SKILL.md: sha256:e17cde5e1ea43715b4c3c8a434ae54a471081441979191f6b24bac21cbf0603c
+    .claude/skills/lab-register/apm.yml: sha256:e523afd763a9386f7b688b1d3101bee0f9fe423e8a4fbc768366c13f2b1b3bdf
+  source: local
+  local_path: ./skills/lab-register
+  content_hash: sha256:4d26208479f3ef4a0da501cbec791d7ca552f28fedd849e0a9b408ce796e19c7
+  declared_license: MIT
+- repo_url: _local/lab-scaffold
+  name: lab-scaffold
+  version: 0.2.0
+  package_type: hybrid
+  deployed_files:
+  - .agents/skills/lab-scaffold
+  - .agents/skills/lab-scaffold/SKILL.md
+  - .agents/skills/lab-scaffold/apm.yml
+  - .agents/skills/lab-scaffold/references/layout-contract.md
+  - .claude/skills/lab-scaffold
+  - .claude/skills/lab-scaffold/SKILL.md
+  - .claude/skills/lab-scaffold/apm.yml
+  - .claude/skills/lab-scaffold/references/layout-contract.md
+  deployed_file_hashes:
+    .agents/skills/lab-scaffold/SKILL.md: sha256:106dbc8d2216481a058ecaca3adff76bdbd7d40144207e458551e12c5b0a1585
+    .agents/skills/lab-scaffold/apm.yml: sha256:b8921e905a4fe22e6cf3656f4b416945c3185cb569e5eee3b11b5eeadaec91a2
+    .agents/skills/lab-scaffold/references/layout-contract.md: sha256:e8b28ecdf2c2cac51051d866549c715f7c28198a2877a14d053a7fc6f3996c48
+    .claude/skills/lab-scaffold/SKILL.md: sha256:106dbc8d2216481a058ecaca3adff76bdbd7d40144207e458551e12c5b0a1585
+    .claude/skills/lab-scaffold/apm.yml: sha256:b8921e905a4fe22e6cf3656f4b416945c3185cb569e5eee3b11b5eeadaec91a2
+    .claude/skills/lab-scaffold/references/layout-contract.md: sha256:e8b28ecdf2c2cac51051d866549c715f7c28198a2877a14d053a7fc6f3996c48
+  source: local
+  local_path: ./skills/lab-scaffold
+  content_hash: sha256:666d678467c1cd7d5e0be217cb93b1b55d6f38e7be60049dc893ffce557e2e14
+  declared_license: MIT
+- repo_url: catalystneuro/claude-skills
+  name: nwb-convert
+  host: github.com
+  resolved_commit: ea2405e39efbdf324a5fcd77aed05bb1787b260d
+  resolved_ref: ea2405e39efbdf324a5fcd77aed05bb1787b260d
+  version: unknown
+  virtual_path: nwb-convert
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/nwb-convert
+  - .agents/skills/nwb-convert/LICENSE
+  - .agents/skills/nwb-convert/SKILL.md
+  - .agents/skills/nwb-convert/knowledge/conversion-patterns.md
+  - .agents/skills/nwb-convert/knowledge/external-resources.md
+  - .agents/skills/nwb-convert/knowledge/ndx-anatomical-localization.md
+  - .agents/skills/nwb-convert/knowledge/ndx-fiber-photometry.md
+  - .agents/skills/nwb-convert/knowledge/ndx-optogenetics.md
+  - .agents/skills/nwb-convert/knowledge/ndx-pose.md
+  - .agents/skills/nwb-convert/knowledge/neuroconv-interfaces.yaml
+  - .agents/skills/nwb-convert/knowledge/nwb-best-practices.md
+  - .agents/skills/nwb-convert/knowledge/pynwb-advanced-io.md
+  - .agents/skills/nwb-convert/knowledge/pynwb-behavior.md
+  - .agents/skills/nwb-convert/knowledge/pynwb-icephys.md
+  - .agents/skills/nwb-convert/knowledge/pynwb-images.md
+  - .agents/skills/nwb-convert/knowledge/pynwb-ophys-advanced.md
+  - .agents/skills/nwb-convert/knowledge/repo-structure.md
+  - .agents/skills/nwb-convert/knowledge/stacked-prs.md
+  - .agents/skills/nwb-convert/knowledge/value-meanings.md
+  - .agents/skills/nwb-convert/phases/01-intake.md
+  - .agents/skills/nwb-convert/phases/02-data-inspection.md
+  - .agents/skills/nwb-convert/phases/03-metadata.md
+  - .agents/skills/nwb-convert/phases/04-sync.md
+  - .agents/skills/nwb-convert/phases/05-code-generation.md
+  - .agents/skills/nwb-convert/phases/06-ontology-annotation.md
+  - .agents/skills/nwb-convert/phases/07-testing.md
+  - .agents/skills/nwb-convert/phases/08-local-notebook.md
+  - .agents/skills/nwb-convert/phases/09-dandi-upload.md
+  - .agents/skills/nwb-convert/phases/10-dandi-metadata.md
+  - .agents/skills/nwb-convert/phases/11-notebook-generation.md
+  - .agents/skills/nwb-convert/tools/fetch_paper.py
+  - .agents/skills/nwb-convert/tools/update_neuroconv_interfaces.py
+  - .claude/skills/nwb-convert
+  - .claude/skills/nwb-convert/LICENSE
+  - .claude/skills/nwb-convert/SKILL.md
+  - .claude/skills/nwb-convert/knowledge/conversion-patterns.md
+  - .claude/skills/nwb-convert/knowledge/external-resources.md
+  - .claude/skills/nwb-convert/knowledge/ndx-anatomical-localization.md
+  - .claude/skills/nwb-convert/knowledge/ndx-fiber-photometry.md
+  - .claude/skills/nwb-convert/knowledge/ndx-optogenetics.md
+  - .claude/skills/nwb-convert/knowledge/ndx-pose.md
+  - .claude/skills/nwb-convert/knowledge/neuroconv-interfaces.yaml
+  - .claude/skills/nwb-convert/knowledge/nwb-best-practices.md
+  - .claude/skills/nwb-convert/knowledge/pynwb-advanced-io.md
+  - .claude/skills/nwb-convert/knowledge/pynwb-behavior.md
+  - .claude/skills/nwb-convert/knowledge/pynwb-icephys.md
+  - .claude/skills/nwb-convert/knowledge/pynwb-images.md
+  - .claude/skills/nwb-convert/knowledge/pynwb-ophys-advanced.md
+  - .claude/skills/nwb-convert/knowledge/repo-structure.md
+  - .claude/skills/nwb-convert/knowledge/stacked-prs.md
+  - .claude/skills/nwb-convert/knowledge/value-meanings.md
+  - .claude/skills/nwb-convert/phases/01-intake.md
+  - .claude/skills/nwb-convert/phases/02-data-inspection.md
+  - .claude/skills/nwb-convert/phases/03-metadata.md
+  - .claude/skills/nwb-convert/phases/04-sync.md
+  - .claude/skills/nwb-convert/phases/05-code-generation.md
+  - .claude/skills/nwb-convert/phases/06-ontology-annotation.md
+  - .claude/skills/nwb-convert/phases/07-testing.md
+  - .claude/skills/nwb-convert/phases/08-local-notebook.md
+  - .claude/skills/nwb-convert/phases/09-dandi-upload.md
+  - .claude/skills/nwb-convert/phases/10-dandi-metadata.md
+  - .claude/skills/nwb-convert/phases/11-notebook-generation.md
+  - .claude/skills/nwb-convert/tools/fetch_paper.py
+  - .claude/skills/nwb-convert/tools/update_neuroconv_interfaces.py
+  deployed_file_hashes:
+    .agents/skills/nwb-convert/LICENSE: sha256:d381b53e6a7a1074aa7b27ae041e5f55d6eec18ccf169062a68db824fa61e67e
+    .agents/skills/nwb-convert/SKILL.md: sha256:8a3e07be78e27547196a14725704b6ee565f8bad4de100ceb33f64b45ee834d7
+    .agents/skills/nwb-convert/knowledge/conversion-patterns.md: sha256:2f9637c16e24393256d22f32ff3a4e30bd0047c13faeac5f7bf0589c6d26eaec
+    .agents/skills/nwb-convert/knowledge/external-resources.md: sha256:ad51da28250507ec0535f81958eeef989cbf916371f3d08ab10df61e9ed2480b
+    .agents/skills/nwb-convert/knowledge/ndx-anatomical-localization.md: sha256:c269a388cc37f05379c0114df7d028dace0392b1628237288a4fe44a7d87be1b
+    .agents/skills/nwb-convert/knowledge/ndx-fiber-photometry.md: sha256:08b684f5c8401e956ab1e98badf01beb898cfd0a6729463c74ee2ba5d51d3576
+    .agents/skills/nwb-convert/knowledge/ndx-optogenetics.md: sha256:ceb4b0930745bc41df7fbbaba8261bdc3aae92a4f8e269e0bab6c67f22baad6a
+    .agents/skills/nwb-convert/knowledge/ndx-pose.md: sha256:0b1b1cd77dcfcbcd397f7700e040883ab5bffc9d5a3d63627a9cb0ab02e83a00
+    .agents/skills/nwb-convert/knowledge/neuroconv-interfaces.yaml: sha256:c4e26cdc8bff591c3492c562e6b78034b529292a9d7f8e99fd24c104a7d3551b
+    .agents/skills/nwb-convert/knowledge/nwb-best-practices.md: sha256:89f20fb405102e775e45dfa36b8cfb3eb092a86160eab7de3beef6b79005c3f4
+    .agents/skills/nwb-convert/knowledge/pynwb-advanced-io.md: sha256:764df7c84f922f4d43fe6e3837ba1f2d9216b94135ec27b158a36217c9b402eb
+    .agents/skills/nwb-convert/knowledge/pynwb-behavior.md: sha256:92696863bd853acf9018480dcdd752f269fc597cbd73bc8b7a9bfe67f0de4fba
+    .agents/skills/nwb-convert/knowledge/pynwb-icephys.md: sha256:bc0cf6258e6ee7a895e71b1e971744d167926f16b964a53301f177b9960cc377
+    .agents/skills/nwb-convert/knowledge/pynwb-images.md: sha256:5b9c6e2bf9a959ee876cdc58e2ec227ba6e8465763f4b39b2e9f52bcaece4766
+    .agents/skills/nwb-convert/knowledge/pynwb-ophys-advanced.md: sha256:df813a2c94b305cc38e224d90e57a563c34ebb6fe097f730c4832029cbc4b367
+    .agents/skills/nwb-convert/knowledge/repo-structure.md: sha256:fae1b3461960fea4c551ea04dbfea51539beff4f7b7abdaeb146ab82b8435f28
+    .agents/skills/nwb-convert/knowledge/stacked-prs.md: sha256:6c3192f8150f8370095f7ab1827a3de565cff5cceffed6395df0bb3a4cdebd0a
+    .agents/skills/nwb-convert/knowledge/value-meanings.md: sha256:df99517ffb60570daca7931ead2399e07b0bd54ac2e7d73102accd9bb3d85697
+    .agents/skills/nwb-convert/phases/01-intake.md: sha256:35e342b922c8e39063fc6535ec47d2aa038d041427c7f1cdd7539b4cd283118e
+    .agents/skills/nwb-convert/phases/02-data-inspection.md: sha256:ca149aba2caba273cf2e6c4a45b566e9dc7b6d650219c71311d79f29dd099fd2
+    .agents/skills/nwb-convert/phases/03-metadata.md: sha256:f19fcb3e96ddf075524a31aba0a0e196298215de4447e3bedc05f516c4099b48
+    .agents/skills/nwb-convert/phases/04-sync.md: sha256:262a74b8c50aa63823765c77b8a8de79837b2503f9c5a5ce21c17858a1b7ed51
+    .agents/skills/nwb-convert/phases/05-code-generation.md: sha256:6145eef98b693d7884beaefeff0455d1ce9259ebd694915c99b29d7081f1bc73
+    .agents/skills/nwb-convert/phases/06-ontology-annotation.md: sha256:39af35228de908f3d2d6dda60de1b300d913e6e23d54286a3e83bb82bddfbc68
+    .agents/skills/nwb-convert/phases/07-testing.md: sha256:01f33681e91bd43550ad92a86533290aafe743e86137857726ff87ab365ce9cf
+    .agents/skills/nwb-convert/phases/08-local-notebook.md: sha256:eba8aa7d046c405b9fda12befb0be81e976b20900852fc04ed10123f22036f90
+    .agents/skills/nwb-convert/phases/09-dandi-upload.md: sha256:d04dd7b730bbc19204ae715c0cfa615cd0288daecabe1593113927fbd35e7c75
+    .agents/skills/nwb-convert/phases/10-dandi-metadata.md: sha256:2b635aa6a0a82c056566629fb84dfc19a848ace8bb5f1287a71ad73f431a6924
+    .agents/skills/nwb-convert/phases/11-notebook-generation.md: sha256:8d5f322b3c19eff494f082bc891ca8a4e40cad35e665d23131e38ecd1d2ed466
+    .agents/skills/nwb-convert/tools/fetch_paper.py: sha256:bbc9b40da0d1c2f7a7352359f3932a623d9a1f2e76831a1aa8868de7efc747b6
+    .agents/skills/nwb-convert/tools/update_neuroconv_interfaces.py: sha256:7b475ab1c851d3e4d72b77cd7dd2c68d8f6cc1a775caf6e769cff24fa3827d90
+    .claude/skills/nwb-convert/LICENSE: sha256:d381b53e6a7a1074aa7b27ae041e5f55d6eec18ccf169062a68db824fa61e67e
+    .claude/skills/nwb-convert/SKILL.md: sha256:8a3e07be78e27547196a14725704b6ee565f8bad4de100ceb33f64b45ee834d7
+    .claude/skills/nwb-convert/knowledge/conversion-patterns.md: sha256:2f9637c16e24393256d22f32ff3a4e30bd0047c13faeac5f7bf0589c6d26eaec
+    .claude/skills/nwb-convert/knowledge/external-resources.md: sha256:ad51da28250507ec0535f81958eeef989cbf916371f3d08ab10df61e9ed2480b
+    .claude/skills/nwb-convert/knowledge/ndx-anatomical-localization.md: sha256:c269a388cc37f05379c0114df7d028dace0392b1628237288a4fe44a7d87be1b
+    .claude/skills/nwb-convert/knowledge/ndx-fiber-photometry.md: sha256:08b684f5c8401e956ab1e98badf01beb898cfd0a6729463c74ee2ba5d51d3576
+    .claude/skills/nwb-convert/knowledge/ndx-optogenetics.md: sha256:ceb4b0930745bc41df7fbbaba8261bdc3aae92a4f8e269e0bab6c67f22baad6a
+    .claude/skills/nwb-convert/knowledge/ndx-pose.md: sha256:0b1b1cd77dcfcbcd397f7700e040883ab5bffc9d5a3d63627a9cb0ab02e83a00
+    .claude/skills/nwb-convert/knowledge/neuroconv-interfaces.yaml: sha256:c4e26cdc8bff591c3492c562e6b78034b529292a9d7f8e99fd24c104a7d3551b
+    .claude/skills/nwb-convert/knowledge/nwb-best-practices.md: sha256:89f20fb405102e775e45dfa36b8cfb3eb092a86160eab7de3beef6b79005c3f4
+    .claude/skills/nwb-convert/knowledge/pynwb-advanced-io.md: sha256:764df7c84f922f4d43fe6e3837ba1f2d9216b94135ec27b158a36217c9b402eb
+    .claude/skills/nwb-convert/knowledge/pynwb-behavior.md: sha256:92696863bd853acf9018480dcdd752f269fc597cbd73bc8b7a9bfe67f0de4fba
+    .claude/skills/nwb-convert/knowledge/pynwb-icephys.md: sha256:bc0cf6258e6ee7a895e71b1e971744d167926f16b964a53301f177b9960cc377
+    .claude/skills/nwb-convert/knowledge/pynwb-images.md: sha256:5b9c6e2bf9a959ee876cdc58e2ec227ba6e8465763f4b39b2e9f52bcaece4766
+    .claude/skills/nwb-convert/knowledge/pynwb-ophys-advanced.md: sha256:df813a2c94b305cc38e224d90e57a563c34ebb6fe097f730c4832029cbc4b367
+    .claude/skills/nwb-convert/knowledge/repo-structure.md: sha256:fae1b3461960fea4c551ea04dbfea51539beff4f7b7abdaeb146ab82b8435f28
+    .claude/skills/nwb-convert/knowledge/stacked-prs.md: sha256:6c3192f8150f8370095f7ab1827a3de565cff5cceffed6395df0bb3a4cdebd0a
+    .claude/skills/nwb-convert/knowledge/value-meanings.md: sha256:df99517ffb60570daca7931ead2399e07b0bd54ac2e7d73102accd9bb3d85697
+    .claude/skills/nwb-convert/phases/01-intake.md: sha256:35e342b922c8e39063fc6535ec47d2aa038d041427c7f1cdd7539b4cd283118e
+    .claude/skills/nwb-convert/phases/02-data-inspection.md: sha256:ca149aba2caba273cf2e6c4a45b566e9dc7b6d650219c71311d79f29dd099fd2
+    .claude/skills/nwb-convert/phases/03-metadata.md: sha256:f19fcb3e96ddf075524a31aba0a0e196298215de4447e3bedc05f516c4099b48
+    .claude/skills/nwb-convert/phases/04-sync.md: sha256:262a74b8c50aa63823765c77b8a8de79837b2503f9c5a5ce21c17858a1b7ed51
+    .claude/skills/nwb-convert/phases/05-code-generation.md: sha256:6145eef98b693d7884beaefeff0455d1ce9259ebd694915c99b29d7081f1bc73
+    .claude/skills/nwb-convert/phases/06-ontology-annotation.md: sha256:39af35228de908f3d2d6dda60de1b300d913e6e23d54286a3e83bb82bddfbc68
+    .claude/skills/nwb-convert/phases/07-testing.md: sha256:01f33681e91bd43550ad92a86533290aafe743e86137857726ff87ab365ce9cf
+    .claude/skills/nwb-convert/phases/08-local-notebook.md: sha256:eba8aa7d046c405b9fda12befb0be81e976b20900852fc04ed10123f22036f90
+    .claude/skills/nwb-convert/phases/09-dandi-upload.md: sha256:d04dd7b730bbc19204ae715c0cfa615cd0288daecabe1593113927fbd35e7c75
+    .claude/skills/nwb-convert/phases/10-dandi-metadata.md: sha256:2b635aa6a0a82c056566629fb84dfc19a848ace8bb5f1287a71ad73f431a6924
+    .claude/skills/nwb-convert/phases/11-notebook-generation.md: sha256:8d5f322b3c19eff494f082bc891ca8a4e40cad35e665d23131e38ecd1d2ed466
+    .claude/skills/nwb-convert/tools/fetch_paper.py: sha256:bbc9b40da0d1c2f7a7352359f3932a623d9a1f2e76831a1aa8868de7efc747b6
+    .claude/skills/nwb-convert/tools/update_neuroconv_interfaces.py: sha256:7b475ab1c851d3e4d72b77cd7dd2c68d8f6cc1a775caf6e769cff24fa3827d90
+  content_hash: sha256:2fcccc976a1cd50d3dd654e3eac066d6dc321fa1ebc6638a34bd12b85f2ba291
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d381b53e6a7a1074aa7b27ae041e5f55d6eec18ccf169062a68db824fa61e67e
+- repo_url: con/skills
+  name: suggest-skill-fixes
+  host: github.com
+  resolved_commit: 7ce1e6faf9a6feb2f0121c0c629e3ddb729bb14a
+  resolved_ref: 7ce1e6faf9a6feb2f0121c0c629e3ddb729bb14a
+  version: 0.2.0
+  virtual_path: skills/suggest-skill-fixes
+  is_virtual: true
+  depth: 2
+  resolved_by: _local/lab-conversion-plan
+  package_type: hybrid
+  deployed_files:
+  - .agents/skills/suggest-skill-fixes
+  - .agents/skills/suggest-skill-fixes/LICENSE
+  - .agents/skills/suggest-skill-fixes/SKILL.md
+  - .agents/skills/suggest-skill-fixes/apm.yml
+  - .claude/skills/suggest-skill-fixes
+  - .claude/skills/suggest-skill-fixes/LICENSE
+  - .claude/skills/suggest-skill-fixes/SKILL.md
+  - .claude/skills/suggest-skill-fixes/apm.yml
+  deployed_file_hashes:
+    .agents/skills/suggest-skill-fixes/LICENSE: sha256:6d623844f281c41ed5e36c42963b10a35bd1ea79a72c603737df042f37bdd95b
+    .agents/skills/suggest-skill-fixes/SKILL.md: sha256:0a062ff0c242c850af322ce2532dfadbfcae825f40b72455da8d6d1e9333a1d7
+    .agents/skills/suggest-skill-fixes/apm.yml: sha256:cb6daae65fec2d856339e9bd0b0a55d0acf38af8b47be58fdc9a2d42ab2e7e7e
+    .claude/skills/suggest-skill-fixes/LICENSE: sha256:6d623844f281c41ed5e36c42963b10a35bd1ea79a72c603737df042f37bdd95b
+    .claude/skills/suggest-skill-fixes/SKILL.md: sha256:0a062ff0c242c850af322ce2532dfadbfcae825f40b72455da8d6d1e9333a1d7
+    .claude/skills/suggest-skill-fixes/apm.yml: sha256:cb6daae65fec2d856339e9bd0b0a55d0acf38af8b47be58fdc9a2d42ab2e7e7e
+  content_hash: sha256:ef65120fcea34f3339bba86d142cd9897b3d1e31e8fd38e4a7d57cf28bb38a21
+  declared_license: MIT
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:6d623844f281c41ed5e36c42963b10a35bd1ea79a72c603737df042f37bdd95b
+deployments:
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-conversion-plan
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-conversion-plan
+  active_owner: ./skills/lab-conversion-plan
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-conversion-plan/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-conversion-plan
+  active_owner: ./skills/lab-conversion-plan
+  content_hash: sha256:eaef7ab16ea6a149c13d08b04c4ce04a7065a610f7233e9df76101546541a55d
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-conversion-plan/apm.yml
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-conversion-plan
+  active_owner: ./skills/lab-conversion-plan
+  content_hash: sha256:dd27faccb8c0e1568485510947912aeeb4cdda74f63b58dfc7dfec418e08d0f1
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-conversion-plan/references/standards.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-conversion-plan
+  active_owner: ./skills/lab-conversion-plan
+  content_hash: sha256:d2153323145e9bfb321b582b36232a4bac182c3f40724c53a02515e03b92a56c
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-intake
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-intake
+  active_owner: ./skills/lab-intake
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-intake/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-intake
+  active_owner: ./skills/lab-intake
+  content_hash: sha256:e34b9a3dd49bed45d4f691fa61125210d5cfd1378b2afbfc97ae274f53e3f2ed
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-intake/apm.yml
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-intake
+  active_owner: ./skills/lab-intake
+  content_hash: sha256:1fd00e298da4873dac5efd20b07e49e51a7751b6e63f013890c26eab6e92c873
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-intake/references/intake-template.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-intake
+  active_owner: ./skills/lab-intake
+  content_hash: sha256:1f322fa8c173e1d1fed969b30a54654777a4ee3ba8e81e6217b44574e4050ba2
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-register
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-register
+  active_owner: ./skills/lab-register
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-register/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-register
+  active_owner: ./skills/lab-register
+  content_hash: sha256:e17cde5e1ea43715b4c3c8a434ae54a471081441979191f6b24bac21cbf0603c
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-register/apm.yml
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-register
+  active_owner: ./skills/lab-register
+  content_hash: sha256:e523afd763a9386f7b688b1d3101bee0f9fe423e8a4fbc768366c13f2b1b3bdf
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-scaffold
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-scaffold
+  active_owner: ./skills/lab-scaffold
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-scaffold/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-scaffold
+  active_owner: ./skills/lab-scaffold
+  content_hash: sha256:106dbc8d2216481a058ecaca3adff76bdbd7d40144207e458551e12c5b0a1585
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-scaffold/apm.yml
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-scaffold
+  active_owner: ./skills/lab-scaffold
+  content_hash: sha256:b8921e905a4fe22e6cf3656f4b416945c3185cb569e5eee3b11b5eeadaec91a2
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/lab-scaffold/references/layout-contract.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-scaffold
+  active_owner: ./skills/lab-scaffold
+  content_hash: sha256:e8b28ecdf2c2cac51051d866549c715f7c28198a2877a14d053a7fc6f3996c48
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:d381b53e6a7a1074aa7b27ae041e5f55d6eec18ccf169062a68db824fa61e67e
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:8a3e07be78e27547196a14725704b6ee565f8bad4de100ceb33f64b45ee834d7
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/conversion-patterns.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:2f9637c16e24393256d22f32ff3a4e30bd0047c13faeac5f7bf0589c6d26eaec
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/external-resources.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:ad51da28250507ec0535f81958eeef989cbf916371f3d08ab10df61e9ed2480b
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/ndx-anatomical-localization.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:c269a388cc37f05379c0114df7d028dace0392b1628237288a4fe44a7d87be1b
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/ndx-fiber-photometry.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:08b684f5c8401e956ab1e98badf01beb898cfd0a6729463c74ee2ba5d51d3576
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/ndx-optogenetics.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:ceb4b0930745bc41df7fbbaba8261bdc3aae92a4f8e269e0bab6c67f22baad6a
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/ndx-pose.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:0b1b1cd77dcfcbcd397f7700e040883ab5bffc9d5a3d63627a9cb0ab02e83a00
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/neuroconv-interfaces.yaml
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:c4e26cdc8bff591c3492c562e6b78034b529292a9d7f8e99fd24c104a7d3551b
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/nwb-best-practices.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:89f20fb405102e775e45dfa36b8cfb3eb092a86160eab7de3beef6b79005c3f4
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/pynwb-advanced-io.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:764df7c84f922f4d43fe6e3837ba1f2d9216b94135ec27b158a36217c9b402eb
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/pynwb-behavior.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:92696863bd853acf9018480dcdd752f269fc597cbd73bc8b7a9bfe67f0de4fba
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/pynwb-icephys.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:bc0cf6258e6ee7a895e71b1e971744d167926f16b964a53301f177b9960cc377
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/pynwb-images.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:5b9c6e2bf9a959ee876cdc58e2ec227ba6e8465763f4b39b2e9f52bcaece4766
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/pynwb-ophys-advanced.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:df813a2c94b305cc38e224d90e57a563c34ebb6fe097f730c4832029cbc4b367
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/repo-structure.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:fae1b3461960fea4c551ea04dbfea51539beff4f7b7abdaeb146ab82b8435f28
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/stacked-prs.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:6c3192f8150f8370095f7ab1827a3de565cff5cceffed6395df0bb3a4cdebd0a
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/knowledge/value-meanings.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:df99517ffb60570daca7931ead2399e07b0bd54ac2e7d73102accd9bb3d85697
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/01-intake.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:35e342b922c8e39063fc6535ec47d2aa038d041427c7f1cdd7539b4cd283118e
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/02-data-inspection.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:ca149aba2caba273cf2e6c4a45b566e9dc7b6d650219c71311d79f29dd099fd2
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/03-metadata.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:f19fcb3e96ddf075524a31aba0a0e196298215de4447e3bedc05f516c4099b48
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/04-sync.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:262a74b8c50aa63823765c77b8a8de79837b2503f9c5a5ce21c17858a1b7ed51
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/05-code-generation.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:6145eef98b693d7884beaefeff0455d1ce9259ebd694915c99b29d7081f1bc73
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/06-ontology-annotation.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:39af35228de908f3d2d6dda60de1b300d913e6e23d54286a3e83bb82bddfbc68
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/07-testing.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:01f33681e91bd43550ad92a86533290aafe743e86137857726ff87ab365ce9cf
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/08-local-notebook.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:eba8aa7d046c405b9fda12befb0be81e976b20900852fc04ed10123f22036f90
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/09-dandi-upload.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:d04dd7b730bbc19204ae715c0cfa615cd0288daecabe1593113927fbd35e7c75
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/10-dandi-metadata.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:2b635aa6a0a82c056566629fb84dfc19a848ace8bb5f1287a71ad73f431a6924
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/phases/11-notebook-generation.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:8d5f322b3c19eff494f082bc891ca8a4e40cad35e665d23131e38ecd1d2ed466
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/tools/fetch_paper.py
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:bbc9b40da0d1c2f7a7352359f3932a623d9a1f2e76831a1aa8868de7efc747b6
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/nwb-convert/tools/update_neuroconv_interfaces.py
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:7b475ab1c851d3e4d72b77cd7dd2c68d8f6cc1a775caf6e769cff24fa3827d90
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/suggest-skill-fixes
+  runtime: null
+  scope: project
+  owners:
+  - con/skills/skills/suggest-skill-fixes
+  active_owner: con/skills/skills/suggest-skill-fixes
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/suggest-skill-fixes/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - con/skills/skills/suggest-skill-fixes
+  active_owner: con/skills/skills/suggest-skill-fixes
+  content_hash: sha256:6d623844f281c41ed5e36c42963b10a35bd1ea79a72c603737df042f37bdd95b
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/suggest-skill-fixes/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - con/skills/skills/suggest-skill-fixes
+  active_owner: con/skills/skills/suggest-skill-fixes
+  content_hash: sha256:0a062ff0c242c850af322ce2532dfadbfcae825f40b72455da8d6d1e9333a1d7
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/suggest-skill-fixes/apm.yml
+  runtime: null
+  scope: project
+  owners:
+  - con/skills/skills/suggest-skill-fixes
+  active_owner: con/skills/skills/suggest-skill-fixes
+  content_hash: sha256:cb6daae65fec2d856339e9bd0b0a55d0acf38af8b47be58fdc9a2d42ab2e7e7e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-conversion-plan
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-conversion-plan
+  active_owner: ./skills/lab-conversion-plan
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-conversion-plan/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-conversion-plan
+  active_owner: ./skills/lab-conversion-plan
+  content_hash: sha256:eaef7ab16ea6a149c13d08b04c4ce04a7065a610f7233e9df76101546541a55d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-conversion-plan/apm.yml
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-conversion-plan
+  active_owner: ./skills/lab-conversion-plan
+  content_hash: sha256:dd27faccb8c0e1568485510947912aeeb4cdda74f63b58dfc7dfec418e08d0f1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-conversion-plan/references/standards.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-conversion-plan
+  active_owner: ./skills/lab-conversion-plan
+  content_hash: sha256:d2153323145e9bfb321b582b36232a4bac182c3f40724c53a02515e03b92a56c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-intake
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-intake
+  active_owner: ./skills/lab-intake
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-intake/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-intake
+  active_owner: ./skills/lab-intake
+  content_hash: sha256:e34b9a3dd49bed45d4f691fa61125210d5cfd1378b2afbfc97ae274f53e3f2ed
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-intake/apm.yml
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-intake
+  active_owner: ./skills/lab-intake
+  content_hash: sha256:1fd00e298da4873dac5efd20b07e49e51a7751b6e63f013890c26eab6e92c873
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-intake/references/intake-template.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-intake
+  active_owner: ./skills/lab-intake
+  content_hash: sha256:1f322fa8c173e1d1fed969b30a54654777a4ee3ba8e81e6217b44574e4050ba2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-register
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-register
+  active_owner: ./skills/lab-register
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-register/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-register
+  active_owner: ./skills/lab-register
+  content_hash: sha256:e17cde5e1ea43715b4c3c8a434ae54a471081441979191f6b24bac21cbf0603c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-register/apm.yml
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-register
+  active_owner: ./skills/lab-register
+  content_hash: sha256:e523afd763a9386f7b688b1d3101bee0f9fe423e8a4fbc768366c13f2b1b3bdf
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-scaffold
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-scaffold
+  active_owner: ./skills/lab-scaffold
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-scaffold/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-scaffold
+  active_owner: ./skills/lab-scaffold
+  content_hash: sha256:106dbc8d2216481a058ecaca3adff76bdbd7d40144207e458551e12c5b0a1585
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-scaffold/apm.yml
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-scaffold
+  active_owner: ./skills/lab-scaffold
+  content_hash: sha256:b8921e905a4fe22e6cf3656f4b416945c3185cb569e5eee3b11b5eeadaec91a2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lab-scaffold/references/layout-contract.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/lab-scaffold
+  active_owner: ./skills/lab-scaffold
+  content_hash: sha256:e8b28ecdf2c2cac51051d866549c715f7c28198a2877a14d053a7fc6f3996c48
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:d381b53e6a7a1074aa7b27ae041e5f55d6eec18ccf169062a68db824fa61e67e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:8a3e07be78e27547196a14725704b6ee565f8bad4de100ceb33f64b45ee834d7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/conversion-patterns.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:2f9637c16e24393256d22f32ff3a4e30bd0047c13faeac5f7bf0589c6d26eaec
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/external-resources.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:ad51da28250507ec0535f81958eeef989cbf916371f3d08ab10df61e9ed2480b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/ndx-anatomical-localization.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:c269a388cc37f05379c0114df7d028dace0392b1628237288a4fe44a7d87be1b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/ndx-fiber-photometry.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:08b684f5c8401e956ab1e98badf01beb898cfd0a6729463c74ee2ba5d51d3576
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/ndx-optogenetics.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:ceb4b0930745bc41df7fbbaba8261bdc3aae92a4f8e269e0bab6c67f22baad6a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/ndx-pose.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:0b1b1cd77dcfcbcd397f7700e040883ab5bffc9d5a3d63627a9cb0ab02e83a00
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/neuroconv-interfaces.yaml
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:c4e26cdc8bff591c3492c562e6b78034b529292a9d7f8e99fd24c104a7d3551b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/nwb-best-practices.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:89f20fb405102e775e45dfa36b8cfb3eb092a86160eab7de3beef6b79005c3f4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/pynwb-advanced-io.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:764df7c84f922f4d43fe6e3837ba1f2d9216b94135ec27b158a36217c9b402eb
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/pynwb-behavior.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:92696863bd853acf9018480dcdd752f269fc597cbd73bc8b7a9bfe67f0de4fba
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/pynwb-icephys.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:bc0cf6258e6ee7a895e71b1e971744d167926f16b964a53301f177b9960cc377
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/pynwb-images.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:5b9c6e2bf9a959ee876cdc58e2ec227ba6e8465763f4b39b2e9f52bcaece4766
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/pynwb-ophys-advanced.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:df813a2c94b305cc38e224d90e57a563c34ebb6fe097f730c4832029cbc4b367
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/repo-structure.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:fae1b3461960fea4c551ea04dbfea51539beff4f7b7abdaeb146ab82b8435f28
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/stacked-prs.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:6c3192f8150f8370095f7ab1827a3de565cff5cceffed6395df0bb3a4cdebd0a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/knowledge/value-meanings.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:df99517ffb60570daca7931ead2399e07b0bd54ac2e7d73102accd9bb3d85697
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/01-intake.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:35e342b922c8e39063fc6535ec47d2aa038d041427c7f1cdd7539b4cd283118e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/02-data-inspection.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:ca149aba2caba273cf2e6c4a45b566e9dc7b6d650219c71311d79f29dd099fd2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/03-metadata.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:f19fcb3e96ddf075524a31aba0a0e196298215de4447e3bedc05f516c4099b48
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/04-sync.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:262a74b8c50aa63823765c77b8a8de79837b2503f9c5a5ce21c17858a1b7ed51
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/05-code-generation.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:6145eef98b693d7884beaefeff0455d1ce9259ebd694915c99b29d7081f1bc73
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/06-ontology-annotation.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:39af35228de908f3d2d6dda60de1b300d913e6e23d54286a3e83bb82bddfbc68
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/07-testing.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:01f33681e91bd43550ad92a86533290aafe743e86137857726ff87ab365ce9cf
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/08-local-notebook.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:eba8aa7d046c405b9fda12befb0be81e976b20900852fc04ed10123f22036f90
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/09-dandi-upload.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:d04dd7b730bbc19204ae715c0cfa615cd0288daecabe1593113927fbd35e7c75
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/10-dandi-metadata.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:2b635aa6a0a82c056566629fb84dfc19a848ace8bb5f1287a71ad73f431a6924
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/phases/11-notebook-generation.md
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:8d5f322b3c19eff494f082bc891ca8a4e40cad35e665d23131e38ecd1d2ed466
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/tools/fetch_paper.py
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:bbc9b40da0d1c2f7a7352359f3932a623d9a1f2e76831a1aa8868de7efc747b6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/nwb-convert/tools/update_neuroconv_interfaces.py
+  runtime: null
+  scope: project
+  owners:
+  - catalystneuro/claude-skills/nwb-convert
+  active_owner: catalystneuro/claude-skills/nwb-convert
+  content_hash: sha256:7b475ab1c851d3e4d72b77cd7dd2c68d8f6cc1a775caf6e769cff24fa3827d90
+- kind: project-relative
+  target: claude
+  value: .claude/skills/suggest-skill-fixes
+  runtime: null
+  scope: project
+  owners:
+  - con/skills/skills/suggest-skill-fixes
+  active_owner: con/skills/skills/suggest-skill-fixes
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/suggest-skill-fixes/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - con/skills/skills/suggest-skill-fixes
+  active_owner: con/skills/skills/suggest-skill-fixes
+  content_hash: sha256:6d623844f281c41ed5e36c42963b10a35bd1ea79a72c603737df042f37bdd95b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/suggest-skill-fixes/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - con/skills/skills/suggest-skill-fixes
+  active_owner: con/skills/skills/suggest-skill-fixes
+  content_hash: sha256:0a062ff0c242c850af322ce2532dfadbfcae825f40b72455da8d6d1e9333a1d7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/suggest-skill-fixes/apm.yml
+  runtime: null
+  scope: project
+  owners:
+  - con/skills/skills/suggest-skill-fixes
+  active_owner: con/skills/skills/suggest-skill-fixes
+  content_hash: sha256:cb6daae65fec2d856339e9bd0b0a55d0acf38af8b47be58fdc9a2d42ab2e7e7e

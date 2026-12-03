@@ -9,6 +9,10 @@ Connect a scaffolded `labs/<lab>/` codebase to everything that runs it. There ar
 
 The project key is the lab name alone, or `<lab>/<project>` when the lab has more than one collection. Use it consistently everywhere below.
 
+## Run settings
+
+This skill runs only on the most capable model the agent offers, at its highest reasoning effort. Before the first touchpoint, make the check under "Run settings" in `../lab-intake/SKILL.md`, relative to this skill's directory. It says what to do when the session is set otherwise.
+
 ## 1. `dispatch/projects.json`
 
 Add one entry. The field reference lives in `dispatch/README.md`, and the existing entries are worked examples. Points that need thought:
@@ -71,4 +75,6 @@ python3 dispatch/dispatch.py --dry-run --only <project key>
 
 The dispatch tests validate both registry files against their JSON Schemas. The dry run proves the new entry loads, templates its command, and touches nothing. Then run `pre-commit` on everything changed, and hand the branch back with the readiness state stated plainly.
 
-Before handing back, run the lab-lessons skill. If this conversion taught anything the skills should know, this is when it gets encoded.
+## Closing step
+
+At the end, if `../suggest-skill-fixes/SKILL.md` exists relative to this skill's directory, follow it. It applies whenever this run showed the skill's guidance to be wrong, stale or incomplete, or a strategy worked out better than the one recommended here. "Changing the skills" in `AGENTS.md` decides what lands and who signs off.
