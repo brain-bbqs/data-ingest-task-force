@@ -1,5 +1,5 @@
 name: lab-intake
-version: "0.2.0"
+version: "0.3.0"
 description: "Normalize a new lab's data description into an intake record and start its prompt log"
 author: Cody C. Baker
 license: MIT

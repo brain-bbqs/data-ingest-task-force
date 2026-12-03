@@ -50,9 +50,7 @@ For NWB labs, the single metadata source the converter consumes. `labs/inman/cod
 - Per-stream blocks (timeseries descriptions and units, devices, electrode groups, channel maps) matching the plan's metadata section.
 - Every unconfirmed value marked `PROVISIONAL` inline, with what would confirm it. A file-top comment says provisional values keep the conversion runnable and must be replaced with real lab metadata.
 
-BIDS labs with one or two project-wide values pass them as CLI flags instead (Kemere's `--species`), supplied at registration time through the `metadata` map in `dispatch/projects.json`. A BIDS lab with more metadata than that, or several datasets, uses a `config.yaml` too, with one block per dataset selected by a `--dataset` flag (Talmo).
-
-BIDS labs can pass simple project-wide values as CLI flags (Kemere's `--species`) through the registration `metadata` map. When a BIDS conversion has structured mappings, codebooks, or several provisional values, use `code/config.yaml` instead and name it explicitly in `convert_command`; dispatch then includes it in the conversion hash (Chang precedent).
+BIDS labs with one or two project-wide values pass them as CLI flags instead (Kemere's `--species`), supplied at registration time through the `metadata` map in `dispatch/projects.json`. A BIDS lab with more metadata than that (structured mappings, codebooks, several provisional values), or several datasets, uses a `config.yaml` too, with one block per dataset selected by a `--dataset` flag when there are several (Talmo). Name the config explicitly in `convert_command`, so that dispatch includes it in the conversion hash (Chang).
 
 ## `code/README.md`
 

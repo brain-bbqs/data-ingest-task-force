@@ -57,7 +57,6 @@ Load-bearing details, verified at PR head `61fdc19` for Talmo. Re-verify them ag
 - When no file belongs to one animal, the subject is a group. Kemere and SLAP-2M use `sub-multi`. Where animal IDs exist, a subject per unique combination works (Talmo's MouseDyad-10M: the sorted IDs joined, `sub-181313x181321`), with the roster in `participants.tsv` and `sessions.tsv`.
 - Task `_events.tsv` and `_events.json` files live beside their related media in `beh/`. The example added by bids-standard/bids-examples PR 523 is pinned at commit `ef0a1be0f314af89c6740622e17f3c94ec3a4b84` for the Chang conversion.
 - Multi-animal behavioral recordings need an explicit requester decision about the BIDS subject entity. Chang is a cohort precedent: `sub-cohort<id>` represents the dyad, its BIDS `participants.tsv` carries a comma-separated `participant_ids` link, and individual metadata is retained in a semi-standardized `sourcedata/raw/participants.tsv`. This is an available strategy, not a default for every social recording.
-- Kemere precedent for where the tree lives inside the standardized dandiset: `<standardized>/sourcedata/rawbids/`.
 
 ## DANDI requirements that apply either way
 
