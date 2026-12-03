@@ -1,6 +1,13 @@
 {
   "$schema": "./schemas/sessions.schema.json",
   "labs": {
+    "chang": {
+      "include": [
+        "sourcedata/raw/20*_*_*",
+        "sourcedata/raw/*/20*_*_*"
+      ],
+      "exclude": []
+    },
     "kemere": {
       "include": [
         "sourcedata/raw/*-Session*"

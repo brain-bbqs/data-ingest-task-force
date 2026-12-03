@@ -116,13 +116,17 @@ class IngestState:
         converted_at: str | None,
         script_sha256: str | None = None,
         uploaded: bool = False,
+        source_fingerprint: str | None = None,
     ) -> None:
-        self.converted_sessions[session_id] = {
+        record = {
             "source_path": source_path,
             "converted_at": converted_at,
             "script_sha256": script_sha256,
             "uploaded": uploaded,
         }
+        if source_fingerprint is not None:
+            record["source_fingerprint"] = source_fingerprint
+        self.converted_sessions[session_id] = record
         self.unconverted.pop(session_id, None)
 
     def mark_uploaded(self) -> None:
@@ -155,4 +159,20 @@ def hash_file(path: Path) -> str:
     """sha256 of a single file's contents, used to etag a conversion script."""
     digest = hashlib.sha256()
     digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def fingerprint_tree(path: Path, /) -> str:
+    """Cheap source-tree fingerprint for detecting added or replaced files.
+
+    Content hashing multi-gigabyte raw sessions every cron pass is too costly.
+    Relative paths, sizes, and nanosecond mtimes detect the upload changes this
+    opt-in mechanism targets without reading file bodies.
+    """
+
+    digest = hashlib.sha256()
+    for child in sorted(candidate for candidate in path.rglob("*") if candidate.is_file()):
+        stat = child.stat()
+        relative = child.relative_to(path).as_posix()
+        digest.update(f"{relative}\0{stat.st_size}\0{stat.st_mtime_ns}\n".encode())
     return digest.hexdigest()

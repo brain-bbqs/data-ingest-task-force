@@ -1,0 +1,30 @@
+[
+  {
+    "lever1_animal": "Mele",
+    "lever2_animal": "Mew",
+    "lever_animal_map": {
+      "1": "Mele",
+      "2": "Mew"
+    },
+    "levers_initial_force": 0,
+    "levers_increased_force": 0,
+    "experiment_date": "20260924",
+    "task_type": 1,
+    "pulltime_thres": 1.0,
+    "first_pull_time": 2.0
+  },
+  {
+    "lever1_animal": "Mele",
+    "lever2_animal": "Mew",
+    "lever_animal_map": {
+      "1": "Mele",
+      "2": "Mew"
+    },
+    "levers_initial_force": 0,
+    "levers_increased_force": 0,
+    "experiment_date": "20260924",
+    "task_type": 1,
+    "pulltime_thres": 1.0,
+    "first_pull_time": 4.5
+  }
+]

@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # dispatch/
 
 from registry import Project  # noqa: E402
 from sessions import SessionSpec  # noqa: E402
-from state import IngestState  # noqa: E402
+from state import IngestState, fingerprint_tree  # noqa: E402
 from tracking import TrackedImage, TrackingDataset  # noqa: E402
 
 import dispatch  # noqa: E402
@@ -146,6 +146,46 @@ def test_process_project_skips_when_nothing_new(tmp_path, monkeypatch, tracking)
         dry_run=False,
     )
     assert calls == []  # no conversion, no upload
+
+
+def test_process_project_reconverts_opted_in_session_when_source_files_change(tmp_path, monkeypatch, tracking):
+    repo_root = make_repo(tmp_path)
+    incoming_root = tmp_path / "incoming"
+    standardized_root = tmp_path / "standardized"
+    session = incoming_root / "000001" / "raw" / "ses-1"
+    session.mkdir(parents=True)
+    (session / "video.avi").write_bytes(b"video")
+
+    project = make_project(track_source_changes=True)
+    state_dir = standardized_root / "000002"
+    state = IngestState(script_sha256=dispatch.hash_file(project.script_abspath(repo_root)))
+    state.mark_converted(
+        "ses-1",
+        source_path=str(session),
+        converted_at="t",
+        source_fingerprint=fingerprint_tree(session),
+    )
+    state.save(state_dir)
+    (session / "events.json").write_text("{}\n")
+    calls = record_calls(monkeypatch)
+
+    dispatch.process_project(
+        project,
+        repo_root=repo_root,
+        incoming_root=incoming_root,
+        standardized_root=standardized_root,
+        session_spec=SESSION_SPEC,
+        tracking=tracking,
+        dandi_image=DANDI_IMAGE,
+        skip_download=True,
+        skip_upload=True,
+        dry_run=False,
+    )
+
+    (step,) = step_calls(calls)
+    assert "--overwrite" not in step[0]
+    reloaded = saved_state(tracking)
+    assert reloaded.converted_sessions["ses-1"]["source_fingerprint"] == fingerprint_tree(session)
 
 
 def test_process_project_nothing_new_skips_upload_even_when_enabled(tmp_path, monkeypatch, tracking):

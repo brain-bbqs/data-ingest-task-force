@@ -1,0 +1,3 @@
+# Chang lab BEP047 dataset
+
+Partial-friendly standardization of dyadic marmoset video and behavioral records. Each session may contain video, events, or both; later uploads add missing modalities under the same cohort/session identity.

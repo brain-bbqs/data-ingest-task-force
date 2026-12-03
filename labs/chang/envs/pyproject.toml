@@ -1,0 +1,25 @@
+# Loose, intentionally unpinned dependency declaration. The container resolves
+# it afresh and its image digest is the reproducibility lock; no lockfile is
+# maintained alongside this file.
+
+[project]
+name = "chang-u01da063534-ingest"
+version = "0.1.0"
+description = "Convert Chang-lab dyadic video and events into BIDS BEP047."
+requires-python = ">=3.10"
+dependencies = [
+  "pyyaml",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=7",
+]
+
+[tool.setuptools]
+py-modules = []
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"

@@ -1,0 +1,36 @@
+# Project-wide metadata and naming policy for the Chang BEP047 conversion.
+#
+# PROVISIONAL values keep partial-session conversion runnable. Replace them
+# before treating the standardized dataset as final. Each marker points to the
+# corresponding entry in ../OPEN_QUESTIONS.md.
+
+project:
+  name: Toward comprehensive models of naturalistic cooperation and competition in primates
+  grant_award_number: U01DA063534
+  institution: Yale University
+  principal_investigator: Steve Chang
+  experimenters:
+    - Taylor Wise
+    - Jeffrey Walker
+  metadata_contact: Taylor Wise
+  species: Callithrix jacchus  # PROVISIONAL Q2: confirm the exact marmoset species.
+  timezone: America/New_York  # PROVISIONAL Q6: confirm the acquisition timezone.
+  default_task: unknown  # PROVISIONAL Q4: used when no task folder is present.
+
+bids:
+  version: 1.10.0
+  bep047_example_commit: ef0a1be0f314af89c6740622e17f3c94ec3a4b84
+  output_subdirectory: sourcedata/rawbids
+  normalized_participants_subdirectory: sourcedata/raw
+
+events:
+  # PROVISIONAL Q3: accepted for now. All source times remain in the TSV so a
+  # later clock correction is auditable.
+  trial_timestamps_are_relative: true
+  first_trial_offset_seconds: 0.0
+  # PROVISIONAL Q4: meanings are not yet known. Numeric values are preserved in
+  # the `value` column and are intentionally not assigned guessed labels.
+  behavior_event_labels: {}
+  task_type_labels: {}
+  rewarded_labels: {}
+  pull_or_release_labels: {}

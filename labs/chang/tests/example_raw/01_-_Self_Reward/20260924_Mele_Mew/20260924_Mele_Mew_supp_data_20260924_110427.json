@@ -1,0 +1,11 @@
+{
+  "manual_reward_times": [
+    {
+      "pump": 1,
+      "time_s": 0.5
+    }
+  ],
+  "teensy_port": "COM8",
+  "pump_port": "COM4",
+  "pump_system": 2
+}

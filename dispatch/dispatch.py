@@ -21,6 +21,22 @@ registered project (see projects.json), one session at a time:
 --skip-download keeps the older mode for a full local copy: sessions found
 on disk, converted in one invocation, and uploaded once.
 
+  1. ``dandi download`` the incoming dandiset into ``<incoming-root>/<id>``.
+  2. Diff its sessions (dispatch/sessions.json's spec for the project)
+     against the project's manifest to find sessions that haven't been
+     converted yet with the current script. Projects that opt into source
+     tracking also revisit known sessions whose files changed.
+  3. If there's new work (or the conversion script itself changed), run the
+     lab's conversion command, writing into ``<standardized-root>/<id>``.
+     If the project names a container_image, the command runs inside it
+     (via Apptainer) rather than directly on the runner host -- the image
+     holds only the lab's runtime environment (e.g. ffmpeg), not the code
+     or data, which are bind-mounted in at the same host paths.
+  4. ``dandi upload`` the standardized directory (first fetching just its
+     dandiset.yaml, since ``dandi upload`` needs one already on disk to
+     know which dandiset it's uploading to). Skipped entirely when step 3
+     had nothing to do -- upload's no-op check still re-checksums the whole
+     local dandiset every pass (DANDI_CACHE=ignore), which is not free.
 Every external tool this script drives -- dandi and each lab's own
 conversion script -- runs inside an Apptainer container, not directly on
 the runner host: downloads and uploads in --dandi-image (default: this repo's
@@ -83,7 +99,7 @@ from remote import (
     published_sessions,
 )
 from sessions import SessionSpec, discover_sessions, load_session_specs
-from state import IngestState, hash_file, manifest_filename
+from state import IngestState, fingerprint_tree, hash_file, manifest_filename
 from tracking import TrackedImage, TrackingDataset, TrackingError
 
 log = logging.getLogger("dispatch")
@@ -592,6 +608,22 @@ def process_local(
     session_paths_by_id = {p.name: p for p in discovered_paths}
     discovered = list(session_paths_by_id)
     new_sessions = state.new_sessions(discovered)
+    source_fingerprints = (
+        {session_id: fingerprint_tree(path) for session_id, path in session_paths_by_id.items()}
+        if project.track_source_changes
+        else {}
+    )
+    changed_sessions = (
+        [
+            session_id
+            for session_id in discovered
+            if session_id in state.converted_sessions
+            and state.converted_sessions[session_id].get("source_fingerprint") != source_fingerprints[session_id]
+        ]
+        if project.track_source_changes
+        else []
+    )
+    pending_sessions = [session_id for session_id in discovered if session_id in set(new_sessions + changed_sessions)]
 
     upload_kwargs = dict(
         project=project,
@@ -601,7 +633,7 @@ def process_local(
         dandi_image=dandi_image,
         dry_run=dry_run,
     )
-    if not new_sessions and not script_changed:
+    if not pending_sessions and not script_changed:
         if not state.upload_pending or skip_upload:
             # No upload either: without a pending mark, the last upload
             # succeeded, and re-checking costs a full local re-checksum of the
@@ -625,9 +657,17 @@ def process_local(
             len(discovered),
         )
     else:
-        log.info("[%s] %d new session(s): %s", project.key, len(new_sessions), ", ".join(new_sessions))
+        if new_sessions:
+            log.info("[%s] %d new session(s): %s", project.key, len(new_sessions), ", ".join(new_sessions))
+        if changed_sessions:
+            log.info(
+                "[%s] %d source-changed session(s): %s",
+                project.key,
+                len(changed_sessions),
+                ", ".join(changed_sessions),
+            )
 
-    touched = discovered if script_changed else new_sessions
+    touched = discovered if script_changed else pending_sessions
     unconverted = convert(
         project,
         repo_root=repo_root,
@@ -650,6 +690,9 @@ def process_local(
             source_path=str(session_paths_by_id[session_id]),
             converted_at=converted_at,
             script_sha256=current_hash,
+            source_fingerprint=(
+                fingerprint_tree(session_paths_by_id[session_id]) if project.track_source_changes else None
+            ),
         )
     if current_hash is not None:
         state.script_sha256 = current_hash

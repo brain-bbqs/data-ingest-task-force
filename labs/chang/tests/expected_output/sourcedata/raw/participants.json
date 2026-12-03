@@ -1,0 +1,8 @@
+{
+  "Description": "Semi-standardized individual-level metadata retained outside the cohort-level BIDS tree.",
+  "Source": "Incoming sourcedata/raw/participants.tsv or legacy SubjectRecord.csv.",
+  "species": {
+    "Provisional": true,
+    "Question": "Q2"
+  }
+}

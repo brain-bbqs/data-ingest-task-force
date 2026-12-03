@@ -1,0 +1,8 @@
+{
+  "filename": {
+    "Description": "Media path relative to the session directory containing scans.tsv."
+  },
+  "acq_time": {
+    "Description": "ISO 8601 acquisition time derived from the source filename; timezone PROVISIONAL Q6."
+  }
+}

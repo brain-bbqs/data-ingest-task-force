@@ -9,6 +9,8 @@ line-length = 120
 line-length = 120
 exclude = [
   "*/__init__.py",
+  "labs/chang/tests/example_raw",
+  "labs/chang/tests/expected_output",
   "labs/kemere/tests/example_raw",
   "labs/kemere/tests/expected_output",
   "labs/inman/tests/example_raw",

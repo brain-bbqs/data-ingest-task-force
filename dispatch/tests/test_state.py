@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # dispatch/
 
-from state import STATE_FILENAME, IngestState, hash_file, manifest_filename  # noqa: E402
+from state import STATE_FILENAME, IngestState, fingerprint_tree, hash_file, manifest_filename  # noqa: E402
 
 pytestmark = pytest.mark.ai_generated
 
@@ -59,6 +59,17 @@ def test_hash_file_is_stable_and_sensitive_to_content(tmp_path):
 
     f.write_text("print('b')\n")
     assert hash_file(f) != first
+
+
+def test_fingerprint_tree_changes_when_a_session_gains_a_file(tmp_path):
+    session = tmp_path / "ses-1"
+    session.mkdir()
+    (session / "video.avi").write_bytes(b"video")
+    first = fingerprint_tree(session)
+
+    (session / "events.json").write_text("{}\n")
+
+    assert fingerprint_tree(session) != first
 
 
 def test_manifest_filename_unshared_keeps_the_bare_name():

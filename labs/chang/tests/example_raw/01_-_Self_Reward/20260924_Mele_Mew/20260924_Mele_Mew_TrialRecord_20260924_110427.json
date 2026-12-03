@@ -1,0 +1,22 @@
+[
+  {
+    "automated_lever_enabled_index": 0,
+    "first_pull_id": 1,
+    "first_pull_animal": "Mele",
+    "pulltime_thres": 1.0,
+    "rewarded": 2,
+    "task_type": 1,
+    "trial_number": 1,
+    "trial_starttime": 2.0
+  },
+  {
+    "automated_lever_enabled_index": 0,
+    "first_pull_id": 2,
+    "first_pull_animal": "Mew",
+    "pulltime_thres": 1.0,
+    "rewarded": 2,
+    "task_type": 1,
+    "trial_number": 2,
+    "trial_starttime": 4.5
+  }
+]

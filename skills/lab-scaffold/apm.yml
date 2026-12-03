@@ -1,5 +1,5 @@
 name: lab-scaffold
-version: "0.2.0"
+version: "0.3.0"
 description: "Build the self-contained labs/<lab>/ conversion codebase from an approved plan"
 author: Cody C. Baker
 license: MIT

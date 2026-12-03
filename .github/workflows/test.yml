@@ -46,6 +46,26 @@ jobs:
       - name: Audit the installed skills
         run: apm audit --ci
 
+  ChangIntegration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install test environment
+        run: pip install "./labs/chang/envs[test]"
+
+      - name: Run the integration test
+        run: python -m pytest labs/chang/tests/ -q
+
   Integration:
     runs-on: ubuntu-latest
     steps:
