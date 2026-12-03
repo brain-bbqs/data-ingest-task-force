@@ -70,7 +70,7 @@ reconverts every recording on the next run.
 
 A recording that fits none of this is reported in the run log and left
 unconverted. The lab issue lists the cases:
-https://github.com/brain-bbqs/data-ingest-task-force/issues/62.
+https://github.com/brain-bbqs/bbqs-ash/issues/62.
 
 ## Mapping
 

@@ -17,7 +17,7 @@
 # pipeline's one system dependency.
 FROM neurodebian:trixie
 
-LABEL org.opencontainers.image.source="https://github.com/brain-bbqs/data-ingest-task-force"
+LABEL org.opencontainers.image.source="https://github.com/brain-bbqs/bbqs-ash"
 LABEL org.opencontainers.image.description="Pinned runtime environment for the Shepherd-lab multicamera-behavior-to-NWB conversion pipeline (labs/shepherd/)."
 
 # FFmpeg (provides ffprobe), Python, and the basics for cloning and TLS.

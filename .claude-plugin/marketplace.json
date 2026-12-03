@@ -1,8 +1,8 @@
 {
-  "name": "data-ingest-task-force",
+  "name": "bbqs-ash",
   "owner": {
-    "name": "BRAIN-BBQS Data Ingest Task Force",
-    "url": "https://github.com/brain-bbqs/data-ingest-task-force"
+    "name": "BRAIN-BBQS ASH",
+    "url": "https://github.com/brain-bbqs/bbqs-ash"
   },
   "description": "Agent skills for setting up BRAIN-BBQS lab data conversions.",
   "plugins": [

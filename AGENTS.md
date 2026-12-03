@@ -38,7 +38,7 @@ Instructions for AI coding agents working in this repository, whatever the tool 
 - All of `.claude/` is ignored. A file that must be shared from there, such as project settings, needs the ignore rule narrowed first.
 - When a task matches a skill's description, read its `SKILL.md` and follow it, even if automatic skill discovery did not surface it.
 - Edit skills only under `skills/`, never the installed copies. The lockfile records a hash of every installed file, so after any edit under `skills/` run `apm install` and commit the refreshed `apm.lock.yaml` with it. CI fails when the two disagree.
-- `.claude-plugin/marketplace.json` also publishes the four skills as the `lab-conversion` plugin of the `data-ingest-task-force` marketplace, straight from `skills/`. Other checkouts get them with `/plugin marketplace add brain-bbqs/data-ingest-task-force` and then `/plugin install lab-conversion@data-ingest-task-force`. The plugin carries no version of its own, so it follows the commits of this repository.
+- `.claude-plugin/marketplace.json` also publishes the four skills as the `lab-conversion` plugin of the `bbqs-ash` marketplace, straight from `skills/`. Other checkouts get them with `/plugin marketplace add brain-bbqs/bbqs-ash` and then `/plugin install lab-conversion@bbqs-ash`. The plugin carries no version of its own, so it follows the commits of this repository.
 
 ### Skill versions
 

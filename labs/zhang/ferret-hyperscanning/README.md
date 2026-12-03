@@ -2,7 +2,7 @@
 
 Data ingest codebase for the Zhang lab's ferret hyperscanning project, nested
 under `labs/zhang/ferret-hyperscanning/` in the
-[data-ingest-task-force](https://github.com/brain-bbqs/data-ingest-task-force)
+[bbqs-ash](https://github.com/brain-bbqs/bbqs-ash)
 repo (see the [top-level README](../../../README.md) for how labs are
 organized). The lab directory is nested from the start because the dataset
 title also names human recordings.

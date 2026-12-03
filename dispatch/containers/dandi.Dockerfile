@@ -8,7 +8,7 @@
 # script. Holds only the environment; no code or data is baked in.
 FROM python:3.13-slim
 
-LABEL org.opencontainers.image.source="https://github.com/brain-bbqs/data-ingest-task-force"
+LABEL org.opencontainers.image.source="https://github.com/brain-bbqs/bbqs-ash"
 LABEL org.opencontainers.image.description="Portable dandi CLI runtime for dispatch.py's download/upload steps."
 
 # Alongside the dandi CLI itself, the dispatch `test` extra (pytest +

@@ -14,7 +14,7 @@
 # only realises the dependency sets.
 
 [project]
-name = "data-ingest-dispatch"
+name = "ash-dispatch"
 version = "0.1.0"
 description = "Cron dispatch for the ember-incoming -> ember-standardized ingest pipeline."
 requires-python = ">=3.10"

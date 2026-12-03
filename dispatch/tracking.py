@@ -14,7 +14,7 @@ the container in con-duct. Each run's outputs are its record directory,
 ``records/<project key>/<UTC stamp>-<step>/``, holding:
 
 - ``context.json``: what dispatch knew going in (project, dandisets,
-  pinned image, task-force commit, sessions), written before the run
+  pinned image, ASH commit, sessions), written before the run
 - con-duct's ``info.json``, ``usage.jsonl``, ``stdout``, and ``stderr``
 - ``manifest.json`` for conversions: every output file written, with its
   sha256 (see record_run.py)

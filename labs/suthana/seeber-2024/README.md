@@ -2,7 +2,7 @@
 
 Data ingest codebase for the Suthana lab's second project, nested under
 `labs/suthana/seeber-2024/` in the
-[data-ingest-task-force](https://github.com/brain-bbqs/data-ingest-task-force)
+[bbqs-ash](https://github.com/brain-bbqs/bbqs-ash)
 repo (see the [top-level README](../../../README.md) for how labs are
 organized, and `labs/suthana/in-lab/README.md` for the lab's first project).
 

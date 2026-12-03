@@ -50,7 +50,7 @@ The runner host itself needs `python3` (to run this orchestrator),
 `apptainer`, `git-annex`, `datalad`, `datalad-container`, and `con-duct`.
 
 Intended to run unattended on a self-hosted runner via cron
-(see data-ingest-runner's .github/workflows/scheduled_ingest.yml). Every
+(see ash-runner's .github/workflows/scheduled_ingest.yml). Every
 side effect (download/convert/upload/state write/tracking commit) is
 skippable with --dry-run, and any project can be excluded/selected with
 --only.
@@ -325,7 +325,7 @@ def convert(
     tracking: TrackingDataset,
     sessions: list[str],
     script_sha256: str | None,
-    task_force_commit: str | None,
+    ash_commit: str | None,
     force_overwrite: bool,
     dry_run: bool,
     downloaded: list[str] | None = None,
@@ -378,7 +378,7 @@ def convert(
         "step": "convert",
         "incoming_dandiset_id": project.incoming_dandiset_id,
         "standardized_dandiset_id": project.standardized_dandiset_id,
-        "task_force_commit": task_force_commit,
+        "ash_commit": ash_commit,
         "script_path": project.script_path,
         "script_sha256": script_sha256,
         "force_overwrite": force_overwrite,
@@ -554,7 +554,7 @@ def process_project(
     skip_upload: bool,
     dry_run: bool,
     shared_standardized: bool = False,
-    task_force_commit: str | None = None,
+    ash_commit: str | None = None,
     max_sessions: int | None = None,
 ) -> None:
     incoming_dir = incoming_root / project.incoming_dandiset_id
@@ -576,7 +576,7 @@ def process_project(
         skip_upload=skip_upload,
         dry_run=dry_run,
         current_hash=current_hash,
-        task_force_commit=task_force_commit,
+        ash_commit=ash_commit,
     )
     if skip_download:
         log.info("[%s] --skip-download set, converting the local copy in one pass", project.key)
@@ -599,7 +599,7 @@ def process_local(
     skip_upload: bool,
     dry_run: bool,
     current_hash: str | None,
-    task_force_commit: str | None,
+    ash_commit: str | None,
 ) -> None:
     """Convert every new session of an existing local copy of the incoming dandiset at once."""
     script_changed = current_hash is not None and current_hash != state.script_sha256
@@ -676,7 +676,7 @@ def process_local(
         tracking=tracking,
         sessions=touched,
         script_sha256=current_hash,
-        task_force_commit=task_force_commit,
+        ash_commit=ash_commit,
         force_overwrite=script_changed,
         dry_run=dry_run,
     )
@@ -750,7 +750,7 @@ def process_lazily(
     skip_upload: bool,
     dry_run: bool,
     current_hash: str | None,
-    task_force_commit: str | None,
+    ash_commit: str | None,
     max_sessions: int | None,
 ) -> None:
     """Find sessions from the archive's asset listing, then download, convert, upload and delete one
@@ -841,7 +841,7 @@ def process_lazily(
             skip_upload=skip_upload,
             dry_run=dry_run,
             current_hash=current_hash,
-            task_force_commit=task_force_commit,
+            ash_commit=ash_commit,
         )
         if outcome is not None:
             kind, reason = outcome
@@ -866,7 +866,7 @@ def convert_session(
     skip_upload: bool,
     dry_run: bool,
     current_hash: str | None,
-    task_force_commit: str | None,
+    ash_commit: str | None,
 ) -> tuple[str, str] | None:
     """Download, convert and upload one session, then delete its local copies.
 
@@ -916,7 +916,7 @@ def convert_session(
             tracking=tracking,
             sessions=[session_id],
             script_sha256=current_hash,
-            task_force_commit=task_force_commit,
+            ash_commit=ash_commit,
             force_overwrite=session_id in state.converted_sessions,
             dry_run=dry_run,
             downloaded=session.download_paths,
@@ -969,7 +969,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--repo-root",
         type=Path,
         default=default_repo_root,
-        help="Checkout of data-ingest-task-force (default: repo containing this script).",
+        help="Checkout of bbqs-ash (default: repo containing this script).",
     )
     parser.add_argument(
         "--registry",
@@ -1100,7 +1100,7 @@ def main(argv: list[str] | None = None) -> int:
                 skip_upload=args.skip_upload,
                 dry_run=args.dry_run,
                 shared_standardized=standardized_id_counts[project.standardized_dandiset_id] > 1,
-                task_force_commit=commit,
+                ash_commit=commit,
                 max_sessions=args.limit,
             )
         except Exception:

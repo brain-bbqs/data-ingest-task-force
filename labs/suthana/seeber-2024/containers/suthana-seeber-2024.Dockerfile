@@ -16,7 +16,7 @@
 # are ordinary (non-v7.3) MATLAB files, read with scipy's MATLAB reader.
 FROM neurodebian:trixie
 
-LABEL org.opencontainers.image.source="https://github.com/brain-bbqs/data-ingest-task-force"
+LABEL org.opencontainers.image.source="https://github.com/brain-bbqs/bbqs-ash"
 LABEL org.opencontainers.image.description="Pinned runtime environment for the Suthana-lab seeber-2024 group-subject-to-NWB conversion pipeline (labs/suthana/seeber-2024/)."
 
 # Python, and the basics for cloning and TLS.

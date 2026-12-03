@@ -1,7 +1,7 @@
 # inman-R61MH135109-ingest
 
 Data ingest codebase for the Inman lab, nested under `labs/inman/` in the
-[data-ingest-task-force](https://github.com/brain-bbqs/data-ingest-task-force)
+[bbqs-ash](https://github.com/brain-bbqs/bbqs-ash)
 repo (see the [top-level README](../../README.md) for how labs are organized).
 
 It converts re-structured MATLAB walk-session files (`.mat`, one file per
