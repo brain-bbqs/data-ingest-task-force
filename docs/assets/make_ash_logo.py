@@ -9,6 +9,7 @@ Usage:
     python make_ash_logo.py ember-logo.png                 # writes ash-logo.svg
     python make_ash_logo.py ember-logo.png -o ash-dark.svg --background "#17171A"
     python make_ash_logo.py ember-logo.png --scale 0.45
+    python make_ash_logo.py ember-logo.png --padding 1     # square frame
 
 Standard library only.
 """
@@ -28,6 +29,7 @@ SHARDS = [
     ([(82, 90), (90, 78), (110, 96), (104, 114), (94, 114)], "#B9B5AE"),
 ]
 GAP = 3.5  # width of the channel between shards
+BASE_LEFT, BASE_RIGHT = 10, 110
 BASE_TOP, BASE_BOTTOM = 78, 114
 FULL_FLAME_HEIGHT = 76  # flame height at --scale 1.0
 CANVAS = 120
@@ -50,6 +52,7 @@ def build_svg(
     *,
     flame_png: bytes,
     flame_scale: float = 0.6,
+    padding_scale: float = 0.8,
     background: str | None = None,
     size: int = 512,
 ) -> str:
@@ -62,19 +65,30 @@ def build_svg(
     flame_x = CANVAS / 2 - flame_w / 2
     flame_y = flame_bottom - flame_h
 
-    # Square viewBox, centred vertically on the whole mark.
-    top = min(flame_y, BASE_TOP)
-    view_y = (top + BASE_BOTTOM) / 2 - CANVAS / 2
+    # Frame: the square centred vertically on the whole mark, with the empty
+    # space between it and the visible mark scaled by padding_scale on every
+    # side. The mask trims GAP / 2 off the outer edge of the shards.
+    square_y = (min(flame_y, BASE_TOP) + BASE_BOTTOM) / 2 - CANVAS / 2
+    left, right = BASE_LEFT + GAP / 2, BASE_RIGHT - GAP / 2
+    top, bottom = min(flame_y, BASE_TOP + GAP / 2), BASE_BOTTOM - GAP / 2
+    view_x = left - left * padding_scale
+    view_y = top - (top - square_y) * padding_scale
+    view_w = right + (CANVAS - right) * padding_scale - view_x
+    view_h = bottom + (square_y + CANVAS - bottom) * padding_scale - view_y
+    height = size * view_h / view_w
 
     polygons = "\n".join(f'      <polygon points="{points_attr(pts)}" fill="{fill}"/>' for pts, fill in SHARDS)
     mask_polygons = "\n".join(f'        <polygon points="{points_attr(pts)}"/>' for pts, _ in SHARDS)
     bg = ""
     if background:
-        bg = f'  <rect x="0" y="{view_y:.2f}" width="{CANVAS}" height="{CANVAS}" fill="{background}"/>\n'
+        bg = (
+            f'  <rect x="{view_x:g}" y="{view_y:.2f}" width="{view_w:g}" height="{view_h:g}" '
+            f'fill="{background}"/>\n'
+        )
     href = "data:image/png;base64," + base64.b64encode(flame_png).decode("ascii")
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     viewBox="0 {view_y:.2f} {CANVAS} {CANVAS}" width="{size}" height="{size}"
+     viewBox="{view_x:g} {view_y:.2f} {view_w:g} {view_h:g}" width="{size}" height="{height:g}"
      role="img" aria-labelledby="ash-title">
   <title id="ash-title">ASH: the EMBER flame resting in a bed of ash</title>
   <defs>
@@ -107,6 +121,13 @@ def main() -> None:
         help="flame size relative to full (default 0.6, option C)",
     )
     parser.add_argument(
+        "--padding",
+        dest="padding_scale",
+        type=float,
+        default=0.8,
+        help="empty space around the mark relative to the square frame (default 0.8)",
+    )
+    parser.add_argument(
         "--background",
         default=None,
         help='optional fill behind the mark, e.g. "#17171A"; default transparent',
@@ -115,16 +136,19 @@ def main() -> None:
         "--size",
         type=int,
         default=512,
-        help="width and height in px written on the <svg> (default 512)",
+        help="width in px written on the <svg> (default 512). The height follows the frame",
     )
     args = parser.parse_args()
 
     if not 0 < args.flame_scale <= 1:
         parser.error("--scale must be above 0 and at most 1")
+    if args.padding_scale < 0:
+        parser.error("--padding must not be negative")
 
     svg = build_svg(
         flame_png=args.flame.read_bytes(),
         flame_scale=args.flame_scale,
+        padding_scale=args.padding_scale,
         background=args.background,
         size=args.size,
     )

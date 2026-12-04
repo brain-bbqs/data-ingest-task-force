@@ -4,7 +4,7 @@
   <a href="https://github.com/psf/black"><img alt="code style: black" src="https://img.shields.io/badge/code_style-black-000000.svg?style=flat"></a>
 </p>
 <p align="center">
-  <img src="docs/assets/ash-logo.svg" width="120" alt="ASH logo"/>
+  <img src="docs/assets/ash-logo.svg" width="360" alt="ASH logo"/>
   <h1 align="center">ASH (Automated Standardization Helper)</h1>
 </p>
 
