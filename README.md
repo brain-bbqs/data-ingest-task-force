@@ -8,9 +8,10 @@
   <h1 align="center">ASH (Automated Standardization Helper)</h1>
 </p>
 
+<!-- GitHub strips CSS, so the leading spaces are what push the name to the quote's right edge. -->
 <p align="center">
   <em>"And so it is, that ash seeketh embers..."</em><br>
-  — Nameless Firekeeper
+  &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&ensp;&emsp14;Nameless Firekeeper
 </p>
 
 ASH holds the data ingest pipelines for the BRAIN-BBQS labs, staging raw lab data into standardized formats (BIDS / NWB) ahead of EMBER upload.
