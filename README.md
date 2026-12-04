@@ -1,4 +1,12 @@
-# ASH (Automated Standardization Helper)
+<p align="center">
+  <img src="docs/assets/ash-logo.svg" width="120" alt="ASH logo"/>
+  <h1 align="center">ASH (Automated Standardization Helper)</h1>
+  <p align="center">
+    <a href="https://github.com/brain-bbqs/bbqs-ash/actions/workflows/daily_tests.yml"><img src="https://github.com/brain-bbqs/bbqs-ash/actions/workflows/daily_tests.yml/badge.svg" alt="Daily tests"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT"></a>
+    <a href="https://github.com/psf/black"><img alt="code style: black" src="https://img.shields.io/badge/code_style-black-000000.svg?style=flat"></a>
+  </p>
+</p>
 
 ASH holds the data ingest pipelines for the BRAIN-BBQS labs, staging raw lab data into standardized formats (BIDS / NWB) ahead of DANDI upload.
 
@@ -40,7 +48,8 @@ dispatch/               Cron entrypoint driving all labs' conversions
                          containers/dandi.Dockerfile -- the portable dandi
                          CLI runtime dispatch.py's download/upload steps
                          run inside, same pattern as a lab's own container
-docs/                   Repository documentation (CI, see docs/README.md)
+docs/                   Repository documentation (CI, see docs/README.md) and
+                         assets/, the logo with the script that generates it
 pyproject.toml          Repository-wide tooling (ruff)
 .github/workflows/      CI: container build/test/publish + daily dev-env tests
 skills/                 Agent skills for setting up a new conversion, one

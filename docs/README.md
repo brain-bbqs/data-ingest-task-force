@@ -20,3 +20,15 @@
   email on failure. The dev environments are unpinned, so a dependency
   release alone can break them with no commit to trigger a CI run. Requires
   the `MAIL_USERNAME` and `MAIL_PASSWORD` repository secrets.
+
+# Logo
+
+`docs/assets/ash-logo.svg` is the EMBER flame resting in a bed of ash shards.
+`docs/assets/make_ash_logo.py` generates it. The flame is not redrawn. The
+script embeds the official PNG, `frontend/public/ember-logo.png` in
+[aplbrain/bbqs-ember-web](https://github.com/aplbrain/bbqs-ember-web), so the
+SVG is one self-contained file. To regenerate it from the repository root:
+
+```bash
+python docs/assets/make_ash_logo.py path/to/ember-logo.png -o docs/assets/ash-logo.svg
+```
