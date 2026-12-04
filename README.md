@@ -8,8 +8,10 @@
   <h1 align="center">ASH (Automated Standardization Helper)</h1>
 </p>
 
-> "And so it is, that ash seeketh embers..."
-> - Nameless Firekeeper
+<p align="center">
+  <em>"And so it is, that ash seeketh embers..."</em><br>
+  — Nameless Firekeeper
+</p>
 
 ASH holds the data ingest pipelines for the BRAIN-BBQS labs, staging raw lab data into standardized formats (BIDS / NWB) ahead of EMBER upload.
 
