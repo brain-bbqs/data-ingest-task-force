@@ -59,7 +59,8 @@ GRAIN_FILTER = (
     '<feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="w"/>'
     '<feDisplacementMap in="SourceGraphic" in2="w" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="s"/>'
     '<feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="n"/>'
-    '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.22  0 0 0 0 0.21  0 0 0 0 0.2  1.76 0 0 0 -0.84" result="g"/>'
+    '<feColorMatrix in="n" type="matrix" '
+    'values="0 0 0 0 0.22  0 0 0 0 0.21  0 0 0 0 0.2  1.76 0 0 0 -0.84" result="g"/>'
     '<feComposite in="g" in2="s" operator="in" result="gs"/>'
     '<feMerge><feMergeNode in="s"/><feMergeNode in="gs"/></feMerge></filter>'
 )
