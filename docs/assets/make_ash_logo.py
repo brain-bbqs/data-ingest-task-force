@@ -20,6 +20,7 @@ Standard library only. The same arguments always give the same file.
 
 import argparse
 import base64
+import dataclasses
 import math
 import pathlib
 import random
@@ -30,21 +31,6 @@ Point = tuple[float, float]
 # The mark is drawn on a 120-unit grid, inside the square that starts at VIEW_Y.
 CANVAS = 120
 VIEW_Y = 21.2
-OUTLINE = [
-    (8, 114),
-    (16, 102),
-    (28, 92),
-    (40, 88),
-    (48, 94),
-    (54, 99),
-    (66, 99),
-    (72, 94),
-    (80, 88),
-    (92, 92),
-    (104, 102),
-    (112, 114),
-]
-SHOULDERS = [[(16, 102), (28, 92), (38, 88.7)], [(82, 88.7), (92, 92), (104, 102)]]
 CENTRE = (60, 74)  # centre of the flame's round body
 FLAME_HEIGHT = 76 * 0.6
 FLAME_BOTTOM = 94
@@ -52,7 +38,10 @@ FLAME_BOTTOM = 94
 MAX_SPOKE = 52  # degrees from straight down; beyond this cuts run along the shoulders
 SEED = 58
 FIRST_TIER = 4.5  # thickness of the tier nearest the flame
+GAP_SCALE = 0.35  # width of the cuts between chunks, relative to the original
 GROWTH = 1.30  # each tier is about this much thicker than the one inside it
+
+FLECK_STYLES = ["poly", "blocky", "flakes", "motes", "wisps"]
 
 GRAIN_FILTER = (
     '<filter id="ashy" filterUnits="userSpaceOnUse" x="0" y="70" width="120" height="56">'
@@ -64,6 +53,62 @@ GRAIN_FILTER = (
     '<feComposite in="g" in2="s" operator="in" result="gs"/>'
     '<feMerge><feMergeNode in="s"/><feMergeNode in="gs"/></feMerge></filter>'
 )
+SOFT_FILTER = (
+    '<filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="0.3"/></filter>'
+)
+
+
+@dataclasses.dataclass(frozen=True)
+class PolyShape:
+    """Outline of the "poly" flecks."""
+
+    sides: int = 20  # fewest corners; each fleck gets up to 3 more
+    jagged: float = 0.3  # how uneven the corners are, from 0 to 0.8
+    concave: float = 0.45  # how far the outline dents inward, from 0 to 1
+    lobes: str = "few"  # "few" broad dents, or "many" with finer ones added
+    notches: float = 0.0  # how often a sharp notch is cut in, 0 for never
+    # Length-to-width follows a power law, 1 + long * (Pareto(long_alpha) - 1), never
+    # above long_max. Long flecks are rare and none turns into a sliver.
+    long: float = 0.5
+    long_alpha: float = 2.5
+    long_max: float = 1.7
+
+
+@dataclasses.dataclass(frozen=True)
+class Flecks:
+    """The ash rising in the air."""
+
+    style: str = "poly"
+    seed: int | None = None  # None continues the heap's random stream
+    size: float = 1.0  # size multiplier
+    count: int = 32
+    spacing: float = 2.0  # clear space each fleck keeps from its neighbours, 0 lets them overlap
+    low_size: float = 0.7  # size of the flecks nearest the heap, 0.4 matches the highest ones
+    max_size: float = 1.05  # upper limit on any one fleck's size
+    poly: PolyShape = PolyShape()
+
+
+def hollow() -> list[Point]:
+    """The dip under the flame.
+
+    A curve that follows the flame's round body, with a slow uneven wobble so it
+    reads as scooped-out ash and not a cut shape. The wobble has its average and
+    its left-right tilt removed, so the dip stays centred.
+    """
+    cx, cy, radius = 60, 76.5, 22.5
+    angles = [math.radians(deg) for deg in range(-58, 59, 4)]
+    wobble = [0.75 * math.sin(2.3 * t + 0.9) + 0.4 * math.sin(5.1 * t + 2.2) for t in angles]
+    mean = sum(wobble) / len(wobble)
+    tilt = sum(w * t for w, t in zip(wobble, angles)) / sum(t * t for t in angles)
+    curve = [
+        (cx + (radius + w - mean - tilt * t) * math.sin(t), cy + (radius + w - mean - tilt * t) * math.cos(t))
+        for w, t in zip(wobble, angles)
+    ]
+    return curve
+
+
+OUTLINE = [(8, 114), (16, 102), (28, 92), (40, 88)] + hollow() + [(80, 88), (92, 92), (104, 102), (112, 114)]
+SHOULDERS = [[(16, 102), (28, 92), (38, 88.7)], [(82, 88.7), (92, 92), (104, 102)]]
 
 
 def png_size(data: bytes, /) -> tuple[int, int]:
@@ -139,6 +184,112 @@ def fleck(*, rng: random.Random, cx: float, cy: float, radius: float) -> list[Po
     return corners
 
 
+def midpoint(*, start: Point, end: Point) -> Point:
+    middle = ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2)
+    return middle
+
+
+def smooth(points: list[Point], /) -> str:
+    """Closed path that rounds every corner of a polygon."""
+    count = len(points)
+    first = midpoint(start=points[-1], end=points[0])
+    data = f"M{first[0]:.2f} {first[1]:.2f}"
+    for i in range(count):
+        middle = midpoint(start=points[i], end=points[(i + 1) % count])
+        data += f" Q{points[i][0]:.2f} {points[i][1]:.2f} {middle[0]:.2f} {middle[1]:.2f}"
+    data += "Z"
+    return data
+
+
+def poly_ring(*, rng: random.Random, flecks: Flecks, x: float, y: float, radius: float) -> list[Point]:
+    """A jagged many-cornered chip. Most are compact and a few are long."""
+    poly = flecks.poly
+    count = rng.randint(poly.sides, poly.sides + 3)
+    stretch = min(poly.long_max, 1 + poly.long * (rng.paretovariate(poly.long_alpha) - 1))
+    radius = min(radius, flecks.max_size / stretch**0.5)  # long flecks get no extra bulk
+    turn = rng.uniform(0, math.pi)
+    cos_turn, sin_turn = math.cos(turn), math.sin(turn)
+    dent = poly.concave
+    if dent:  # broad lobes around the outline, so parts of it dent inward
+        broad, fine = rng.randint(2, 3), rng.randint(4, 6)
+        broad_phase, fine_phase = rng.uniform(0, 2 * math.pi), rng.uniform(0, 2 * math.pi)
+        fine_weight = 0.3 if poly.lobes == "many" else 0.0  # "few" drops the finer set of lobes
+    ring = []
+    for i in range(count):
+        angle = (i + rng.uniform(-0.3, 0.3)) * 2 * math.pi / count
+        reach = radius * rng.uniform(1 - poly.jagged, 1 + 0.25 * poly.jagged)
+        if dent:
+            lobes = 0.45 * math.cos(broad * angle + broad_phase) + fine_weight * math.cos(fine * angle + fine_phase)
+            reach *= (1 + 0.25 * dent) * (1 + dent * lobes)
+            if rng.random() < 0.18 * dent * poly.notches:  # sharp notch, which reads as a seam
+                reach *= rng.uniform(0.35, 0.6)
+            reach = max(reach, 0.15 * radius)
+        u, v = stretch * reach * math.cos(angle), reach * math.sin(angle) / stretch**0.5
+        ring.append((x + u * cos_turn - v * sin_turn, y + u * sin_turn + v * cos_turn))
+    return ring
+
+
+def rising_fleck(
+    *,
+    rng: random.Random,
+    flecks: Flecks,
+    x: float,
+    y: float,
+    radius: float,
+    fill: str,
+    opacity: float,
+) -> tuple[str, list[Point]]:
+    """One piece of ash in the air, drawn in the chosen style, as (markup, points that bound it)."""
+    if flecks.style == "poly":
+        ring = poly_ring(rng=rng, flecks=flecks, x=x, y=y, radius=radius)
+        markup = f'<polygon points="{points_attr(ring)}" fill="{fill}" opacity="{opacity:.2f}"/>'
+        return markup, ring
+    if flecks.style == "blocky":  # the original: small hard-edged quads
+        corners = fleck(rng=rng, cx=x, cy=y, radius=radius)
+        markup = f'<polygon points="{points_attr(corners)}" fill="{fill}" opacity="{opacity:.2f}"/>'
+        return markup, corners
+    turn = rng.uniform(0, math.pi)
+    cos_turn, sin_turn = math.cos(turn), math.sin(turn)
+    if flecks.style == "flakes":  # rounded, slightly elongated flakes
+        ring = []
+        for i in range(6):
+            angle = i * math.pi / 3 + rng.uniform(-0.3, 0.3)
+            reach = rng.uniform(0.7, 1.15)
+            u, v = 1.45 * radius * reach * math.cos(angle), 0.7 * radius * reach * math.sin(angle)
+            ring.append((x + u * cos_turn - v * sin_turn, y + u * sin_turn + v * cos_turn))
+        markup = f'<path d="{smooth(ring)}" fill="{fill}" opacity="{opacity:.2f}"/>'
+        return markup, ring
+    if flecks.style == "motes":  # soft round specks, the far ones blurred
+        soft = ' filter="url(#soft)"' if opacity < 0.7 else ""
+        mote = 0.75 * radius
+        markup = f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{mote:.2f}" fill="{fill}" opacity="{opacity:.2f}"{soft}/>'
+        return markup, [(x - mote, y - mote), (x + mote, y + mote)]
+    # wisps: short curved slivers
+    half, bend = 1.7 * radius, rng.uniform(-0.9, 0.9) * radius
+    x0, y0, x1, y1 = x - half * cos_turn, y - half * sin_turn, x + half * cos_turn, y + half * sin_turn
+    control = (x - bend * sin_turn, y + bend * cos_turn)
+    markup = (
+        f'<path d="M{x0:.2f} {y0:.2f} Q{control[0]:.2f} {control[1]:.2f} {x1:.2f} {y1:.2f}" fill="none" '
+        f'stroke="{fill}" stroke-width="{0.55 * radius:.2f}" stroke-linecap="round" opacity="{opacity:.2f}"/>'
+    )
+    return markup, [(x0, y0), control, (x1, y1)]
+
+
+def torn(*, rng: random.Random, x: float, y: float, radius: float) -> list[Point]:
+    """An irregular many-cornered outline, for a ragged bite out of an edge."""
+    count = rng.randint(11, 15)
+    stretch, turn = rng.uniform(1.0, 1.6), rng.uniform(0, math.pi)
+    lobes, phase = rng.randint(2, 3), rng.uniform(0, 2 * math.pi)
+    cos_turn, sin_turn = math.cos(turn), math.sin(turn)
+    ring = []
+    for i in range(count):
+        angle = (i + rng.uniform(-0.3, 0.3)) * 2 * math.pi / count
+        reach = radius * rng.uniform(0.6, 1.1) * (1 + 0.3 * math.cos(lobes * angle + phase))
+        u, v = stretch * reach * math.cos(angle), reach * math.sin(angle) / stretch**0.5
+        ring.append((x + u * cos_turn - v * sin_turn, y + u * sin_turn + v * cos_turn))
+    return ring
+
+
 def along(*, rng: random.Random, lines: list[list[Point]]) -> Point:
     segments = [(a, b) for line in lines for a, b in zip(line, line[1:])]
     (ax, ay), (bx, by) = rng.choices(segments, weights=[math.dist(a, b) for a, b in segments])[0]
@@ -152,11 +303,12 @@ def heap(
     seed: int,
     first_tier: float,
     growth: float,
-    flecks: int = 56,
+    gap_scale: float,
+    flecks: Flecks,
     rise: float = 40,
     bites: int = 14,
 ) -> tuple[str, str, list[Point]]:
-    """Build the heap as (defs, markup, corners of the flecks that rise off it)."""
+    """Build the heap as (defs, markup, points that bound the flecks rising off it)."""
     rng = random.Random(seed)
     cells = arch_cells(rng=rng, first_tier=first_tier, growth=growth)
     tiers = max(tier for _, tier, _ in cells) or 1
@@ -165,46 +317,82 @@ def heap(
         lum = max(104, min(232, 222 - 62 * tier / tiers + rng.uniform(-18, 18)))
         fills.append(f"#{int(lum):02X}{int(lum * 0.985):02X}{int(lum * 0.955):02X}")
 
-    holes = []
+    # Bites out of the shoulders, where flecks have broken away. The positions come from
+    # the main random stream, so the layout is stable. The torn outlines have their own.
+    bite_rng = random.Random(seed * 7919 + 1)
+    spots = []
     for _ in range(bites):
         x, y = along(rng=rng, lines=SHOULDERS)
-        cy = y + rng.uniform(0, 2)
-        radius = rng.uniform(1.2, 2.8)
-        bite = fleck(rng=rng, cx=x, cy=cy, radius=radius)
+        y += rng.uniform(0, 2)
+        size = rng.uniform(1.2, 2.8)
+        fleck(rng=rng, cx=x, cy=y, radius=size)  # keeps the main stream in step with earlier versions
+        spots.append((x, y, size))
+    # Chance usually eats one shoulder more than the other. Top up the lighter side with
+    # bites at (roughly) mirrored spots, each with its own outline, so both are as ragged.
+    left = [spot for spot in spots if spot[0] < 60]
+    right = [spot for spot in spots if spot[0] >= 60]
+    more, fewer = (left, right) if len(left) > len(right) else (right, left)
+    for x, y, size in bite_rng.sample(more, len(more) - len(fewer)):
+        mirrored = (
+            120 - x + bite_rng.uniform(-1.5, 1.5),
+            y + bite_rng.uniform(-0.8, 0.8),
+            size * bite_rng.uniform(0.85, 1.15),
+        )
+        spots.append(mirrored)
+    holes = []
+    for x, y, size in spots:
+        bite = torn(rng=bite_rng, x=x, y=y - 0.6, radius=1.25 * size)
         holes.append(f'<polygon points="{points_attr(bite)}" fill="#000"/>')
     mask_cells = "".join(
-        f'<polygon points="{points_attr(polygon)}" stroke-width="{gap:.2f}"/>' for polygon, _, gap in cells
+        f'<polygon points="{points_attr(polygon)}" stroke-width="{gap * gap_scale:.2f}"/>' for polygon, _, gap in cells
     )
     defs = (
         f'<clipPath id="heap"><polygon points="{points_attr(OUTLINE)}"/></clipPath>'
         f'<mask id="cuts" maskUnits="userSpaceOnUse" x="0" y="70" width="120" height="56">'
         f'<g fill="#fff" stroke="#000" stroke-linejoin="round">{mask_cells}</g>'
-        f'{"".join(holes)}</mask>' + GRAIN_FILTER
+        f'{"".join(holes)}</mask>' + GRAIN_FILTER + SOFT_FILTER
     )
     body = "".join(
         f'<polygon points="{points_attr(polygon)}" fill="{fill}"/>' for (polygon, _, _), fill in zip(cells, fills)
     )
     ash = f'<g filter="url(#ashy)"><g clip-path="url(#heap)"><g mask="url(#cuts)">{body}</g></g></g>'
 
+    # By default the flecks continue the heap's random stream. A fleck seed
+    # re-rolls them without touching the heap.
+    fleck_rng = rng if flecks.seed is None else random.Random(flecks.seed)
     flakes = []
-    flake_corners = []
+    bounds = []
+    placed = []
     tries = 0
-    while len(flakes) < flecks and tries < 20000:
+    while len(flakes) < flecks.count and tries < 20000:
         tries += 1
-        x0, y0 = along(rng=rng, lines=SHOULDERS)
-        height = rng.random() ** 1.6 * rise
-        x = x0 + math.copysign(0.3 * height, x0 - 60) + rng.uniform(-2.5, 2.5)
+        x0, y0 = along(rng=fleck_rng, lines=SHOULDERS)
+        height = fleck_rng.random() ** 1.6 * rise
+        x = x0 + math.copysign(0.3 * height, x0 - 60) + fleck_rng.uniform(-2.5, 2.5)
         y = y0 - 1.5 - height
         if near_flame(x=x, y=y, margin=7) or y < VIEW_Y + 3 or not 3 < x < 117:
             continue
         fade = 1 - height / (rise + 6)
-        radius = rng.uniform(0.6, 2.3) * (0.4 + 0.6 * fade)
-        corners = fleck(rng=rng, cx=x, cy=y, radius=radius)
-        fill = rng.choice(fills)
-        flakes.append(f'<polygon points="{points_attr(corners)}" fill="{fill}" opacity="{0.35 + 0.65 * fade:.2f}"/>')
-        flake_corners += corners
+        # Flecks shrink as they rise. low_size sets how big the ones just above the heap are.
+        radius = fleck_rng.uniform(0.6, 2.3) * (0.4 + (flecks.low_size - 0.4) * fade) * flecks.size
+        reach = 1.6 * radius * flecks.spacing  # keep flecks from piling up on each other
+        if any(math.hypot(x - px, y - py) < reach + other for px, py, other in placed):
+            continue
+        placed.append((x, y, reach))
+        fill = fleck_rng.choice(fills)
+        markup, extent = rising_fleck(
+            rng=fleck_rng,
+            flecks=flecks,
+            x=x,
+            y=y,
+            radius=min(radius, flecks.max_size),  # the cap only shrinks the few oversized flecks
+            fill=fill,
+            opacity=0.35 + 0.65 * fade,
+        )
+        flakes.append(markup)
+        bounds += extent
     markup = ash + "".join(flakes)
-    return defs, markup, flake_corners
+    return defs, markup, bounds
 
 
 def build_svg(
@@ -213,6 +401,8 @@ def build_svg(
     seed: int = SEED,
     first_tier: float = FIRST_TIER,
     growth: float = GROWTH,
+    gap_scale: float = GAP_SCALE,
+    flecks: Flecks = Flecks(),
     padding_scale: float = 0.5,
     background: str | None = None,
     size: int = 512,
@@ -222,11 +412,11 @@ def build_svg(
     flame_x = 60 - flame_w / 2
     flame_y = FLAME_BOTTOM - FLAME_HEIGHT
     href = "data:image/png;base64," + base64.b64encode(flame_png).decode("ascii")
-    defs, ash, flake_corners = heap(seed=seed, first_tier=first_tier, growth=growth)
+    defs, ash, fleck_bounds = heap(seed=seed, first_tier=first_tier, growth=growth, gap_scale=gap_scale, flecks=flecks)
 
     # Frame: the square the mark is drawn in, with the empty space between
     # it and the mark scaled by padding_scale on every side.
-    xs, ys = zip(*OUTLINE, *flake_corners, (flame_x, flame_y), (flame_x + flame_w, FLAME_BOTTOM))
+    xs, ys = zip(*OUTLINE, *fleck_bounds, (flame_x, flame_y), (flame_x + flame_w, FLAME_BOTTOM))
     left, right, top, bottom = min(xs), max(xs), min(ys), max(ys)
     view_x = left - left * padding_scale
     view_y = top - (top - VIEW_Y) * padding_scale
@@ -249,6 +439,9 @@ def build_svg(
 
 
 def main() -> None:
+    poly = PolyShape()
+    flecks = Flecks()
+
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("flame", type=pathlib.Path, help="path to the EMBER logo PNG")
     parser.add_argument("-o", "--output", type=pathlib.Path, default=pathlib.Path("ash-logo.svg"))
@@ -267,6 +460,13 @@ def main() -> None:
         help="how much thicker each tier is than the one inside it",
     )
     parser.add_argument(
+        "--gap",
+        dest="gap_scale",
+        type=float,
+        default=GAP_SCALE,
+        help="width of the cuts between chunks (1 = original, smaller = tighter)",
+    )
+    parser.add_argument(
         "--padding",
         dest="padding_scale",
         type=float,
@@ -276,13 +476,97 @@ def main() -> None:
     parser.add_argument(
         "--background",
         default=None,
-        help='optional fill behind the mark, e.g. "#17171A"; default transparent',
+        help='optional fill behind the mark, e.g. "#17171A". The default is transparent',
     )
     parser.add_argument(
         "--size",
         type=int,
         default=512,
         help="width in px written on the <svg> (default 512). The height follows the frame",
+    )
+
+    # The fleck options keep their prefix. Bare names would collide with --seed and --size.
+    group = parser.add_argument_group("flecks", "the ash rising in the air")
+    group.add_argument(
+        "--flecks",
+        dest="fleck_style",
+        choices=FLECK_STYLES,
+        default=flecks.style,
+        help="shape of the flecks (default: poly)",
+    )
+    group.add_argument(
+        "--fleck-seed",
+        type=int,
+        default=flecks.seed,
+        help="re-roll the flecks only. The heap keeps its --seed layout",
+    )
+    group.add_argument("--fleck-count", type=int, default=flecks.count, help="number of flecks")
+    group.add_argument("--fleck-size", type=float, default=flecks.size, help="fleck size multiplier")
+    group.add_argument(
+        "--fleck-low-size",
+        type=float,
+        default=flecks.low_size,
+        help="size of the flecks nearest the heap (1 = original, 0.4 = same as the highest ones)",
+    )
+    group.add_argument(
+        "--fleck-max-size",
+        type=float,
+        default=flecks.max_size,
+        help="upper limit on any one fleck's size. It shrinks only the biggest",
+    )
+    group.add_argument(
+        "--fleck-spacing",
+        type=float,
+        default=flecks.spacing,
+        help="clear space between flecks. 0 lets them overlap",
+    )
+    group.add_argument(
+        "--fleck-sides",
+        type=int,
+        default=poly.sides,
+        help="fewest corners per poly fleck. Each fleck gets this many plus 0-3",
+    )
+    group.add_argument(
+        "--fleck-jagged",
+        type=float,
+        default=poly.jagged,
+        help="0 = even outline, 0.8 = very uneven",
+    )
+    group.add_argument(
+        "--fleck-concave",
+        type=float,
+        default=poly.concave,
+        help="0 = mostly convex chips, 1 = deeply lobed and notched",
+    )
+    group.add_argument(
+        "--fleck-lobes",
+        choices=["few", "many"],
+        default=poly.lobes,
+        help="few = two or three broad dents. many adds finer ones (can look like stacked pieces)",
+    )
+    group.add_argument(
+        "--fleck-notches",
+        type=float,
+        default=poly.notches,
+        help="0 = no sharp notches, 1 = the occasional deep one",
+    )
+    group.add_argument(
+        "--fleck-long",
+        type=float,
+        default=poly.long,
+        help="how stretched the rare long flecks get (0 = all compact)",
+    )
+    group.add_argument(
+        "--fleck-long-alpha",
+        type=float,
+        default=poly.long_alpha,
+        help="power-law exponent. Higher makes long flecks rarer",
+    )
+    group.add_argument(
+        "--fleck-long-max",
+        type=float,
+        default=poly.long_max,
+        help="hard cap on a fleck's length-to-width",
     )
     args = parser.parse_args()
 
@@ -293,12 +577,38 @@ def main() -> None:
         parser.error("--growth must be at least 1")
     if args.padding_scale < 0:
         parser.error("--padding must not be negative")
+    if args.fleck_long_alpha <= 0:
+        parser.error("--fleck-long-alpha must be above 0")
+    if args.fleck_long_max <= 0:
+        parser.error("--fleck-long-max must be above 0")
 
+    poly = PolyShape(
+        sides=args.fleck_sides,
+        jagged=args.fleck_jagged,
+        concave=args.fleck_concave,
+        lobes=args.fleck_lobes,
+        notches=args.fleck_notches,
+        long=args.fleck_long,
+        long_alpha=args.fleck_long_alpha,
+        long_max=args.fleck_long_max,
+    )
+    flecks = Flecks(
+        style=args.fleck_style,
+        seed=args.fleck_seed,
+        size=args.fleck_size,
+        count=args.fleck_count,
+        spacing=args.fleck_spacing,
+        low_size=args.fleck_low_size,
+        max_size=args.fleck_max_size,
+        poly=poly,
+    )
     svg = build_svg(
         flame_png=args.flame.read_bytes(),
         seed=args.seed,
         first_tier=args.first_tier,
         growth=args.growth,
+        gap_scale=args.gap_scale,
+        flecks=flecks,
         padding_scale=args.padding_scale,
         background=args.background,
         size=args.size,
