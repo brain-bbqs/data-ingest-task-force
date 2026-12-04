@@ -1138,7 +1138,7 @@ def write_dataset_files(*, ctx: Context) -> None:
     generator = {
         "Name": "convert_luc3d_to_bids.py",
         "Version": __version__,
-        "CodeURL": "https://github.com/brain-bbqs/data-ingest-task-force/tree/main/labs/talmo",
+        "CodeURL": "https://github.com/brain-bbqs/bbqs-ash/tree/main/labs/talmo",
     }
     common = {
         "BIDSVersion": settings["bids_version"],
