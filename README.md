@@ -8,7 +8,10 @@
   <h1 align="center">ASH (Automated Standardization Helper)</h1>
 </p>
 
-ASH holds the data ingest pipelines for the BRAIN-BBQS labs, staging raw lab data into standardized formats (BIDS / NWB) ahead of DANDI upload.
+> "And so it is, that ash seeketh embers..."
+> - Nameless Firekeeper
+
+ASH holds the data ingest pipelines for the BRAIN-BBQS labs, staging raw lab data into standardized formats (BIDS / NWB) ahead of EMBER upload.
 
 Each lab's codebase is self-contained under `labs/<lab>/` — its own conversion code, tests, Python environment declaration, and Dockerfile — so labs can evolve independently without stepping on each other.
 
