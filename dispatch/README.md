@@ -1,6 +1,6 @@
 # dispatch
 
-Cron entrypoint for the `ember-incoming` → `ember-standardized` ingest pipeline, invoked on a schedule by the self-hosted runner in [`data-ingest-runner`](https://github.com/CodyCBakerPhD/data-ingest-runner) (see that repo's `.github/workflows/cron_ingest.yml`).
+Cron entrypoint for the `ember-incoming` → `ember-standardized` ingest pipeline, invoked on a schedule by the self-hosted runner in [`ash-runner`](https://github.com/brain-bbqs-runners/ash-runner) (see that repo's `.github/workflows/scheduled_ingest.yml`).
 It is repo-level infra, not a lab — it doesn't do any conversion itself, it just drives each registered project's own conversion script.
 
 ## What one run does, per registered project
@@ -94,7 +94,7 @@ Both files carry a `"$schema"` pointer (`dispatch/schemas/projects.schema.json` 
 `dispatch/tests/test_schema.py` validates the committed files against these schemas in CI, and exercises each schema against a few known-bad shapes so a schema edit that silently stops catching something gets caught too.
 
 `dispatch.py --registry`/`--sessions` accept any path, not just these committed files — a self-hosted runner can point them at a `projects.json`/`sessions.json` living outside the repo (e.g. on the runner host) so the registry can be edited without a commit/PR.
-See `data-ingest-runner`'s README (`REGISTRY_PATH`/`SESSIONS_PATH`) for how the cron workflow wires that up.
+See `ash-runner`'s README (`REGISTRY_PATH`/`SESSIONS_PATH`) for how the cron workflow wires that up.
 A relative `"$schema"` pointer only resolves for editors when the file is opened from its committed location in this repo, so an externally-hosted copy should either point `"$schema"` at this repo's raw GitHub URL for the schema file, or drop it — dispatch.py itself doesn't require or read `"$schema"`.
 
 ## Running it
@@ -118,7 +118,7 @@ Projects and their sessions are processed one at a time. The disk must hold one 
 Every container image and every conversion and upload is tracked in a DataLad dataset, [`data-ingest-runner-tracking`](https://github.com/brain-bbqs/data-ingest-runner-tracking), cloned once on the runner (`--tracking`, an `ember-tracking` sibling of the checkout by default). See `tracking.py` for the details.
 
 - **Images.** Each image tag is resolved to the digest it points at every run. When that digest is new, `datalad containers-add` builds `envs/<image name>.sif` from the digest-pinned `docker://` URL, so an image change is its own commit. The `.sif` files are annexed and stay on the runner. Only git history goes to GitHub, and the pinned URL (`datalad.containers.<name>.updateurl`) rebuilds any image on a fresh clone.
-- **Runs.** Conversions and uploads run through `datalad containers-run` with the call format `duct --fail-time 0 apptainer exec --cleanenv {img} {cmd}`. Each lands as one commit holding `records/<project key>/<UTC stamp>-<convert|upload>/`, with `context.json` (project, dandisets, pinned image, task-force commit, sessions), con-duct's `info.json`, `usage.jsonl`, `stdout`, and `stderr`, and for conversions `manifest.json` (every output file written, with its sha256, from `record_run.py`). A failed step is saved too, with `(failed)` in its commit message.
+- **Runs.** Conversions and uploads run through `datalad containers-run` with the call format `duct --fail-time 0 apptainer exec --cleanenv {img} {cmd}`. Each lands as one commit holding `records/<project key>/<UTC stamp>-<convert|upload>/`, with `context.json` (project, dandisets, pinned image, ASH commit, sessions), con-duct's `info.json`, `usage.jsonl`, `stdout`, and `stderr`, and for conversions `manifest.json` (every output file written, with its sha256, from `record_run.py`). A failed step is saved too, with `(failed)` in its commit message.
 - **State.** Each project's manifest, `state/<project key>.json` (`/` becomes `__`), is committed to git whenever it changes. A `state/.gitattributes` keeps it out of the annex, so it reaches GitHub, and a new runner's clone starts from it.
 - **Push.** Dispatch only commits. The runner workflow pushes the dataset's git history to GitHub after each run.
 
@@ -128,7 +128,7 @@ Downloads aren't recorded as steps of their own. Each conversion's `context.json
 
 `dispatch.py` does not manage DANDI or container-registry credentials itself:
 
-- `dandi` runs only inside `--dandi-image`, never on the bare runner host, so its credentials come entirely from an env var already present in dispatch's own environment (e.g. set by the calling workflow — see `data-ingest-runner`'s README). The var is `EMBER_DANDI_API_KEY`, named by dandi-cli's own convention (not this script's): the instance name, upper-cased, `-` → `_`, suffixed `_API_KEY` (see `DANDI_API_KEY_ENV_VAR`) — there is no generic `DANDI_API_KEY` that authenticates every instance. Dispatch forwards that variable into every container it starts through the environment only (as `APPTAINERENV_EMBER_DANDI_API_KEY`, which survives `--cleanenv`), never as a literal value on an argv. This same key is also forwarded into a project's `container_image` when one's set, so a lab's conversion step can use it too, without the secret ever appearing in a logged command line or a tracking-dataset run record;
+- `dandi` runs only inside `--dandi-image`, never on the bare runner host, so its credentials come entirely from an env var already present in dispatch's own environment (e.g. set by the calling workflow — see `ash-runner`'s README). The var is `EMBER_DANDI_API_KEY`, named by dandi-cli's own convention (not this script's): the instance name, upper-cased, `-` → `_`, suffixed `_API_KEY` (see `DANDI_API_KEY_ENV_VAR`) — there is no generic `DANDI_API_KEY` that authenticates every instance. Dispatch forwards that variable into every container it starts through the environment only (as `APPTAINERENV_EMBER_DANDI_API_KEY`, which survives `--cleanenv`), never as a literal value on an argv. This same key is also forwarded into a project's `container_image` when one's set, so a lab's conversion step can use it too, without the secret ever appearing in a logged command line or a tracking-dataset run record;
 - container images, which dispatch resolves and pulls anonymously. Every image it names, `--dandi-image` or a project's `container_image`, must be public (GHCR packages default to private).
 
 ## Adding a project

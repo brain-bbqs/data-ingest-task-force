@@ -4,7 +4,7 @@
 # bind-mounted by dispatch, so the image can serve any converter revision.
 FROM neurodebian:trixie
 
-LABEL org.opencontainers.image.source="https://github.com/brain-bbqs/data-ingest-task-force"
+LABEL org.opencontainers.image.source="https://github.com/brain-bbqs/bbqs-ash"
 LABEL org.opencontainers.image.description="Runtime for the Chang-lab partial-session BIDS BEP047 conversion."
 
 RUN apt-get update \

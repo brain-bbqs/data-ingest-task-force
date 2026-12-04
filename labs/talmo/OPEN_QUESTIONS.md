@@ -2,7 +2,7 @@
 
 The questions this conversion still depends on, and where their answers land. Numbers match the conversion plan in [`prompts/conversion-plan.md`](prompts/conversion-plan.md), so they stay citable from follow-up PRs, commit messages and the `PROVISIONAL` comments in `code/config.yaml`. Q11 to Q14 were added after the plan.
 
-The metadata the lab still owes is also tracked in [issue 66](https://github.com/brain-bbqs/data-ingest-task-force/issues/66).
+The metadata the lab still owes is also tracked in [issue 66](https://github.com/brain-bbqs/bbqs-ash/issues/66).
 
 When a question is answered, quote the answer into `prompts/initial.md` as a new request, make the change, and move the entry to "Resolved" below.
 

@@ -15,7 +15,7 @@
 # to `ffprobe` to read video metadata, its one system dependency.
 FROM neurodebian:trixie
 
-LABEL org.opencontainers.image.source="https://github.com/brain-bbqs/data-ingest-task-force"
+LABEL org.opencontainers.image.source="https://github.com/brain-bbqs/bbqs-ash"
 LABEL org.opencontainers.image.description="Pinned runtime environment for the Talmo-lab LUC3D-to-BIDS conversion pipeline (labs/talmo/)."
 
 RUN apt-get update \

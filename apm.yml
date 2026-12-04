@@ -1,6 +1,6 @@
 # Installs this repository's skills, and the external nwb-convert skill, into
 # .agents/skills/ and .claude/skills/ (see "Skills" in AGENTS.md). Restore with `apm install --frozen`.
-name: data-ingest-task-force
+name: bbqs-ash
 version: 0.0.0
 description: Agent skills for BRAIN-BBQS lab data conversions
 license: MIT

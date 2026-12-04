@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/brain-bbqs/data-ingest-task-force/dispatch/schemas/sessions.schema.json",
+  "$id": "https://github.com/brain-bbqs/bbqs-ash/dispatch/schemas/sessions.schema.json",
   "title": "dispatch session-discovery registry",
   "description": "One entry per project, keyed by its projects.json key: the 'lab' name alone, or '<lab>/<project>' when that entry also sets 'project'. Describes how to discover the project's session directories. See ../README.md for the full field reference.",
   "type": "object",

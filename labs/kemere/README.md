@@ -1,7 +1,7 @@
 # kemere-R34DA059514-ingest
 
 Data ingest codebase for the Kemere lab, nested under `labs/kemere/` in the
-[data-ingest-task-force](https://github.com/brain-bbqs/data-ingest-task-force)
+[bbqs-ash](https://github.com/brain-bbqs/bbqs-ash)
 repo (see the [top-level README](../../README.md) for how labs are organized).
 
 It converts raw behavioral recordings into a standardized BIDS dataset

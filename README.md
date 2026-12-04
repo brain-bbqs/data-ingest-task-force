@@ -1,10 +1,10 @@
-# Data Ingest Task Force
+# ASH (Automated Standardization Helper)
 
-Data ingest pipelines for the BRAIN-BBQS labs, staging raw lab data into standardized formats (BIDS / NWB) ahead of DANDI upload.
+ASH holds the data ingest pipelines for the BRAIN-BBQS labs, staging raw lab data into standardized formats (BIDS / NWB) ahead of DANDI upload.
 
 Each lab's codebase is self-contained under `labs/<lab>/` — its own conversion code, tests, Python environment declaration, and Dockerfile — so labs can evolve independently without stepping on each other.
 
-A scheduled self-hosted runner (in [`data-ingest-runner`](https://github.com/CodyCBakerPhD/data-ingest-runner)) periodically calls `dispatch/dispatch.py`, which refreshes a local copy of each lab's incoming dandiset, runs its conversion script on any new sessions, and uploads the standardized output.
+A scheduled self-hosted runner (in [`ash-runner`](https://github.com/brain-bbqs-runners/ash-runner)) periodically calls `dispatch/dispatch.py`, which refreshes a local copy of each lab's incoming dandiset, runs its conversion script on any new sessions, and uploads the standardized output.
 See `dispatch/README.md` for more details.
 
 ## Layout
@@ -80,8 +80,8 @@ This restores `.agents/skills/` and `.claude/skills/` from `apm.lock.yaml` with 
 To use the skills from another checkout, add this repository as a Claude Code plugin marketplace:
 
 ```text
-/plugin marketplace add brain-bbqs/data-ingest-task-force
-/plugin install lab-conversion@data-ingest-task-force
+/plugin marketplace add brain-bbqs/bbqs-ash
+/plugin install lab-conversion@bbqs-ash
 ```
 
 To start one, open a session on the most capable model your agent offers, at its highest reasoning effort. The skills check both before doing any work, and ask whether to stop when either falls short. Then give your agent the default prompt below, filled in:

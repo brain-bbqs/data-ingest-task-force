@@ -2,7 +2,7 @@
 
 Data ingest codebase for the Suthana lab's **in-lab** project, nested under
 `labs/suthana/in-lab/` in the
-[data-ingest-task-force](https://github.com/brain-bbqs/data-ingest-task-force)
+[bbqs-ash](https://github.com/brain-bbqs/bbqs-ash)
 repo (see the [top-level README](../../../README.md) for how labs are
 organized).
 

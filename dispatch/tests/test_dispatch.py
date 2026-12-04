@@ -444,7 +444,7 @@ def test_process_project_runs_conversion_in_container_when_configured(tmp_path, 
         skip_download=True,
         skip_upload=True,
         dry_run=False,
-        task_force_commit="0123abc",
+        ash_commit="0123abc",
     )
 
     (step,) = step_calls(calls)
@@ -471,7 +471,7 @@ def test_process_project_runs_conversion_in_container_when_configured(tmp_path, 
 
     context = json.loads((record_dir / "context.json").read_text())
     assert context["sessions"] == ["ses-1"]
-    assert context["task_force_commit"] == "0123abc"
+    assert context["ash_commit"] == "0123abc"
     assert context["image"] == "docker://ghcr.io/example/test-lab-ingest:latest@sha256:abc"
 
 
