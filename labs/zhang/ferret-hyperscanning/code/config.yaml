@@ -94,7 +94,7 @@ session_log:
 
 corrections:
   # Recordings whose uploaded names contradict their own files, keyed by the recording name as
-  # uploaded (https://github.com/brain-bbqs/data-ingest-task-force/issues/62). Each was checked
+  # uploaded (https://github.com/brain-bbqs/bbqs-ash/issues/62). Each was checked
   # against the merged files' headers, which carry the recording's start time and the serial of
   # the headstage that recorded them (03103 00106 is HS3, 00105 HS4, 00127 HS5, 00130 HS6).
   # "name" replaces the name the animals, headstages and session are read from. "merged" gives an

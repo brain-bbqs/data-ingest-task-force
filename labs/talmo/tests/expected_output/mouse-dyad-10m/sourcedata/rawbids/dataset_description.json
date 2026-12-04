@@ -47,7 +47,7 @@
     {
       "Name": "convert_luc3d_to_bids.py",
       "Version": "0.1.0",
-      "CodeURL": "https://github.com/brain-bbqs/data-ingest-task-force/tree/main/labs/talmo",
+      "CodeURL": "https://github.com/brain-bbqs/bbqs-ash/tree/main/labs/talmo",
       "Description": "Places the videos under BEP047 names. Media metadata via ffprobe."
     }
   ]
