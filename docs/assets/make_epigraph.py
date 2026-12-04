@@ -29,7 +29,7 @@ import fontTools.ttLib
 import uharfbuzz
 
 QUOTE = "“And so it is, that ash seeketh embers...”"
-ATTRIBUTION = "Nameless Firekeeper"
+ATTRIBUTION = "\u2014Nameless Firekeeper"
 
 ATTRIBUTION_SCALE = 0.85  # attribution size relative to the quote
 LEADING = 1.25  # baseline-to-baseline distance relative to the quote size
@@ -145,7 +145,7 @@ def main() -> None:
     )
     parser.add_argument("-o", "--output", type=pathlib.Path, default=pathlib.Path("epigraph.svg"))
     parser.add_argument("--quote", default=QUOTE, help="the quoted text, with its quotation marks")
-    parser.add_argument("--attribution", default=ATTRIBUTION, help="who said it")
+    parser.add_argument("--attribution", default=ATTRIBUTION, help="who said it, with its leading dash")
     parser.add_argument("--size", type=float, default=22.0, help="font size of the quote in px (default 22)")
     args = parser.parse_args()
 

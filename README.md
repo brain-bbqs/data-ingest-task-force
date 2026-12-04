@@ -5,11 +5,9 @@
 </p>
 <p align="center">
   <img src="docs/assets/ash-logo.svg" width="360" alt="ASH logo"/>
-  <h1 align="center">ASH (Automated Standardization Helper)</h1>
-</p>
-
-<p align="center">
+  <br>
   <img src="docs/assets/epigraph.svg" width="317" alt="&quot;And so it is, that ash seeketh embers...&quot; Nameless Firekeeper"/>
+  <h1 align="center">ASH (Automated Standardization Helper)</h1>
 </p>
 
 ASH holds the data ingest pipelines for the BRAIN-BBQS labs, staging raw lab data into standardized formats (BIDS / NWB) ahead of EMBER upload.
