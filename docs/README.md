@@ -23,7 +23,7 @@
 
 # Logo
 
-`docs/assets/ash-logo.svg` is the EMBER flame resting in a bed of ash shards.
+`docs/assets/ash-logo.svg` is the EMBER flame resting in a crumbling heap of ash.
 `docs/assets/make_ash_logo.py` generates it. The flame is not redrawn. The
 script embeds the official PNG, `frontend/public/ember-logo.png` in
 [aplbrain/bbqs-ember-web](https://github.com/aplbrain/bbqs-ember-web), so the
