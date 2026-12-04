@@ -52,7 +52,7 @@ def build_svg(
     *,
     flame_png: bytes,
     flame_scale: float = 0.6,
-    padding_scale: float = 0.8,
+    padding_scale: float = 0.5,
     background: str | None = None,
     size: int = 512,
 ) -> str:
@@ -124,8 +124,8 @@ def main() -> None:
         "--padding",
         dest="padding_scale",
         type=float,
-        default=0.8,
-        help="empty space around the mark relative to the square frame (default 0.8)",
+        default=0.5,
+        help="empty space around the mark relative to the square frame (default 0.5)",
     )
     parser.add_argument(
         "--background",
