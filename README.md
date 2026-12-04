@@ -8,10 +8,8 @@
   <h1 align="center">ASH (Automated Standardization Helper)</h1>
 </p>
 
-<!-- GitHub strips CSS, so the leading spaces are what push the name to the quote's right edge. -->
 <p align="center">
-  <em>"And so it is, that ash seeketh embers..."</em><br>
-  &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&ensp;&emsp14;Nameless Firekeeper
+  <img src="docs/assets/epigraph.svg" width="317" alt="&quot;And so it is, that ash seeketh embers...&quot; Nameless Firekeeper"/>
 </p>
 
 ASH holds the data ingest pipelines for the BRAIN-BBQS labs, staging raw lab data into standardized formats (BIDS / NWB) ahead of EMBER upload.
@@ -55,7 +53,8 @@ dispatch/               Cron entrypoint driving all labs' conversions
                          CLI runtime dispatch.py's download/upload steps
                          run inside, same pattern as a lab's own container
 docs/                   Repository documentation (CI, see docs/README.md) and
-                         assets/, the logo with the script that generates it
+                         assets/, the logo and the epigraph with the scripts
+                         that generate them
 pyproject.toml          Repository-wide tooling (ruff)
 .github/workflows/      CI: container build/test/publish + daily dev-env tests
 skills/                 Agent skills for setting up a new conversion, one

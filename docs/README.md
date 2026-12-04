@@ -32,3 +32,19 @@ SVG is one self-contained file. To regenerate it from the repository root:
 ```bash
 python docs/assets/make_ash_logo.py path/to/ember-logo.png -o docs/assets/ash-logo.svg
 ```
+
+# Epigraph
+
+`docs/assets/epigraph.svg` is the quote under the README title, drawn as
+traced text. GitHub strips CSS from READMEs, so neither the typeface nor the
+right-aligned attribution can be done in the README itself.
+`docs/assets/make_epigraph.py` generates it from two font files. The committed
+one is set in [EB Garamond](https://github.com/octaviopardo/EBGaramond12) (SIL
+Open Font License), from the 400-weight italic and regular files of the
+`@fontsource/eb-garamond` npm package, version 5.3.0. To regenerate it from the
+repository root:
+
+```bash
+pip install fonttools uharfbuzz
+python docs/assets/make_epigraph.py path/to/italic.woff path/to/regular.woff -o docs/assets/epigraph.svg
+```
