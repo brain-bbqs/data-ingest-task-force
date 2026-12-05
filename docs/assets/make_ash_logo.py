@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """Generate the ASH logo: the EMBER flame resting in a crumbling heap of ash.
 
-The heap is cut into chunks by arches concentric with the flame and by spokes
-placed independently on each tier. Chunks start small near the flame and grow
-toward the bottom. The shoulders crumble into flecks. A grain filter gives the
-ash a powdery surface. The EMBER flame is not redrawn. The official PNG
+The heap is laid out as chunks (arches concentric with the flame, spokes placed
+independently on each tier), each given a random grey that is then blended with
+its neighbours. By default the chunks touch with no lines and are melted into
+each other, so the layout only shows as soft mottling. The shoulders are torn
+and crumble into flecks, and a grain filter gives the ash a powdery surface.
+The EMBER flame is not redrawn. The official PNG
 (frontend/public/ember-logo.png in aplbrain/bbqs-ember-web) is embedded, so
 the output is one self-contained SVG.
 
 Usage:
     python make_ash_logo.py ember-logo.png                    # writes ash-logo.svg
     python make_ash_logo.py ember-logo.png -o ash-dark.svg --background "#17171A"
-    python make_ash_logo.py ember-logo.png --seed 23 --tier 5.5 --growth 1.25
+    python make_ash_logo.py ember-logo.png --gap 0.35 --melt 0 --shade varied   # visible chunks
     python make_ash_logo.py ember-logo.png --padding 1        # square frame
 
-Defaults reproduce the chosen design (seed 58, first tier 4.5, growth 1.30).
-Standard library only. The same arguments always give the same file.
+Defaults reproduce the chosen design (seed 58, no lines, fully melted, blended
+shading). Standard library only. The same arguments always give the same file.
 """
 
 import argparse
@@ -27,6 +29,7 @@ import random
 import struct
 
 Point = tuple[float, float]
+Cell = tuple[list[Point], int, float]
 
 # The mark is drawn on a 120-unit grid, inside the square that starts at VIEW_Y.
 CANVAS = 120
@@ -37,10 +40,8 @@ FLAME_BOTTOM = 94
 
 MAX_SPOKE = 52  # degrees from straight down; beyond this cuts run along the shoulders
 SEED = 58
-FIRST_TIER = 4.5  # thickness of the tier nearest the flame
-GAP_SCALE = 0.35  # width of the cuts between chunks, relative to the original
-GROWTH = 1.30  # each tier is about this much thicker than the one inside it
 
+SHADES = ["blended", "varied", "gradient"]
 FLECK_STYLES = ["poly", "blocky", "flakes", "motes", "wisps"]
 
 GRAIN_FILTER = (
@@ -56,6 +57,23 @@ GRAIN_FILTER = (
 SOFT_FILTER = (
     '<filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="0.3"/></filter>'
 )
+
+
+@dataclasses.dataclass(frozen=True)
+class Pile:
+    """The heap of ash."""
+
+    first_tier: float = 4.5  # thickness of the tier nearest the flame
+    growth: float = 1.30  # each tier is about this much thicker than the one inside it
+    gap_scale: float = 0.0  # width of the cuts between chunks, relative to the original
+    cut_color: str | None = None  # None leaves the cuts see-through, a colour such as "#2B2B30" fills them
+    # "varied" gives each chunk its own grey, "blended" averages the same random pattern
+    # across neighbours, and "gradient" is one even fade.
+    shade: str = "blended"
+    blend: float = 7.0  # how far the blending reaches, in logo units (bigger = broader patches)
+    contrast: float = 1.7  # strength of the light and dark patches (0.85 = the earlier, subtler look)
+    melt: float = 3.0  # blur between chunks, in logo units, 0 for crisp chunk edges
+    soften: float = 0.32  # rounds off sharp points on the pile's edge, in logo units, 0 for off
 
 
 @dataclasses.dataclass(frozen=True)
@@ -107,7 +125,47 @@ def hollow() -> list[Point]:
     return curve
 
 
-OUTLINE = [(8, 114), (16, 102), (28, 92), (40, 88)] + hollow() + [(80, 88), (92, 92), (104, 102), (112, 114)]
+def toward(*, start: Point, end: Point, reach: float) -> Point:
+    """Point `reach` along the way from start to end, and never past halfway."""
+    t = min(0.5, reach / math.dist(start, end))
+    point = (start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t)
+    return point
+
+
+def rounded(*, before: Point, corner: Point, after: Point, reach: float, steps: int = 6) -> list[Point]:
+    """Replace a sharp corner with a short curve that starts `reach` back along each side."""
+    start = toward(start=corner, end=before, reach=reach)
+    end = toward(start=corner, end=after, reach=reach)
+    curve = []
+    for i in range(steps + 1):
+        t = i / steps
+        x = (1 - t) ** 2 * start[0] + 2 * t * (1 - t) * corner[0] + t * t * end[0]
+        y = (1 - t) ** 2 * start[1] + 2 * t * (1 - t) * corner[1] + t * t * end[1]
+        curve.append((x, y))
+    return curve
+
+
+def outline() -> list[Point]:
+    """The pile's silhouette: two slopes up to rounded tops, with the dip between them."""
+    dip = hollow()
+    left = [(8, 114), (16, 102), (28, 92)]
+    right = [(92, 92), (104, 102), (112, 114)]
+    left_top, right_top = (40, 87.5), (80, 87.5)
+    silhouette = (
+        left[:1]
+        + rounded(before=left[0], corner=left[1], after=left[2], reach=3.0)
+        + rounded(before=left[1], corner=left[2], after=left_top, reach=3.5)
+        + rounded(before=left[2], corner=left_top, after=dip[2], reach=5.0)
+        + dip[2:-2]
+        + rounded(before=dip[-3], corner=right_top, after=right[0], reach=5.0)
+        + rounded(before=right_top, corner=right[0], after=right[1], reach=3.5)
+        + rounded(before=right[0], corner=right[1], after=right[2], reach=3.0)
+        + right[2:]
+    )
+    return silhouette
+
+
+OUTLINE = outline()
 SHOULDERS = [[(16, 102), (28, 92), (38, 88.7)], [(82, 88.7), (92, 92), (104, 102)]]
 
 
@@ -149,7 +207,7 @@ def tier_spokes(*, rng: random.Random, inner: float, outer: float) -> list[float
     return spokes
 
 
-def arch_cells(*, rng: random.Random, first_tier: float, growth: float) -> list[tuple[list[Point], int, float]]:
+def arch_cells(*, rng: random.Random, first_tier: float, growth: float) -> list[Cell]:
     """Annular sectors, tier by tier, each as (polygon, tier index, gap width)."""
     radii = growing_tiers(rng=rng, first_tier=first_tier, growth=growth)
     rings = [radii[0] - first_tier] + radii
@@ -167,6 +225,54 @@ def arch_cells(*, rng: random.Random, first_tier: float, growth: float) -> list[
             polygon += [polar(radius=inner, offset=a) for a in reversed(arc)]
             cells.append((polygon, tier, gap))
     return cells
+
+
+def neighbour_average(*, values: list[float], spots: list[Point], reach: float) -> list[float]:
+    """Average each chunk's value with its neighbours', weighted by distance."""
+    averaged = []
+    for ax, ay in spots:
+        weights = [math.exp(-((ax - bx) ** 2 + (ay - by) ** 2) / (2 * reach**2)) for bx, by in spots]
+        averaged.append(sum(weight * value for weight, value in zip(weights, values)) / sum(weights))
+    return averaged
+
+
+def spread(values: list[float], /) -> float:
+    deviation = (sum(x * x for x in values) / len(values) - (sum(values) / len(values)) ** 2) ** 0.5
+    return deviation
+
+
+def chunk_fills(*, rng: random.Random, cells: list[Cell], pile: Pile) -> list[str]:
+    """One grey per chunk: paler near the flame, plus a random offset for each chunk."""
+    tiers = max(tier for _, tier, _ in cells) or 1
+    spots = []
+    trend = []
+    offset = []
+    for polygon, tier, _ in cells:
+        cx = sum(point[0] for point in polygon) / len(polygon) - CENTRE[0]
+        cy = sum(point[1] for point in polygon) / len(polygon) - CENTRE[1]
+        distance = math.hypot(cx, cy) or 1.0
+        reach = min(56.0, distance)  # outer chunks run off the heap, so pull them in
+        spots.append((cx * reach / distance, cy * reach / distance))
+        offset.append(rng.uniform(-18, 18))
+        if pile.shade == "gradient":  # one even fade, no chunk-to-chunk variation
+            angle = math.atan2(cx, cy)
+            fade = 226 - 1.75 * max(0.0, reach - 24) + 9 * math.sin(1.7 * angle + 1.0)
+            trend.append(fade + 6 * math.sin(0.21 * reach + 2.0))
+            offset[-1] *= 0.15
+        else:
+            trend.append(222 - 62 * tier / tiers)
+    if pile.shade == "blended":
+        # Keep the random pattern, but average each chunk with its neighbours so the greys
+        # drift in soft patches instead of changing at every cut.
+        soft = neighbour_average(values=offset, spots=spots, reach=pile.blend)
+        boost = pile.contrast * spread(offset) / (spread(soft) or 1.0)  # keep the patches visible
+        trend = neighbour_average(values=trend, spots=spots, reach=pile.blend)
+        offset = [value * boost for value in soft]
+    fills = []
+    for base, shift in zip(trend, offset):
+        lum = max(92, min(240, base + shift))
+        fills.append(f"#{int(lum):02X}{int(lum * 0.985):02X}{int(lum * 0.955):02X}")
+    return fills
 
 
 def near_flame(*, x: float, y: float, margin: float) -> bool:
@@ -298,27 +404,12 @@ def along(*, rng: random.Random, lines: list[list[Point]]) -> Point:
     return point
 
 
-def heap(
-    *,
-    seed: int,
-    first_tier: float,
-    growth: float,
-    gap_scale: float,
-    flecks: Flecks,
-    rise: float = 40,
-    bites: int = 14,
-) -> tuple[str, str, list[Point]]:
-    """Build the heap as (defs, markup, points that bound the flecks rising off it)."""
-    rng = random.Random(seed)
-    cells = arch_cells(rng=rng, first_tier=first_tier, growth=growth)
-    tiers = max(tier for _, tier, _ in cells) or 1
-    fills = []
-    for _, tier, _ in cells:  # paler near the flame, each chunk its own shade
-        lum = max(104, min(232, 222 - 62 * tier / tiers + rng.uniform(-18, 18)))
-        fills.append(f"#{int(lum):02X}{int(lum * 0.985):02X}{int(lum * 0.955):02X}")
+def shoulder_bites(*, rng: random.Random, seed: int, bites: int) -> str:
+    """Bites out of the shoulders, where flecks have broken away, as black mask polygons.
 
-    # Bites out of the shoulders, where flecks have broken away. The positions come from
-    # the main random stream, so the layout is stable. The torn outlines have their own.
+    The positions come from the main random stream, so the layout is stable. The
+    torn outlines have their own.
+    """
     bite_rng = random.Random(seed * 7919 + 1)
     spots = []
     for _ in range(bites):
@@ -339,49 +430,98 @@ def heap(
             size * bite_rng.uniform(0.85, 1.15),
         )
         spots.append(mirrored)
-    holes = []
+    holes = ""
     for x, y, size in spots:
         bite = torn(rng=bite_rng, x=x, y=y - 0.6, radius=1.25 * size)
-        holes.append(f'<polygon points="{points_attr(bite)}" fill="#000"/>')
-    mask_cells = "".join(
-        f'<polygon points="{points_attr(polygon)}" stroke-width="{gap * gap_scale:.2f}"/>' for polygon, _, gap in cells
-    )
+        holes += f'<polygon points="{points_attr(bite)}" fill="#000"/>'
+    return holes
+
+
+def pile_markup(*, cells: list[Cell], fills: list[str], holes: str, pile: Pile) -> tuple[str, str]:
+    """The heap itself, as (defs, markup)."""
+    if pile.gap_scale == 0:
+        # No cuts: one solid mask with only the bites removed. Masking chunk by chunk
+        # would leave faint seams where neighbouring edges are anti-aliased.
+        mask_body = '<rect x="0" y="70" width="120" height="56" fill="#fff"/>'
+    else:
+        mask_cells = "".join(
+            f'<polygon points="{points_attr(polygon)}" stroke-width="{gap * pile.gap_scale:.2f}"/>'
+            for polygon, _, gap in cells
+        )
+        mask_body = f'<g fill="#fff" stroke="#000" stroke-linejoin="round">{mask_cells}</g>'
     defs = (
         f'<clipPath id="heap"><polygon points="{points_attr(OUTLINE)}"/></clipPath>'
         f'<mask id="cuts" maskUnits="userSpaceOnUse" x="0" y="70" width="120" height="56">'
-        f'<g fill="#fff" stroke="#000" stroke-linejoin="round">{mask_cells}</g>'
-        f'{"".join(holes)}</mask>' + GRAIN_FILTER + SOFT_FILTER
+        f"{mask_body}{holes}</mask>" + GRAIN_FILTER + SOFT_FILTER
     )
-    body = "".join(
-        f'<polygon points="{points_attr(polygon)}" fill="{fill}"/>' for (polygon, _, _), fill in zip(cells, fills)
-    )
-    ash = f'<g filter="url(#ashy)"><g clip-path="url(#heap)"><g mask="url(#cuts)">{body}</g></g></g>'
+    # With no gap at all, give each chunk a thin edge in its own colour so no seams show.
+    seal = ' stroke-width="0.35" stroke-linejoin="round"' if pile.gap_scale == 0 else ""
+    body = ""
+    for (polygon, _, _), fill in zip(cells, fills):
+        edge = f' stroke="{fill}"{seal}' if seal else ""
+        body += f'<polygon points="{points_attr(polygon)}" fill="{fill}"{edge}/>'
+    if pile.melt:  # blur the chunks into each other, so not even a step in colour remains
+        defs += (
+            f'<filter id="melt" filterUnits="userSpaceOnUse" x="-40" y="60" width="200" height="80">'
+            f'<feGaussianBlur stdDeviation="{pile.melt}"/></filter>'
+        )
+        body = f'<g filter="url(#melt)">{body}</g>'
+    backing = ""
+    if pile.cut_color:  # fill the cuts instead of leaving them see-through. The bites stay open
+        defs += (
+            f'<mask id="bites" maskUnits="userSpaceOnUse" x="0" y="70" width="120" height="56">'
+            f'<rect x="0" y="70" width="120" height="56" fill="#fff"/>{holes}</mask>'
+        )
+        backing = f'<rect x="0" y="70" width="120" height="56" fill="{pile.cut_color}" mask="url(#bites)"/>'
+    shape = f'<g clip-path="url(#heap)">{backing}<g mask="url(#cuts)">{body}</g></g>'
+    if pile.soften:
+        # Tidy the silhouette: first drop thin spikes and slivers (shrink it, then grow it
+        # back), then blur very slightly and re-sharpen so the remaining points round off.
+        spike = 2.2 * pile.soften
+        defs += (
+            f'<filter id="round" filterUnits="userSpaceOnUse" x="0" y="70" width="120" height="56">'
+            f'<feMorphology in="SourceAlpha" operator="erode" radius="{spike:.2f}" result="thin"/>'
+            f'<feMorphology in="thin" operator="dilate" radius="{spike:.2f}" result="solid"/>'
+            '<feComposite in="SourceGraphic" in2="solid" operator="in" result="kept"/>'
+            f'<feGaussianBlur in="kept" stdDeviation="{pile.soften}"/>'
+            '<feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -7.5"/></filter>'
+        )
+        shape = f'<g filter="url(#round)">{shape}</g>'
+    markup = f'<g filter="url(#ashy)">{shape}</g>'
+    return defs, markup
 
-    # By default the flecks continue the heap's random stream. A fleck seed
-    # re-rolls them without touching the heap.
-    fleck_rng = rng if flecks.seed is None else random.Random(flecks.seed)
-    flakes = []
+
+def scatter_flecks(
+    *,
+    rng: random.Random,
+    flecks: Flecks,
+    fills: list[str],
+    rise: float,
+) -> tuple[str, list[Point]]:
+    """The flecks rising off the shoulders, as (markup, points that bound them)."""
+    markup = ""
     bounds = []
     placed = []
+    made = 0
     tries = 0
-    while len(flakes) < flecks.count and tries < 20000:
+    while made < flecks.count and tries < 20000:
         tries += 1
-        x0, y0 = along(rng=fleck_rng, lines=SHOULDERS)
-        height = fleck_rng.random() ** 1.6 * rise
-        x = x0 + math.copysign(0.3 * height, x0 - 60) + fleck_rng.uniform(-2.5, 2.5)
+        x0, y0 = along(rng=rng, lines=SHOULDERS)
+        height = rng.random() ** 1.6 * rise
+        x = x0 + math.copysign(0.3 * height, x0 - 60) + rng.uniform(-2.5, 2.5)
         y = y0 - 1.5 - height
         if near_flame(x=x, y=y, margin=7) or y < VIEW_Y + 3 or not 3 < x < 117:
             continue
         fade = 1 - height / (rise + 6)
         # Flecks shrink as they rise. low_size sets how big the ones just above the heap are.
-        radius = fleck_rng.uniform(0.6, 2.3) * (0.4 + (flecks.low_size - 0.4) * fade) * flecks.size
+        radius = rng.uniform(0.6, 2.3) * (0.4 + (flecks.low_size - 0.4) * fade) * flecks.size
         reach = 1.6 * radius * flecks.spacing  # keep flecks from piling up on each other
         if any(math.hypot(x - px, y - py) < reach + other for px, py, other in placed):
             continue
         placed.append((x, y, reach))
-        fill = fleck_rng.choice(fills)
-        markup, extent = rising_fleck(
-            rng=fleck_rng,
+        fill = rng.choice(fills)
+        flake, extent = rising_fleck(
+            rng=rng,
             flecks=flecks,
             x=x,
             y=y,
@@ -389,9 +529,32 @@ def heap(
             fill=fill,
             opacity=0.35 + 0.65 * fade,
         )
-        flakes.append(markup)
+        markup += flake
         bounds += extent
-    markup = ash + "".join(flakes)
+        made += 1
+    return markup, bounds
+
+
+def heap(
+    *,
+    seed: int,
+    pile: Pile,
+    flecks: Flecks,
+    rise: float = 40,
+    bites: int = 14,
+) -> tuple[str, str, list[Point]]:
+    """Build the heap as (defs, markup, points that bound the flecks rising off it)."""
+    rng = random.Random(seed)
+    cells = arch_cells(rng=rng, first_tier=pile.first_tier, growth=pile.growth)
+    fills = chunk_fills(rng=rng, cells=cells, pile=pile)
+    holes = shoulder_bites(rng=rng, seed=seed, bites=bites)
+    defs, ash = pile_markup(cells=cells, fills=fills, holes=holes, pile=pile)
+
+    # By default the flecks continue the heap's random stream. A fleck seed
+    # re-rolls them without touching the heap.
+    fleck_rng = rng if flecks.seed is None else random.Random(flecks.seed)
+    flakes, bounds = scatter_flecks(rng=fleck_rng, flecks=flecks, fills=fills, rise=rise)
+    markup = ash + flakes
     return defs, markup, bounds
 
 
@@ -399,9 +562,7 @@ def build_svg(
     *,
     flame_png: bytes,
     seed: int = SEED,
-    first_tier: float = FIRST_TIER,
-    growth: float = GROWTH,
-    gap_scale: float = GAP_SCALE,
+    pile: Pile = Pile(),
     flecks: Flecks = Flecks(),
     padding_scale: float = 0.5,
     background: str | None = None,
@@ -412,7 +573,7 @@ def build_svg(
     flame_x = 60 - flame_w / 2
     flame_y = FLAME_BOTTOM - FLAME_HEIGHT
     href = "data:image/png;base64," + base64.b64encode(flame_png).decode("ascii")
-    defs, ash, fleck_bounds = heap(seed=seed, first_tier=first_tier, growth=growth, gap_scale=gap_scale, flecks=flecks)
+    defs, ash, fleck_bounds = heap(seed=seed, pile=pile, flecks=flecks)
 
     # Frame: the square the mark is drawn in, with the empty space between
     # it and the mark scaled by padding_scale on every side.
@@ -439,6 +600,7 @@ def build_svg(
 
 
 def main() -> None:
+    pile = Pile()
     poly = PolyShape()
     flecks = Flecks()
 
@@ -446,26 +608,6 @@ def main() -> None:
     parser.add_argument("flame", type=pathlib.Path, help="path to the EMBER logo PNG")
     parser.add_argument("-o", "--output", type=pathlib.Path, default=pathlib.Path("ash-logo.svg"))
     parser.add_argument("--seed", type=int, default=SEED, help="layout of cuts and flecks")
-    parser.add_argument(
-        "--tier",
-        dest="first_tier",
-        type=float,
-        default=FIRST_TIER,
-        help="thickness of the tier nearest the flame (smaller = finer chunks on top)",
-    )
-    parser.add_argument(
-        "--growth",
-        type=float,
-        default=GROWTH,
-        help="how much thicker each tier is than the one inside it",
-    )
-    parser.add_argument(
-        "--gap",
-        dest="gap_scale",
-        type=float,
-        default=GAP_SCALE,
-        help="width of the cuts between chunks (1 = original, smaller = tighter)",
-    )
     parser.add_argument(
         "--padding",
         dest="padding_scale",
@@ -485,84 +627,143 @@ def main() -> None:
         help="width in px written on the <svg> (default 512). The height follows the frame",
     )
 
+    heap_group = parser.add_argument_group("heap", "the pile of ash under the flame")
+    heap_group.add_argument(
+        "--tier",
+        dest="first_tier",
+        type=float,
+        default=pile.first_tier,
+        help="thickness of the tier nearest the flame (smaller = finer chunks on top)",
+    )
+    heap_group.add_argument(
+        "--growth",
+        type=float,
+        default=pile.growth,
+        help="how much thicker each tier is than the one inside it",
+    )
+    heap_group.add_argument(
+        "--gap",
+        dest="gap_scale",
+        type=float,
+        default=pile.gap_scale,
+        help="width of the cuts between chunks (1 = original, smaller = tighter)",
+    )
+    heap_group.add_argument(
+        "--cuts",
+        dest="cut_color",
+        default=pile.cut_color,
+        help='fill the cuts with a colour, e.g. "#2B2B30". The default leaves them see-through',
+    )
+    heap_group.add_argument(
+        "--shade",
+        choices=SHADES,
+        default=pile.shade,
+        help="blended = random greys averaged across neighbours, varied = each chunk its own grey, "
+        "gradient = one even fade",
+    )
+    heap_group.add_argument(
+        "--blend",
+        type=float,
+        default=pile.blend,
+        help="reach of the blending in logo units. Bigger gives broader, softer patches",
+    )
+    heap_group.add_argument(
+        "--contrast",
+        type=float,
+        default=pile.contrast,
+        help="strength of the light and dark patches in blended shading",
+    )
+    heap_group.add_argument(
+        "--melt",
+        type=float,
+        default=pile.melt,
+        help="blur the chunks into each other, in logo units. 0 keeps chunk edges crisp",
+    )
+    heap_group.add_argument(
+        "--soften",
+        type=float,
+        default=pile.soften,
+        help="rounds sharp points on the pile's edge, in logo units. 0 turns it off",
+    )
+
     # The fleck options keep their prefix. Bare names would collide with --seed and --size.
-    group = parser.add_argument_group("flecks", "the ash rising in the air")
-    group.add_argument(
+    fleck_group = parser.add_argument_group("flecks", "the ash rising in the air")
+    fleck_group.add_argument(
         "--flecks",
         dest="fleck_style",
         choices=FLECK_STYLES,
         default=flecks.style,
         help="shape of the flecks (default: poly)",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-seed",
         type=int,
         default=flecks.seed,
         help="re-roll the flecks only. The heap keeps its --seed layout",
     )
-    group.add_argument("--fleck-count", type=int, default=flecks.count, help="number of flecks")
-    group.add_argument("--fleck-size", type=float, default=flecks.size, help="fleck size multiplier")
-    group.add_argument(
+    fleck_group.add_argument("--fleck-count", type=int, default=flecks.count, help="number of flecks")
+    fleck_group.add_argument("--fleck-size", type=float, default=flecks.size, help="fleck size multiplier")
+    fleck_group.add_argument(
         "--fleck-low-size",
         type=float,
         default=flecks.low_size,
         help="size of the flecks nearest the heap (1 = original, 0.4 = same as the highest ones)",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-max-size",
         type=float,
         default=flecks.max_size,
         help="upper limit on any one fleck's size. It shrinks only the biggest",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-spacing",
         type=float,
         default=flecks.spacing,
         help="clear space between flecks. 0 lets them overlap",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-sides",
         type=int,
         default=poly.sides,
         help="fewest corners per poly fleck. Each fleck gets this many plus 0-3",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-jagged",
         type=float,
         default=poly.jagged,
         help="0 = even outline, 0.8 = very uneven",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-concave",
         type=float,
         default=poly.concave,
         help="0 = mostly convex chips, 1 = deeply lobed and notched",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-lobes",
         choices=["few", "many"],
         default=poly.lobes,
         help="few = two or three broad dents. many adds finer ones (can look like stacked pieces)",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-notches",
         type=float,
         default=poly.notches,
         help="0 = no sharp notches, 1 = the occasional deep one",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-long",
         type=float,
         default=poly.long,
         help="how stretched the rare long flecks get (0 = all compact)",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-long-alpha",
         type=float,
         default=poly.long_alpha,
         help="power-law exponent. Higher makes long flecks rarer",
     )
-    group.add_argument(
+    fleck_group.add_argument(
         "--fleck-long-max",
         type=float,
         default=poly.long_max,
@@ -577,11 +778,24 @@ def main() -> None:
         parser.error("--growth must be at least 1")
     if args.padding_scale < 0:
         parser.error("--padding must not be negative")
+    if args.blend <= 0:
+        parser.error("--blend must be above 0")
     if args.fleck_long_alpha <= 0:
         parser.error("--fleck-long-alpha must be above 0")
     if args.fleck_long_max <= 0:
         parser.error("--fleck-long-max must be above 0")
 
+    pile = Pile(
+        first_tier=args.first_tier,
+        growth=args.growth,
+        gap_scale=args.gap_scale,
+        cut_color=args.cut_color,
+        shade=args.shade,
+        blend=args.blend,
+        contrast=args.contrast,
+        melt=args.melt,
+        soften=args.soften,
+    )
     poly = PolyShape(
         sides=args.fleck_sides,
         jagged=args.fleck_jagged,
@@ -605,9 +819,7 @@ def main() -> None:
     svg = build_svg(
         flame_png=args.flame.read_bytes(),
         seed=args.seed,
-        first_tier=args.first_tier,
-        growth=args.growth,
-        gap_scale=args.gap_scale,
+        pile=pile,
         flecks=flecks,
         padding_scale=args.padding_scale,
         background=args.background,
