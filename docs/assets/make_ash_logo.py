@@ -6,6 +6,8 @@ independently on each tier), each given a random grey that is then blended with
 its neighbours. By default the chunks touch with no lines and are melted into
 each other, so the layout only shows as soft mottling. The shoulders are torn
 and crumble into flecks, and a grain filter gives the ash a powdery surface.
+The pile's outline is worked out here and written as a path, so it stays sharp
+at any zoom. SVG filters are used only for the texture inside it.
 The EMBER flame is not redrawn. The official PNG
 (frontend/public/ember-logo.png in aplbrain/bbqs-ember-web) is embedded, so
 the output is one self-contained SVG.
@@ -41,7 +43,12 @@ FLAME_BOTTOM = 94
 MAX_SPOKE = 52  # degrees from straight down; beyond this cuts run along the shoulders
 SEED = 58
 
+WARP = {"frequency": 0.09, "octaves": 2, "seed": 4, "scale": 2.5}  # the slow wobble of the edge
+GRID = 10  # grid cells per logo unit used to shape the silhouette
+GRID_BOX = (2, 80, 118, 119)  # x0, y0, x1, y1 of the area the pile can occupy
+
 SHADES = ["blended", "varied", "gradient"]
+EDGES = ["vector", "filter"]
 FLECK_STYLES = ["poly", "blocky", "flakes", "motes", "wisps"]
 
 GRAIN_FILTER = (
@@ -70,6 +77,7 @@ class Pile:
     # "varied" gives each chunk its own grey, "blended" averages the same random pattern
     # across neighbours, and "gradient" is one even fade.
     shade: str = "blended"
+    edge: str = "vector"  # "vector" traces the pile's edge as a path, "filter" shapes it with SVG filters
     blend: float = 7.0  # how far the blending reaches, in logo units (bigger = broader patches)
     contrast: float = 1.7  # strength of the light and dark patches (0.85 = the earlier, subtler look)
     melt: float = 3.0  # blur between chunks, in logo units, 0 for crisp chunk edges
@@ -404,8 +412,293 @@ def along(*, rng: random.Random, lines: list[list[Point]]) -> Point:
     return point
 
 
-def shoulder_bites(*, rng: random.Random, seed: int, bites: int) -> str:
-    """Bites out of the shoulders, where flecks have broken away, as black mask polygons.
+# The pile's outline used to be shaped by SVG filters, which a viewer rasterises, so at
+# high zoom the edge showed pixel steps. The same steps are done below on a fine grid and
+# the result is traced into a path, so the edge is true vector.
+
+
+class Turbulence:
+    """feTurbulence's fractal noise, as defined in the SVG specification."""
+
+    def __init__(self, seed: int, /) -> None:
+        modulus, multiplier, quotient, remainder = 2147483647, 16807, 127773, 2836
+        if seed <= 0:
+            seed = -(seed % (modulus - 1)) + 1
+        seed = min(seed, modulus - 1)
+
+        def rand() -> int:
+            nonlocal seed
+            seed = multiplier * (seed % quotient) - remainder * (seed // quotient)
+            if seed <= 0:
+                seed += modulus
+            return seed
+
+        lattice = list(range(256))
+        grad = [[(0.0, 0.0)] * 256 for _ in range(4)]
+        for k in range(4):
+            for i in range(256):
+                gx = ((rand() % 512) - 256) / 256
+                gy = ((rand() % 512) - 256) / 256
+                norm = math.hypot(gx, gy)
+                grad[k][i] = (gx / norm, gy / norm)
+        for i in range(255, 0, -1):
+            j = rand() % 256
+            lattice[i], lattice[j] = lattice[j], lattice[i]
+        self.lattice = lattice + lattice + lattice[:2]
+        self.grad = [g + g + g[:2] for g in grad]
+
+    def noise(self, *, channel: int, x: float, y: float) -> float:
+        lat, grad = self.lattice, self.grad[channel]
+        t = x + 4096
+        bx0 = int(t) & 255
+        bx1 = (bx0 + 1) & 255
+        rx0 = t - int(t)
+        rx1 = rx0 - 1
+        t = y + 4096
+        by0 = int(t) & 255
+        by1 = (by0 + 1) & 255
+        ry0 = t - int(t)
+        ry1 = ry0 - 1
+        i, j = lat[bx0], lat[bx1]
+        sx = rx0 * rx0 * (3 - 2 * rx0)
+        sy = ry0 * ry0 * (3 - 2 * ry0)
+        q = grad[lat[i + by0]]
+        u = rx0 * q[0] + ry0 * q[1]
+        q = grad[lat[j + by0]]
+        v = rx1 * q[0] + ry0 * q[1]
+        top = u + sx * (v - u)
+        q = grad[lat[i + by1]]
+        u = rx0 * q[0] + ry1 * q[1]
+        q = grad[lat[j + by1]]
+        v = rx1 * q[0] + ry1 * q[1]
+        value = top + sy * (u + sx * (v - u) - top)
+        return value
+
+    def fractal(self, *, channel: int, x: float, y: float, frequency: float, octaves: int) -> float:
+        """Value in 0..1, as the filter would write it into a colour channel."""
+        total, scale = 0.0, 1.0
+        x, y = x * frequency, y * frequency
+        for _ in range(octaves):
+            total += self.noise(channel=channel, x=x, y=y) / scale
+            x, y, scale = x * 2, y * 2, scale * 2
+        value = min(1.0, max(0.0, (total + 1) / 2))
+        return value
+
+
+def fill_rows(*, rows: list[list[int]], polygon: list[Point], value: int, x0: float, y0: float) -> None:
+    """Scan-convert a polygon (non-zero winding) into the grid, setting covered cells."""
+    height, width = len(rows), len(rows[0])
+    edges = list(zip(polygon, polygon[1:] + polygon[:1]))
+    lo = max(0, int((min(p[1] for p in polygon) - y0) * GRID) - 1)
+    hi = min(height, int((max(p[1] for p in polygon) - y0) * GRID) + 2)
+    for j in range(lo, hi):
+        y = y0 + (j + 0.5) / GRID
+        hits = []
+        for (ax, ay), (bx, by) in edges:
+            if (ay <= y < by) or (by <= y < ay):
+                hits.append((ax + (y - ay) * (bx - ax) / (by - ay), 1 if by > ay else -1))
+        hits.sort()
+        winding = 0
+        for (xa, direction), (xb, _) in zip(hits, hits[1:]):
+            winding += direction
+            if winding:
+                i0 = max(0, math.ceil((xa - x0) * GRID - 0.5))
+                i1 = min(width, math.ceil((xb - x0) * GRID - 0.5))
+                if i1 > i0:
+                    rows[j][i0:i1] = [value] * (i1 - i0)
+
+
+def open_shape(*, rows: list[list[int]], radius: int) -> list[list[int]]:
+    """Remove everything a disc of this radius (in grid cells) cannot fit inside.
+
+    Thin spikes and slivers go. The shape is shrunk by the disc, then grown back.
+    Each row is packed into one integer so the work is done with whole-row bit
+    operations.
+    """
+    width = len(rows[0])
+    full = (1 << width) - 1
+    bits = [sum(1 << i for i, cell in enumerate(row) if cell) for row in rows]
+    reach = [int(math.sqrt(radius * radius - dy * dy)) for dy in range(-radius, radius + 1)]
+
+    def sweep(*, source: list[int], grow: bool) -> list[int]:
+        # horizontal step for every half-width needed, then combine neighbouring rows
+        by_reach = {}
+        for half_width in set(reach):
+            swept = []
+            for row in source:
+                acc = row
+                for k in range(1, half_width + 1):
+                    if grow:
+                        acc |= (row << k) | (row >> k)
+                    else:
+                        acc &= (row << k) & (row >> k)
+                swept.append(acc & full)
+            by_reach[half_width] = swept
+        result = []
+        for j in range(len(source)):
+            acc = 0 if grow else full
+            for dy, half_width in zip(range(-radius, radius + 1), reach):
+                jj = j + dy
+                row = by_reach[half_width][jj] if 0 <= jj < len(source) else 0
+                acc = (acc | row) if grow else (acc & row)
+            result.append(acc)
+        return result
+
+    bits = sweep(source=sweep(source=bits, grow=False), grow=True)
+    opened = [[(row >> i) & 1 for i in range(width)] for row in bits]
+    return opened
+
+
+def flip(rows: list[list[float]], /) -> list[list[float]]:
+    flipped = [list(column) for column in zip(*rows)]
+    return flipped
+
+
+def box_blur(*, rows: list[list[float]], width: int) -> list[list[float]]:
+    """Running-mean blur along each row. Cells beyond the grid count as empty."""
+    half = width // 2
+    blurred = []
+    for row in rows:
+        count = len(row)
+        padded = [0.0] * (half + 1) + row + [0.0] * half
+        total = sum(padded[:width])
+        new = [0.0] * count
+        for i in range(count):
+            total += padded[i + width] - padded[i]
+            new[i] = total / width
+        blurred.append(new)
+    return blurred
+
+
+def trace(*, field: list[list[float]], x0: float, y0: float, level: float = 0.5) -> list[list[Point]]:
+    """Marching squares: closed outlines where the field crosses `level`."""
+    height, width = len(field), len(field[0])
+    points = {}
+    links = {}
+
+    def crossing(key: tuple[int, int, int], /) -> tuple[int, int, int]:
+        if key not in points:
+            i, j, vertical = key
+            a = field[j][i]
+            b = field[j + 1][i] if vertical else field[j][i + 1]
+            t = (level - a) / (b - a)
+            points[key] = (
+                x0 + (i + 0.5 + (0 if vertical else t)) / GRID,
+                y0 + (j + 0.5 + (t if vertical else 0)) / GRID,
+            )
+        return key
+
+    table = {1: "lt", 2: "tr", 3: "lr", 4: "rb", 5: "ltrb", 6: "tb", 7: "lb", 8: "bl"}
+    table |= {9: "tb", 10: "trbl", 11: "rb", 12: "rl", 13: "tr", 14: "lt"}
+    for j in range(height - 1):
+        upper, lower = field[j], field[j + 1]
+        for i in range(width - 1):
+            case = (
+                (upper[i] >= level)
+                | (upper[i + 1] >= level) << 1
+                | (lower[i + 1] >= level) << 2
+                | (lower[i] >= level) << 3
+            )
+            if case in (0, 15):
+                continue
+            sides = {"t": (i, j, 0), "b": (i, j + 1, 0), "l": (i, j, 1), "r": (i + 1, j, 1)}
+            code = table[case]
+            for a, b in zip(code[0::2], code[1::2]):
+                ka = crossing(sides[a])
+                kb = crossing(sides[b])
+                links.setdefault(ka, []).append(kb)
+                links.setdefault(kb, []).append(ka)
+    loops = []
+    seen = set()
+    for start in links:
+        if start in seen or len(links[start]) != 2:
+            continue
+        loop, prev, key = [], None, start
+        while key not in seen:
+            seen.add(key)
+            loop.append(points[key])
+            onward = [k for k in links[key] if k != prev]
+            prev, key = key, (onward[0] if onward else start)
+        loops.append(loop)
+    return loops
+
+
+def reduce_run(*, run: list[Point], tolerance: float) -> list[Point]:
+    """Douglas-Peucker on an open run of points."""
+    keep = [0, len(run) - 1]
+    stack = [(0, len(run) - 1)]
+    while stack:
+        first, last = stack.pop()
+        (ax, ay), (bx, by) = run[first], run[last]
+        length = math.hypot(bx - ax, by - ay) or 1e-9
+        worst, index = 0.0, None
+        for k in range(first + 1, last):
+            distance = abs((run[k][0] - ax) * (by - ay) - (run[k][1] - ay) * (bx - ax)) / length
+            if distance > worst:
+                worst, index = distance, k
+        if index is not None and worst > tolerance:
+            keep.append(index)
+            stack += [(first, index), (index, last)]
+    kept = [run[k] for k in sorted(keep)]
+    return kept
+
+
+def simplify(*, points: list[Point], tolerance: float) -> list[Point]:
+    """Douglas-Peucker on a closed loop: drop points that barely change the shape."""
+    half = len(points) // 2
+    first = reduce_run(run=points[: half + 1], tolerance=tolerance)[:-1]
+    second = reduce_run(run=points[half:] + points[:1], tolerance=tolerance)[:-1]
+    simplified = first + second
+    return simplified
+
+
+def warp_shift(*, noise: Turbulence, x: float, y: float) -> Point:
+    """How far the grain filter's slow wobble moves the point at (x, y)."""
+    across = noise.fractal(channel=0, x=x, y=y, frequency=WARP["frequency"], octaves=WARP["octaves"])
+    down = noise.fractal(channel=1, x=x, y=y, frequency=WARP["frequency"], octaves=WARP["octaves"])
+    shift = (WARP["scale"] * (across - 0.5), WARP["scale"] * (down - 0.5))
+    return shift
+
+
+def silhouette(*, outline: list[Point], bites: list[list[Point]], soften: float) -> list[list[Point]]:
+    """The pile's edge as closed loops of points: outline minus bites, tidied and warped."""
+    x0, y0, x1, y1 = GRID_BOX
+    width, height = int((x1 - x0) * GRID), int((y1 - y0) * GRID)
+    rows = [[0] * width for _ in range(height)]
+    fill_rows(rows=rows, polygon=outline, value=1, x0=x0, y0=y0)
+    for bite in bites:
+        fill_rows(rows=rows, polygon=bite, value=0, x0=x0, y0=y0)
+    if soften:
+        rows = open_shape(rows=rows, radius=max(1, round(2.2 * soften * GRID)))
+    # Blur slightly. Tracing the half-way level then rounds off whatever points remain.
+    sigma = max(soften * GRID, 0.9)
+    box = max(3, int(round(math.sqrt(4 * sigma * sigma + 1))) | 1)  # three passes come close to a Gaussian
+    field = [[float(cell) for cell in row] for row in rows]
+    for _ in range(3):
+        field = box_blur(rows=field, width=box)
+    field = flip(field)
+    for _ in range(3):
+        field = box_blur(rows=field, width=box)
+    field = flip(field)
+    loops = [loop for loop in trace(field=field, x0=x0, y0=y0) if len(loop) > 40]
+
+    # The slow wobble: a point p of the final edge is where p + shift(p) lands on the edge.
+    noise = Turbulence(WARP["seed"])
+    warped = []
+    for loop in loops:
+        moved = []
+        for qx, qy in loop:
+            px, py = qx, qy
+            for _ in range(8):
+                dx, dy = warp_shift(noise=noise, x=px, y=py)
+                px, py = qx - dx, qy - dy
+            moved.append((px, py))
+        warped.append(simplify(points=moved, tolerance=0.012))
+    return warped
+
+
+def shoulder_bites(*, rng: random.Random, seed: int, bites: int) -> list[list[Point]]:
+    """Outlines of the bites out of the shoulders, where flecks have broken away.
 
     The positions come from the main random stream, so the layout is stable. The
     torn outlines have their own.
@@ -430,15 +723,19 @@ def shoulder_bites(*, rng: random.Random, seed: int, bites: int) -> str:
             size * bite_rng.uniform(0.85, 1.15),
         )
         spots.append(mirrored)
-    holes = ""
-    for x, y, size in spots:
-        bite = torn(rng=bite_rng, x=x, y=y - 0.6, radius=1.25 * size)
-        holes += f'<polygon points="{points_attr(bite)}" fill="#000"/>'
-    return holes
+    shapes = [torn(rng=bite_rng, x=x, y=y - 0.6, radius=1.25 * size) for x, y, size in spots]
+    return shapes
 
 
-def pile_markup(*, cells: list[Cell], fills: list[str], holes: str, pile: Pile) -> tuple[str, str]:
-    """The heap itself, as (defs, markup)."""
+def pile_markup(
+    *,
+    cells: list[Cell],
+    fills: list[str],
+    bites: list[list[Point]],
+    pile: Pile,
+) -> tuple[str, str, list[Point]]:
+    """The heap itself, as (defs, markup, points that bound its edge)."""
+    holes = "".join(f'<polygon points="{points_attr(bite)}" fill="#000"/>' for bite in bites)
     if pile.gap_scale == 0:
         # No cuts: one solid mask with only the bites removed. Masking chunk by chunk
         # would leave faint seams where neighbouring edges are anti-aliased.
@@ -473,6 +770,16 @@ def pile_markup(*, cells: list[Cell], fills: list[str], holes: str, pile: Pile) 
             f'<rect x="0" y="70" width="120" height="56" fill="#fff"/>{holes}</mask>'
         )
         backing = f'<rect x="0" y="70" width="120" height="56" fill="{pile.cut_color}" mask="url(#bites)"/>'
+    if pile.edge == "vector":
+        # The edge is a path worked out by silhouette(). The filter only textures the inside,
+        # so the outline stays sharp however far the logo is enlarged.
+        loops = silhouette(outline=OUTLINE, bites=bites, soften=pile.soften)
+        path = " ".join(smooth(loop) for loop in loops)
+        defs += f'<clipPath id="pile"><path clip-rule="evenodd" d="{path}"/></clipPath>'
+        inner = f'{backing}<g mask="url(#cuts)">{body}</g>' if (pile.gap_scale or pile.cut_color) else body
+        markup = f'<g clip-path="url(#pile)"><g filter="url(#ashy)">{inner}</g></g>'
+        edge = [point for loop in loops for point in loop]
+        return defs, markup, edge
     shape = f'<g clip-path="url(#heap)">{backing}<g mask="url(#cuts)">{body}</g></g>'
     if pile.soften:
         # Tidy the silhouette: first drop thin spikes and slivers (shrink it, then grow it
@@ -488,7 +795,7 @@ def pile_markup(*, cells: list[Cell], fills: list[str], holes: str, pile: Pile) 
         )
         shape = f'<g filter="url(#round)">{shape}</g>'
     markup = f'<g filter="url(#ashy)">{shape}</g>'
-    return defs, markup
+    return defs, markup, OUTLINE
 
 
 def scatter_flecks(
@@ -543,18 +850,19 @@ def heap(
     rise: float = 40,
     bites: int = 14,
 ) -> tuple[str, str, list[Point]]:
-    """Build the heap as (defs, markup, points that bound the flecks rising off it)."""
+    """Build the heap as (defs, markup, points that bound it and the flecks rising off it)."""
     rng = random.Random(seed)
     cells = arch_cells(rng=rng, first_tier=pile.first_tier, growth=pile.growth)
     fills = chunk_fills(rng=rng, cells=cells, pile=pile)
-    holes = shoulder_bites(rng=rng, seed=seed, bites=bites)
-    defs, ash = pile_markup(cells=cells, fills=fills, holes=holes, pile=pile)
+    bite_shapes = shoulder_bites(rng=rng, seed=seed, bites=bites)
+    defs, ash, edge = pile_markup(cells=cells, fills=fills, bites=bite_shapes, pile=pile)
 
     # By default the flecks continue the heap's random stream. A fleck seed
     # re-rolls them without touching the heap.
     fleck_rng = rng if flecks.seed is None else random.Random(flecks.seed)
-    flakes, bounds = scatter_flecks(rng=fleck_rng, flecks=flecks, fills=fills, rise=rise)
+    flakes, fleck_bounds = scatter_flecks(rng=fleck_rng, flecks=flecks, fills=fills, rise=rise)
     markup = ash + flakes
+    bounds = edge + fleck_bounds
     return defs, markup, bounds
 
 
@@ -573,11 +881,11 @@ def build_svg(
     flame_x = 60 - flame_w / 2
     flame_y = FLAME_BOTTOM - FLAME_HEIGHT
     href = "data:image/png;base64," + base64.b64encode(flame_png).decode("ascii")
-    defs, ash, fleck_bounds = heap(seed=seed, pile=pile, flecks=flecks)
+    defs, ash, bounds = heap(seed=seed, pile=pile, flecks=flecks)
 
     # Frame: the square the mark is drawn in, with the empty space between
     # it and the mark scaled by padding_scale on every side.
-    xs, ys = zip(*OUTLINE, *fleck_bounds, (flame_x, flame_y), (flame_x + flame_w, FLAME_BOTTOM))
+    xs, ys = zip(*bounds, (flame_x, flame_y), (flame_x + flame_w, FLAME_BOTTOM))
     left, right, top, bottom = min(xs), max(xs), min(ys), max(ys)
     view_x = left - left * padding_scale
     view_y = top - (top - VIEW_Y) * padding_scale
@@ -660,6 +968,13 @@ def main() -> None:
         default=pile.shade,
         help="blended = random greys averaged across neighbours, varied = each chunk its own grey, "
         "gradient = one even fade",
+    )
+    heap_group.add_argument(
+        "--edge",
+        choices=EDGES,
+        default=pile.edge,
+        help="vector = the pile's outline is a traced path, sharp at any zoom. "
+        "filter = the earlier filter-shaped outline",
     )
     heap_group.add_argument(
         "--blend",
@@ -791,6 +1106,7 @@ def main() -> None:
         gap_scale=args.gap_scale,
         cut_color=args.cut_color,
         shade=args.shade,
+        edge=args.edge,
         blend=args.blend,
         contrast=args.contrast,
         melt=args.melt,
